@@ -4,13 +4,17 @@ import { useNavigate } from "react-router";
 
 import {
   v1PresentationsAddItemCreate,
+  v1PresentationsCommentCreate,
   v1PresentationsDestroy,
   v1PresentationsMoveItemCreate,
   v1PresentationsPartialUpdate,
   v1PresentationsRemoveItemCreate,
+  v1PresentationsResolveCommentCreate,
   v1PresentationsUpdateItemCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
 import type { Presentation, PresentationItem, TraceFile } from "../../lib/api/generated/model";
+import { PdfExport } from "../pae/PdfExport";
+import { formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { fileUrl, thumbUrl } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
@@ -41,6 +45,68 @@ function ErrorText({ error }: { error: unknown }) {
   return (
     <p role="alert" className="text-red-800">
       {apiErrorMessages(error).join(" ")}
+    </p>
+  );
+}
+
+/** Commentaires de l'équipe sur un élément : l'équipe en ajoute, l'étudiant les marque traités. Jamais exportés. */
+function Comments({ presentation, item }: { presentation: Presentation; item: PresentationItem }) {
+  const id = useId();
+  const [text, setText] = useState("");
+  const add = useAction(() => v1PresentationsCommentCreate(presentation.uuid, { item: item.id, text }));
+  const resolve = useAction((comment: number) => v1PresentationsResolveCommentCreate(presentation.uuid, { comment }));
+  if (item.comments.length === 0 && !presentation.can_comment) return null;
+  return (
+    <div className="space-y-2 border-l-4 border-trait pl-3" aria-label={`Commentaires : ${item.title}`} role="group">
+      {item.comments.map((c) => (
+        <div key={c.id} className={c.resolved_at ? "text-sm text-slate-500" : "text-sm"}>
+          <p className="whitespace-pre-line">{c.text}</p>
+          <p className="text-xs text-slate-600">
+            {c.author ? `${c.author.first_name} ${c.author.last_name}` : "Auteur supprimé"}, le {formatDeadline(c.created_at)}
+            {c.resolved_at && " · traité"}
+          </p>
+          {presentation.can_edit && !c.resolved_at && (
+            <button type="button" className={BUTTON_SECONDARY} onClick={() => resolve.mutate(c.id)}>
+              Marquer comme traité
+            </button>
+          )}
+        </div>
+      ))}
+      {presentation.can_comment && (
+        <form
+          aria-label={`Commenter : ${item.title}`}
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate(undefined, { onSuccess: () => setText("") });
+          }}
+        >
+          <label className="flex grow flex-col text-sm" htmlFor={`${id}-commentaire`}>
+            Commentaire pour aider à reformuler
+            <textarea id={`${id}-commentaire`} rows={2} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
+          </label>
+          <button type="submit" className={BUTTON_PRIMARY} disabled={!text.trim() || add.isPending}>
+            Commenter
+          </button>
+        </form>
+      )}
+      <ErrorText error={add.error ?? resolve.error} />
+    </div>
+  );
+}
+
+function Exports({ presentation }: { presentation: Presentation }) {
+  const base = `/api/v1/presentations/${presentation.uuid}/export/`;
+  return (
+    <p className="flex flex-wrap items-center gap-3 text-sm">
+      <span className="font-semibold">Exporter pour un recruteur :</span>
+      <a href={`${base}?as=html`} download className="text-vernis underline">
+        page web (HTML)
+      </a>
+      <a href={`${base}?as=markdown`} download className="text-vernis underline">
+        texte (Markdown)
+      </a>
+      <PdfExport url={base} fallback="portfolio-entreprise.pdf" />
     </p>
   );
 }
@@ -234,6 +300,7 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
           {presentation.intro && <p className="whitespace-pre-line">{presentation.intro}</p>}
         </header>
       )}
+      <Exports presentation={presentation} />
       {edit && <AddProof presentation={presentation} />}
       {presentation.competences.length === 0 && <p>Aucune preuve pour l'instant.</p>}
       {presentation.competences.map((group) => (
@@ -241,13 +308,16 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
           <h2 id={`competence-${group.competence.uuid}`} className="font-display text-xl font-semibold">
             {group.competence.name || group.competence.short_name}
           </h2>
-          {group.items.map((item, i) =>
-            edit ? (
-              <ItemEditor key={`${item.id}-${item.title}-${item.text}`} presentation={presentation.uuid} item={item} index={i} count={group.items.length} />
-            ) : (
-              <ItemView key={item.id} item={item} />
-            ),
-          )}
+          {group.items.map((item, i) => (
+            <div key={item.id} className="space-y-2">
+              {edit ? (
+                <ItemEditor key={`${item.title}-${item.text}`} presentation={presentation.uuid} item={item} index={i} count={group.items.length} />
+              ) : (
+                <ItemView item={item} />
+              )}
+              <Comments presentation={presentation} item={item} />
+            </div>
+          ))}
         </section>
       ))}
     </div>

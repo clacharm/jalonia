@@ -2236,6 +2236,89 @@ paths:
               schema:
                 $ref: '#/components/schemas/Presentation'
           description: ''
+  /api/v1/presentations/{uuid}/comment/:
+    post:
+      operationId: v1_presentations_comment_create
+      description: Commentaire de l'équipe sur un élément, pour aider l'étudiant à
+        reformuler.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Comment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Comment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/export/:
+    get:
+      operationId: v1_presentations_export_retrieve
+      description: 'Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire.'
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - html
+          - markdown
+          - pdf
+          default: html
+        description: 'Format : html, markdown ou pdf'
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/html:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/presentations/{uuid}/move-item/:
     post:
       operationId: v1_presentations_move_item_create
@@ -2298,6 +2381,41 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ItemRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/resolve-comment/:
+    post:
+      operationId: v1_presentations_resolve_comment_create
+      description: L'étudiant marque un commentaire comme traité.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRef'
         required: true
       security:
       - cookieAuth: []
@@ -4722,6 +4840,24 @@ components:
       required:
       - caption
       - id
+    Comment:
+      type: object
+      properties:
+        item:
+          type: integer
+        text:
+          type: string
+          maxLength: 5000
+      required:
+      - item
+      - text
+    CommentRef:
+      type: object
+      properties:
+        comment:
+          type: integer
+      required:
+      - comment
     Competence:
       type: object
       properties:
@@ -7768,6 +7904,10 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        can_comment:
+          type: boolean
+          readOnly: true
+          description: 'Lecteur de l''équipe : peut commenter les éléments.'
         created_at:
           type: string
           format: date-time
@@ -8429,6 +8569,10 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        can_comment:
+          type: boolean
+          readOnly: true
+          description: 'Lecteur de l''équipe : peut commenter les éléments.'
         created_at:
           type: string
           format: date-time
@@ -8439,6 +8583,7 @@ components:
           readOnly: true
       required:
       - available_proofs
+      - can_comment
       - can_edit
       - competences
       - created_at
@@ -8446,6 +8591,37 @@ components:
       - title
       - updated_at
       - uuid
+    PresentationComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        text:
+          type: string
+          readOnly: true
+          title: Commentaire
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Traité le
+      required:
+      - author
+      - created_at
+      - id
+      - resolved_at
+      - text
     PresentationGroup:
       type: object
       properties:
@@ -8485,6 +8661,11 @@ components:
           items:
             $ref: '#/components/schemas/TraceFile'
           readOnly: true
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationComment'
+          readOnly: true
         available_files:
           type: array
           items:
@@ -8493,6 +8674,7 @@ components:
           description: Fichiers de la preuve, pour l'étudiant seulement.
       required:
       - available_files
+      - comments
       - files
       - id
       - proof

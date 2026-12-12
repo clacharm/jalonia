@@ -1,18 +1,27 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from django.db.models import QuerySet
-from drf_spectacular.utils import extend_schema
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.authz.api import ScopedModelViewSet
+from apps.core.models import User
+from apps.pae.pdf import PdfUnavailable
 
 from . import services
+from .export import FORMATS, render_presentation
 from .models import PresentationPortfolio
 from .serializers import (
+    CommentRefSerializer,
+    CommentSerializer,
     ItemRefSerializer,
     MoveItemSerializer,
     PresentationSerializer,
@@ -33,8 +42,9 @@ class PresentationViewSet(ScopedModelViewSet):
     def base_queryset(self) -> QuerySet[Any]:
         return PresentationPortfolio.objects.select_related("student")
 
-    def _data(self, presentation: PresentationPortfolio) -> dict[str, Any]:
-        presentation.save(update_fields=["updated_at"])
+    def _data(self, presentation: PresentationPortfolio, touch: bool = True) -> dict[str, Any]:
+        if touch:
+            presentation.save(update_fields=["updated_at"])
         return dict(PresentationSerializer(presentation, context=self.get_serializer_context()).data)
 
     def _payload(self, serializer_class: type[Any]) -> tuple[PresentationPortfolio, dict[str, Any]]:
@@ -73,3 +83,49 @@ class PresentationViewSet(ScopedModelViewSet):
         presentation, data = self._payload(ItemRefSerializer)
         services.remove_item(services.item_of(presentation, data["item"]))
         return Response(self._data(presentation))
+
+    # Le lecteur de l'équipe n'écrit pas le portfolio : la règle d'écriture ne s'applique pas,
+    # le service vérifie qu'il n'est pas l'étudiant (le périmètre a déjà filtré le portfolio).
+    @extend_schema(request=CommentSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    def comment(self, request: Request, uuid: str | None = None) -> Response:
+        """Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler."""
+        presentation, data = self._payload(CommentSerializer)
+        item = services.item_of(presentation, data["item"])
+        services.add_comment(presentation, item, cast(User, request.user), data["text"])
+        return Response(self._data(presentation, touch=False))
+
+    @extend_schema(request=CommentRefSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="resolve-comment")
+    def resolve_comment(self, request: Request, uuid: str | None = None) -> Response:
+        """L'étudiant marque un commentaire comme traité."""
+        presentation, data = self._payload(CommentRefSerializer)
+        services.resolve_comment(presentation, data["comment"])
+        return Response(self._data(presentation, touch=False))
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html, markdown ou pdf")
+        ],
+        responses={
+            (200, "text/html"): OpenApiTypes.STR,
+            (200, "text/markdown"): OpenApiTypes.STR,
+            (200, "application/pdf"): OpenApiTypes.BINARY,
+            (503, "application/json"): OpenApiTypes.OBJECT,
+        },
+    )
+    @action(detail=True, methods=["get"])
+    def export(self, request: Request, uuid: str | None = None) -> HttpResponse | Response:
+        """Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire."""
+        kind = request.query_params.get("as", "html")
+        if kind not in FORMATS:
+            raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
+        data = self._data(self.get_object(), touch=False)
+        try:
+            content, content_type, filename = render_presentation(data, kind)
+        except PdfUnavailable as error:
+            return Response({"detail": str(error)}, status=503)
+        response = HttpResponse(content, content_type=content_type)
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

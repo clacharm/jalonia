@@ -52,3 +52,23 @@ class PresentationItem(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+
+class PresentationComment(models.Model):
+    """Commentaire de l'équipe qui suit l'étudiant (référent PAÉ, enseignant de PPP) pour l'aider à reformuler.
+
+    L'étudiant le marque traité. Jamais exporté.
+    """
+
+    item = models.ForeignKey(PresentationItem, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    text = models.TextField("commentaire", max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField("traité le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "commentaire du portfolio entreprise"
+        ordering = ["created_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.author} · {self.item}"

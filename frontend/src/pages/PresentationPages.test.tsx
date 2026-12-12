@@ -31,6 +31,7 @@ const item = (over: Partial<PresentationItem> = {}): PresentationItem => ({
   title: "Alimentation 5 V",
   text: "",
   files: [],
+  comments: [],
   available_files: [file(11, "Banc de test"), file(12, "Schéma")],
   ...over,
 });
@@ -43,6 +44,7 @@ const presentation = (over: Partial<Presentation> = {}): Presentation => ({
   competences: [{ competence: competence(1), items: [item(), item({ id: 2, proof: "p2", title: "Filtre", available_files: [] })] }],
   available_proofs: [{ uuid: "p3", title: "Mesures", competence: "C2" }],
   can_edit: true,
+  can_comment: false,
   created_at: "2026-12-12T10:00:00Z",
   updated_at: "2026-12-12T10:00:00Z",
   ...over,
@@ -117,6 +119,31 @@ describe("Portfolio entreprise", () => {
     expect(screen.getByText("Chloé Martin")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Concevoir une alimentation" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Banc de test" })).toBeInTheDocument();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: /Élément/ })).not.toBeInTheDocument();
+  });
+
+  it("test_l_equipe_commente", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(ppp, presentation({ can_edit: false, can_comment: true }));
+    renderAt("/portfolio-entreprise");
+    expect(await screen.findByRole("link", { name: "Portfolios entreprise" })).toBeInTheDocument(); // menu de l'équipe
+    await user.click(screen.getByRole("link", { name: "Candidature alternance" }));
+    const form = await screen.findByRole("form", { name: "Commenter : Alimentation 5 V" });
+    await user.type(within(form).getByLabelText("Commentaire pour aider à reformuler"), "Chiffrez le résultat.");
+    await user.click(within(form).getByRole("button", { name: "Commenter" }));
+    expect(posted(calls, "/api/v1/presentations/e1/comment/")).toEqual({ item: 1, text: "Chiffrez le résultat." });
+    expect(screen.getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/presentations/e1/export/?as=html");
+  });
+
+  it("test_l_etudiant_marque_un_commentaire_traite", async () => {
+    const user = userEvent.setup();
+    const comment = { id: 7, author: { uuid: "t1", first_name: "Paul", last_name: "Durand" }, text: "Chiffrez le résultat.", created_at: "2026-12-12T10:00:00Z", resolved_at: null };
+    const own = mockApi(student, presentation({ competences: [{ competence: competence(1), items: [item({ comments: [comment] })] }] }));
+    renderAt("/portfolio-entreprise/e1");
+    const comments = await screen.findByRole("group", { name: "Commentaires : Alimentation 5 V" });
+    expect(within(comments).getByText("Chiffrez le résultat.")).toBeInTheDocument();
+    expect(within(comments).queryByRole("form")).not.toBeInTheDocument();
+    await user.click(within(comments).getByRole("button", { name: "Marquer comme traité" }));
+    expect(posted(own, "/api/v1/presentations/e1/resolve-comment/")).toEqual({ comment: 7 });
   });
 });

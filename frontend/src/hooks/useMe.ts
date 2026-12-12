@@ -14,6 +14,8 @@ export function useMe() {
     /** Voit les régressions : responsable de compétence (qui les tranche) ou directeur. */
     /** Lit et crée des grilles d'évaluation : un rôle d'enseignement en vigueur. */
     writesGrids: authorDepartments(roles).size > 0,
+    /** Lit les portfolios entreprise des étudiants suivis : référent PAÉ, enseignant de PPP, directeur. */
+    followsPresentations: roles.some((r) => r.role === "pae_referent" || r.role === "ppp_teacher" || r.role === "director"),
     followsRegressions: roles.some((r) => r.role === "competence_lead" || r.role === "director"),
   };
 }
