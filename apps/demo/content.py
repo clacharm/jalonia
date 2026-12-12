@@ -994,3 +994,44 @@ SHOWCASE = [
         soft_skill="Communication",
     ),
 ]
+
+
+@dataclass(frozen=True)
+class FinalData:
+    """Une demande de PAÉ final, faite par la direction, et le brouillon qu'un étudiant a commencé."""
+
+    semester: int
+    title: str
+    competences: tuple[int, ...]  # numéros : la compétence de ce numéro dans chaque parcours
+    weeks: int  # échéance : tant de semaines après le chargement de la démo, à 23 h 59
+    templates: str
+    instructions: str
+    student: str
+    competence: str  # nom court de la partie que l'étudiant a commencée
+    proof: str  # titre de la preuve validée insérée
+    criteria: tuple[tuple[str, str], ...]
+
+
+FINAL = FinalData(
+    semester=3,
+    title="PAÉ final du S3",
+    competences=(1, 2, 4),
+    weeks=4,
+    templates="choice",
+    instructions="Une partie par compétence de votre parcours. Appuyez chaque critère sur vos preuves validées.",
+    student=NATHAN,
+    competence="Vérifier",
+    proof="Vérifier la station, du plan de tests à la mise en service",
+    criteria=(
+        (
+            "result",
+            "La station est validée : chaque exigence du cahier des charges est couverte par un essai, et la "
+            "validation sur 24 h reste dans la tolérance de 0,5 °C.",
+        ),
+        (
+            "approach",
+            "J'ai d'abord écrit le plan de tests, puis mené les essais en atelier, enfin rejoué les essais clés "
+            "lors de la mise en service.",
+        ),
+    ),
+)
