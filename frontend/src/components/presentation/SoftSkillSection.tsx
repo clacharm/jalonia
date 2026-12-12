@@ -7,7 +7,7 @@ import {
   v1PresentationsRemoveSoftSkillItemCreate,
   v1PresentationsUpdateSoftSkillItemCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { Presentation } from "../../lib/api/generated/model";
+import type { Presentation, TaggedTrace } from "../../lib/api/generated/model";
 import { BUTTON_PRIMARY, INPUT } from "../../lib/ui";
 import { ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
 
@@ -22,10 +22,10 @@ function AddSoftSkillTrace({ presentation }: { presentation: Presentation }) {
   const id = useId();
   const tags = presentation.available_soft_skill_traces ?? [];
   const [choice, setChoice] = useState("");
-  const add = useAction((key: string) => {
-    const [soft_skill, trace] = key.split("|");
-    return v1PresentationsAddSoftSkillItemCreate(presentation.uuid, { soft_skill, trace });
-  });
+  const add = useAction(({ soft_skill, trace }: TaggedTrace) =>
+    v1PresentationsAddSoftSkillItemCreate(presentation.uuid, { soft_skill, trace }),
+  );
+  const keyOf = (t: TaggedTrace) => `${t.soft_skill}|${t.trace}`;
   if (tags.length === 0)
     return (
       <p className="text-sm text-slate-600">
@@ -39,7 +39,8 @@ function AddSoftSkillTrace({ presentation }: { presentation: Presentation }) {
       className="flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        if (choice) add.mutate(choice, { onSuccess: () => setChoice("") });
+        const tag = tags.find((t) => keyOf(t) === choice);
+        if (tag) add.mutate(tag, { onSuccess: () => setChoice("") });
       }}
     >
       <label className="flex flex-col text-sm" htmlFor={`${id}-trace`}>
@@ -51,7 +52,7 @@ function AddSoftSkillTrace({ presentation }: { presentation: Presentation }) {
               {tags
                 .filter((t) => t.soft_skill_name === name)
                 .map((t) => (
-                  <option key={`${t.soft_skill}|${t.trace}`} value={`${t.soft_skill}|${t.trace}`}>
+                  <option key={keyOf(t)} value={keyOf(t)}>
                     {name} · {t.title}
                   </option>
                 ))}
