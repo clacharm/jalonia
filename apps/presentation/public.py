@@ -65,6 +65,7 @@ class SharedCompetenceSerializer(serializers.Serializer[dict[str, Any]]):
 
 class SharedSoftSkillSerializer(serializers.Serializer[dict[str, Any]]):
     name = serializers.CharField()
+    description = serializers.CharField(help_text="Vide en profil de compétences.")
     items = SharedItemSerializer(many=True)
 
 

@@ -7878,7 +7878,7 @@ export function useV1PresentationsAddSoftSkillItemCreate<TData = Awaited<ReturnT
 
 
 /**
- * Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler.
+ * Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler.
  */
 export const v1PresentationsCommentCreate = (
     uuid: string,
@@ -7929,7 +7929,7 @@ export type V1PresentationsCommentCreateQueryResult = NonNullable<Awaited<Return
 export type V1PresentationsCommentCreateQueryError = ErrorType<unknown>
 
 
-/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+/** Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler. */
 export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
  uuid: string,
     comment: Comment, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>> & Pick<
@@ -7941,7 +7941,7 @@ export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+/** Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler. */
 export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
  uuid: string,
     comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>> & Pick<
@@ -7953,13 +7953,13 @@ export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+/** Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler. */
 export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
  uuid: string,
     comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+/** Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler. */
 export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
  uuid: string,
     comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}

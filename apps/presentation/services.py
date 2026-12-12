@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -97,14 +98,22 @@ def can_comment(user: User, presentation: PresentationPortfolio) -> bool:
     return presentation.student_id != user.pk and not user.is_student
 
 
-def add_comment(presentation: PresentationPortfolio, item: PresentationItem, user: User, text: str) -> None:
+def add_comment(
+    presentation: PresentationPortfolio,
+    item: PresentationItem | PresentationSoftSkillItem,
+    user: User,
+    text: str,
+) -> None:
+    """Sur un élément de preuve ou un élément de savoir-être."""
     if not can_comment(user, presentation):
         raise PermissionDenied("Les commentaires viennent de l'équipe qui suit l'étudiant.")
-    PresentationComment.objects.create(item=item, author=user, text=text.strip())
+    target = {"soft_skill_item": item} if isinstance(item, PresentationSoftSkillItem) else {"item": item}
+    PresentationComment.objects.create(author=user, text=text.strip(), **target)
 
 
 def resolve_comment(presentation: PresentationPortfolio, comment_id: int) -> None:
-    comment = PresentationComment.objects.filter(item__portfolio=presentation, pk=comment_id).first()
+    mine = Q(item__portfolio=presentation) | Q(soft_skill_item__portfolio=presentation)
+    comment = PresentationComment.objects.filter(mine, pk=comment_id).first()
     if comment is None:
         raise ValidationError({"comment": ["Ce commentaire n'appartient pas à ce portfolio entreprise."]})
     if comment.resolved_at is None:

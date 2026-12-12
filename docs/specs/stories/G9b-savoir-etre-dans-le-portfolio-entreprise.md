@@ -11,7 +11,7 @@
 - **Composer** : sous la section « Savoir-être » du portfolio, l'étudiant ajoute une de **ses** traces étiquetée de ce savoir-être (non supprimée) ; le titre de la trace est repris, à reformuler pour un recruteur ; il écrit un texte facultatif, coche les fichiers à montrer, ordonne, retire.
 - **Montré** : un élément de savoir-être n'est montré (exports, lien de partage) que si sa trace n'est pas supprimée et porte encore l'étiquette. Sinon l'étudiant voit un avertissement (« Cette trace ne porte plus ce savoir-être »). Un savoir-être archivé reste montré : l'étiquette posée reste valable.
 - **Ordre** : les savoir-être dans l'ordre de la grille du département, après les compétences.
-- **Lecture** : l'équipe qui lit le portfolio (référent PAÉ, enseignant de PPP, directeur) lit la section et ses fichiers montrés. Pas de commentaire de l'équipe sur ces éléments pour l'instant.
+- **Lecture** : l'équipe qui lit le portfolio (référent PAÉ, enseignant de PPP, directeur) lit la section et ses fichiers montrés. Commentaires de l'équipe : voir G9c.
 - **Exports** (HTML, Markdown, PDF) et **lien de partage** : section « Savoir-être », par savoir-être son nom, puis titre, texte et fichiers de chaque élément montré. Ni nom de SAÉ, ni titre d'origine de la trace. Le lien sert aussi les fichiers montrés de ces éléments, et aucun autre.
 
 ## API

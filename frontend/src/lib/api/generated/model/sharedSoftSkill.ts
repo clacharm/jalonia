@@ -9,5 +9,7 @@ import type { SharedItem } from './sharedItem';
 
 export interface SharedSoftSkill {
   name: string;
+  /** Vide en profil de compétences. */
+  description: string;
   items: SharedItem[];
 }

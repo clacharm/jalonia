@@ -43,6 +43,7 @@ const softItem = (over: Partial<PresentationSoftSkillItem> = {}): PresentationSo
   title: "Réunion du projet",
   text: "",
   files: [],
+  comments: [],
   available_files: [file(21, "Tableau de l'équipe")],
   ...over,
 });
@@ -74,7 +75,7 @@ const sharedDocument = {
   intro: "Alternante en GEII.",
   expires_at: "2027-01-11T10:00:00Z",
   competences: [{ name: "Compétence 1", items: [{ title: "Concevoir une alimentation", text: "Du besoin au prototype.", files: [{ sha256: "sha11", mime: "image/png", caption: "Banc de test" }] }] }],
-  soft_skills: [{ name: "Travail en équipe", items: [{ title: "Animer une équipe", text: "Réunions hebdomadaires.", files: [] }] }],
+  soft_skills: [{ name: "Travail en équipe", description: "Coopérer.", items: [{ title: "Animer une équipe", text: "Réunions hebdomadaires.", files: [] }] }],
 };
 
 function mockApi(me: Me, document: Presentation) {
@@ -173,12 +174,20 @@ describe("Portfolio entreprise", () => {
 
   it("test_savoir_etre_lu_par_l_equipe", async () => {
     const shownItem = softItem({ title: "Animer une équipe", files: [file(21, "Tableau de l'équipe")] });
-    mockApi(ppp, presentation({ can_edit: false, soft_skills: [{ soft_skill: teamwork, items: [shownItem] }] }));
+    const user = userEvent.setup();
+    const calls = mockApi(
+      ppp,
+      presentation({ can_edit: false, can_comment: true, soft_skills: [{ soft_skill: teamwork, items: [shownItem] }] }),
+    );
     renderAt("/portfolio-entreprise/e1");
     const section = await screen.findByRole("region", { name: "Savoir-être" });
     expect(within(section).getByRole("heading", { name: "Animer une équipe" })).toBeInTheDocument();
     expect(within(section).getByRole("img", { name: "Tableau de l'équipe" })).toBeInTheDocument();
-    expect(within(section).queryByRole("form")).not.toBeInTheDocument();
+    expect(within(section).queryByRole("form", { name: /Élément/ })).not.toBeInTheDocument();
+    const form = within(section).getByRole("form", { name: "Commenter : Animer une équipe" });
+    await user.type(within(form).getByLabelText("Commentaire pour aider à reformuler"), "Donnez un exemple.");
+    await user.click(within(form).getByRole("button", { name: "Commenter" }));
+    expect(posted(calls, "/api/v1/presentations/e1/comment/")).toEqual({ soft_skill_item: 7, text: "Donnez un exemple." });
   });
 
   it("test_preuve_plus_validee_signalee", async () => {
@@ -271,7 +280,7 @@ describe("Portfolio entreprise", () => {
         ...sharedDocument,
         template: "profile",
         competences: [{ name: "Compétence 1", items: [{ title: "Concevoir une alimentation", text: "", files: [] }] }],
-        soft_skills: [{ name: "Rigueur", items: [{ title: "Tracer ses mesures", text: "", files: [] }] }],
+        soft_skills: [{ name: "Rigueur", description: "", items: [{ title: "Tracer ses mesures", text: "", files: [] }] }],
       },
     }));
     renderAt(`/partage/${TOKEN}`);
@@ -291,6 +300,7 @@ describe("Portfolio entreprise", () => {
     expect(screen.getByRole("link", { name: "Télécharger en PDF" })).toHaveAttribute("href", `/api/v1/shared/${TOKEN}/export/?as=pdf`);
     expect(screen.getByRole("heading", { name: "Savoir-être" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Animer une équipe" })).toBeInTheDocument();
+    expect(screen.getByText("Coopérer.")).toBeInTheDocument();
     expect(calls.some((c) => c.url === "/api/v1/me")).toBe(false); // hors de la coquille : pas de connexion demandée
     expect(screen.queryByRole("navigation", { name: "Navigation principale" })).not.toBeInTheDocument();
   });

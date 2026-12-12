@@ -5,68 +5,19 @@ import { useNavigate } from "react-router";
 import { useAction } from "../../hooks/useAction";
 import {
   v1PresentationsAddItemCreate,
-  v1PresentationsCommentCreate,
   v1PresentationsDestroy,
   v1PresentationsMoveItemCreate,
   v1PresentationsPartialUpdate,
   v1PresentationsRemoveItemCreate,
-  v1PresentationsResolveCommentCreate,
   v1PresentationsUpdateItemCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { Presentation, PresentationItem, PresentationTemplateEnum } from "../../lib/api/generated/model";
+import type { Presentation, PresentationTemplateEnum } from "../../lib/api/generated/model";
 import { PdfExport } from "../pae/PdfExport";
-import { ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
+import { Comments, ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
 import { ShareLinks } from "./ShareLinks";
 import { SoftSkillSection } from "./SoftSkillSection";
-import { formatDeadline } from "../../lib/finals";
 import { TEMPLATE_LABELS, TEMPLATES } from "../../lib/presentation";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
-
-/** Commentaires de l'équipe sur un élément : l'équipe en ajoute, l'étudiant les marque traités. Jamais exportés. */
-function Comments({ presentation, item }: { presentation: Presentation; item: PresentationItem }) {
-  const id = useId();
-  const [text, setText] = useState("");
-  const add = useAction(() => v1PresentationsCommentCreate(presentation.uuid, { item: item.id, text }));
-  const resolve = useAction((comment: number) => v1PresentationsResolveCommentCreate(presentation.uuid, { comment }));
-  if (item.comments.length === 0 && !presentation.can_comment) return null;
-  return (
-    <div className="space-y-2 border-l-4 border-trait pl-3" aria-label={`Commentaires : ${item.title}`} role="group">
-      {item.comments.map((c) => (
-        <div key={c.id} className={c.resolved_at ? "text-sm text-slate-500" : "text-sm"}>
-          <p className="whitespace-pre-line">{c.text}</p>
-          <p className="text-xs text-slate-600">
-            {c.author ? `${c.author.first_name} ${c.author.last_name}` : "Auteur supprimé"}, le {formatDeadline(c.created_at)}
-            {c.resolved_at && " · traité"}
-          </p>
-          {presentation.can_edit && !c.resolved_at && (
-            <button type="button" className={BUTTON_SECONDARY} onClick={() => resolve.mutate(c.id)}>
-              Marquer comme traité
-            </button>
-          )}
-        </div>
-      ))}
-      {presentation.can_comment && (
-        <form
-          aria-label={`Commenter : ${item.title}`}
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            add.mutate(undefined, { onSuccess: () => setText("") });
-          }}
-        >
-          <label className="flex grow flex-col text-sm" htmlFor={`${id}-commentaire`}>
-            Commentaire pour aider à reformuler
-            <textarea id={`${id}-commentaire`} rows={2} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <button type="submit" className={BUTTON_PRIMARY} disabled={!text.trim() || add.isPending}>
-            Commenter
-          </button>
-        </form>
-      )}
-      <ErrorText error={add.error ?? resolve.error} />
-    </div>
-  );
-}
 
 function Exports({ presentation }: { presentation: Presentation }) {
   const base = `/api/v1/presentations/${presentation.uuid}/export/`;
@@ -253,7 +204,7 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
               ) : (
                 <ItemView item={item} />
               )}
-              <Comments presentation={presentation} item={item} />
+              <Comments presentation={presentation} item={item} target="item" />
             </div>
           ))}
         </section>

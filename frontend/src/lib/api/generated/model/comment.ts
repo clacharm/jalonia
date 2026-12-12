@@ -7,7 +7,10 @@
  */
 
 export interface Comment {
-  item: number;
+  /** Élément de preuve. */
+  item?: number;
+  /** Ou élément de savoir-être. */
+  soft_skill_item?: number;
   /** @maxLength 5000 */
   text: string;
 }

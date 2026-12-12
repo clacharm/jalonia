@@ -2275,8 +2275,8 @@ paths:
   /api/v1/presentations/{uuid}/comment/:
     post:
       operationId: v1_presentations_comment_create
-      description: Commentaire de l'équipe sur un élément, pour aider l'étudiant à
-        reformuler.
+      description: Commentaire de l'équipe sur un élément de preuve ou de savoir-être,
+        pour aider l'étudiant à reformuler.
       parameters:
       - in: path
         name: uuid
@@ -5371,11 +5371,14 @@ components:
       properties:
         item:
           type: integer
+          description: Élément de preuve.
+        soft_skill_item:
+          type: integer
+          description: Ou élément de savoir-être.
         text:
           type: string
           maxLength: 5000
       required:
-      - item
       - text
     CommentRef:
       type: object
@@ -9399,6 +9402,11 @@ components:
           items:
             $ref: '#/components/schemas/TraceFile'
           readOnly: true
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationComment'
+          readOnly: true
         available_files:
           type: array
           items:
@@ -9407,6 +9415,7 @@ components:
           description: Fichiers de la trace, pour l'étudiant seulement.
       required:
       - available_files
+      - comments
       - files
       - id
       - shown
@@ -10365,11 +10374,15 @@ components:
       properties:
         name:
           type: string
+        description:
+          type: string
+          description: Vide en profil de compétences.
         items:
           type: array
           items:
             $ref: '#/components/schemas/SharedItem'
       required:
+      - description
       - items
       - name
     Situation:

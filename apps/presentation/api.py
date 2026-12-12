@@ -146,9 +146,13 @@ class PresentationViewSet(ScopedModelViewSet):
     @extend_schema(request=CommentSerializer, responses=PresentationSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
     def comment(self, request: Request, uuid: str | None = None) -> Response:
-        """Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler."""
+        """Commentaire de l'équipe sur un élément de preuve ou de savoir-être, pour aider l'étudiant à reformuler."""
         presentation, data = self._payload(CommentSerializer)
-        item = services.item_of(presentation, data["item"])
+        item: Any = (
+            services.item_of(presentation, data["item"])
+            if "item" in data
+            else soft_skills.item_of(presentation, data["soft_skill_item"])
+        )
         services.add_comment(presentation, item, cast(User, request.user), data["text"])
         return Response(self._data(presentation, touch=False))
 
