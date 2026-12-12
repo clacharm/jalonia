@@ -918,3 +918,77 @@ ASSESSMENTS = [
         published_on=date(2026, 11, 27),
     ),
 ]
+
+# --- Portfolio entreprise et savoir-être (G9) ------------------------------------------------
+
+# Grille de savoir-être du département, tenue par la directrice : (nom, description), dans l'ordre.
+SOFT_SKILLS = [
+    ("Travail en équipe", "Coopérer, répartir le travail, tenir ses engagements envers l'équipe."),
+    ("Rigueur", "Vérifier, tracer et documenter ce que l'on fait."),
+    ("Autonomie", "Avancer seul, chercher l'information, décider à son niveau."),
+    ("Communication", "Expliquer et défendre un choix technique, à l'oral comme à l'écrit."),
+]
+
+# Étiquettes posées par les étudiants sur leurs traces : (clé de la trace, savoir-être).
+SOFT_SKILL_TAGS = [
+    ("plan-tests", ("Rigueur",)),
+    ("courbe", ("Rigueur", "Autonomie")),
+    ("choix-mcu", ("Communication",)),
+    ("mise-en-service", ("Autonomie",)),
+    ("proto", ("Travail en équipe",)),
+    ("dissipateur", ("Travail en équipe", "Communication")),
+]
+
+
+@dataclass(frozen=True)
+class ShowcaseData:
+    """Un élément du portfolio entreprise : une preuve validée (son titre) ou, avec un savoir-être, une trace (sa clé)."""
+
+    source: str
+    title: str
+    text: str
+    soft_skill: str = ""
+    show_files: bool = True
+
+
+PRESENTATION = (
+    NATHAN,
+    "Candidature en alternance : technicien d'essais",
+    "Étudiant en 2e année de BUT GEII, parcours électronique et systèmes embarqués. Je cherche une alternance "
+    "en essais et validation de systèmes électroniques pour la rentrée 2027.",
+)
+SHOWCASE = [
+    ShowcaseData(
+        "Vérifier la station, du plan de tests à la mise en service",
+        "Valider un système de mesure, du plan de tests à la mise en service",
+        "Pour une station météo, j'ai relié chaque exigence du cahier des charges à un essai, puis rejoué les "
+        "essais clés lors de la mise en service chez l'utilisateur.",
+    ),
+    ShowcaseData(
+        "courbe",
+        "Mener une validation sur 24 heures",
+        "J'ai organisé seul l'acquisition sur une journée complète et comparé les mesures à une sonde de "
+        "référence : écart maximal de 0,4 °C pour une tolérance de 0,5 °C.",
+        soft_skill="Rigueur",
+    ),
+    ShowcaseData(
+        "plan-tests",
+        "Écrire un plan de tests qui couvre tout le cahier des charges",
+        "Une matrice exigences × essais, tenue à jour à chaque version.",
+        soft_skill="Rigueur",
+        show_files=False,
+    ),
+    ShowcaseData(
+        "mise-en-service",
+        "Diagnostiquer seul une erreur de version",
+        "Lors de la mise en service, j'ai détecté que la carte n'avait pas la bonne version du logiciel, "
+        "trouvé la cause et corrigé la procédure.",
+        soft_skill="Autonomie",
+    ),
+    ShowcaseData(
+        "choix-mcu",
+        "Défendre un choix technique en revue",
+        "J'ai présenté un comparatif pondéré de trois microcontrôleurs et répondu aux objections de l'équipe.",
+        soft_skill="Communication",
+    ),
+]
