@@ -7,6 +7,7 @@ import { STATE_LABELS, TEMPLATE_LABELS, formatDeadline } from "../../lib/finals"
 import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "../../lib/ui";
 import { FinalPartView } from "./FinalPartView";
+import { JuryPartView } from "./JuryPartView";
 import { UnlockForm } from "./UnlockForm";
 import { useFinalAction } from "./useFinalAction";
 
@@ -28,6 +29,30 @@ function TemplateSwitch({ final }: { final: FinalPortfolio }) {
         ))}
       </div>
       <p className="text-sm text-slate-600">Changer de trame ne perd rien : le contenu est le même, seule la mise en forme change.</p>
+    </fieldset>
+  );
+}
+
+type Presentation = "template" | "jury";
+
+/** La même matière, dans la trame de l'étudiant ou présentée AC par AC pour le jury. */
+function PresentationSwitch({ value, onChange }: { value: Presentation; onChange: (p: Presentation) => void }) {
+  const id = useId();
+  const choices: readonly [Presentation, string][] = [
+    ["template", "Trame de l'étudiant"],
+    ["jury", "Vue jury"],
+  ];
+  return (
+    <fieldset className="space-y-1">
+      <legend className="text-sm font-semibold">Présentation</legend>
+      <div className="flex flex-wrap gap-4">
+        {choices.map(([key, label]) => (
+          <label key={key} className="flex items-center gap-1.5">
+            <input type="radio" name={`${id}-presentation`} checked={value === key} onChange={() => onChange(key)} />
+            {label}
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }
@@ -71,7 +96,16 @@ function Submit({ final }: { final: FinalPortfolio }) {
 /** Situation du document : échéance, remise, ou échéance passée (seul un déblocage le rouvre). */
 function Status({ final }: { final: FinalPortfolio }) {
   if (final.state === "submitted")
-    return <p className="font-semibold text-vernis">Remis le {formatDeadline(final.submitted_at as string)}.</p>;
+    return (
+      <>
+        <p className="font-semibold text-vernis">Remis le {formatDeadline(final.submitted_at as string)}.</p>
+        {final.read_from === "snapshot" && final.snapshot_at && (
+          <p className="text-sm text-slate-600">
+            Document tel que remis le {formatDeadline(final.snapshot_at)} : les preuves et les traces modifiées depuis n'y changent rien.
+          </p>
+        )}
+      </>
+    );
   if (!final.is_open)
     return (
       <p role="note" className="rounded-md border border-amber-500 bg-amber-50 px-3 py-2 text-amber-900">
@@ -91,6 +125,7 @@ function Status({ final }: { final: FinalPortfolio }) {
 /** PAÉ final : un document global, une partie par compétence demandée. */
 export function FinalDocument({ final, showStudent = false }: { final: FinalPortfolio; showStudent?: boolean }) {
   const [unlocking, setUnlocking] = useState(false);
+  const [presentation, setPresentation] = useState<Presentation>("template");
   const name = fullName(final.student);
   return (
     <article aria-labelledby={`final-${final.uuid}`} className="space-y-4 rounded-lg border border-trait bg-white p-5">
@@ -115,9 +150,12 @@ export function FinalDocument({ final, showStudent = false }: { final: FinalPort
       ) : (
         <p className="text-sm text-slate-600">{TEMPLATE_LABELS[final.template]}</p>
       )}
-      {final.parts.map((part) => (
-        <FinalPartView key={part.id} final={final.uuid} part={part} template={final.template} editable={final.can_edit} />
-      ))}
+      <PresentationSwitch value={presentation} onChange={setPresentation} />
+      {presentation === "jury"
+        ? final.parts.map((part) => <JuryPartView key={part.id} part={part} atSubmission={final.read_from === "snapshot"} />)
+        : final.parts.map((part) => (
+            <FinalPartView key={part.id} final={final.uuid} part={part} template={final.template} editable={final.can_edit} />
+          ))}
       {final.can_edit && <Submit final={final} />}
       {final.can_unlock &&
         (unlocking ? (

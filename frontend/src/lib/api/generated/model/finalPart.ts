@@ -8,6 +8,7 @@
 import type { AvailableProof } from './availableProof';
 import type { FinalBlock } from './finalBlock';
 import type { FinalCompetence } from './finalCompetence';
+import type { JuryPart } from './juryPart';
 import type { PartOutcome } from './partOutcome';
 
 /**
@@ -20,4 +21,5 @@ export interface FinalPart {
   readonly outcomes: readonly PartOutcome[];
   readonly blocks: readonly FinalBlock[];
   readonly available_proofs: readonly AvailableProof[];
+  readonly jury: JuryPart;
 }
