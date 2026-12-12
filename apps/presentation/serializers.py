@@ -3,6 +3,7 @@ from __future__ import annotations
 from itertools import groupby
 from typing import Any
 
+from django.db.models import Prefetch
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -11,8 +12,8 @@ from apps.finals.serializers import FinalCompetenceSerializer
 from apps.pae.models import Proof
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
-from .models import PresentationComment, PresentationItem, PresentationPortfolio
-from .services import can_comment, proof_files, validated_proofs
+from .models import PresentationComment, PresentationItem, PresentationPortfolio, ShareLink
+from .services import can_comment, proof_files, validated_proofs, visible_files
 
 
 class PresentationCommentSerializer(serializers.ModelSerializer[PresentationComment]):
@@ -64,6 +65,23 @@ class PresentableProofSerializer(serializers.ModelSerializer[Proof]):
         read_only_fields = fields
 
 
+class ShareLinkSerializer(serializers.ModelSerializer[ShareLink]):
+    active = serializers.BooleanField(source="is_active", read_only=True)
+
+    class Meta:
+        model = ShareLink
+        fields = ["uuid", "label", "created_at", "expires_at", "revoked_at", "views", "last_viewed_at", "active"]
+        read_only_fields = fields
+
+
+class CreatedShareLinkSerializer(ShareLinkSerializer):
+    token = serializers.CharField(read_only=True, help_text="Montré une seule fois : il n'est pas conservé.")
+
+    class Meta(ShareLinkSerializer.Meta):
+        fields = [*ShareLinkSerializer.Meta.fields, "token"]
+        read_only_fields = fields
+
+
 class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio]):
     student = TraceOwnerSerializer(read_only=True)
     competences = serializers.SerializerMethodField(help_text="Éléments groupés par compétence, ordre du référentiel.")
@@ -72,6 +90,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
     )
     can_edit = serializers.SerializerMethodField()
     can_comment = serializers.SerializerMethodField(help_text="Lecteur de l'équipe : peut commenter les éléments.")
+    links = ShareLinkSerializer(many=True, read_only=True, help_text="Liens de partage ; pour l'étudiant seulement.")
 
     class Meta:
         model = PresentationPortfolio
@@ -84,6 +103,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
             "available_proofs",
             "can_edit",
             "can_comment",
+            "links",
             "created_at",
             "updated_at",
         ]
@@ -107,7 +127,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
     def get_competences(self, presentation: PresentationPortfolio) -> list[dict[str, Any]]:
         items = sorted(
             presentation.items.select_related("proof__portfolio__competence__track").prefetch_related(
-                "files__stored_file", "comments__author"
+                Prefetch("files", queryset=visible_files()), "comments__author"
             ),
             key=lambda it: (it.proof.portfolio.competence.number, it.order, it.pk),
         )
@@ -129,6 +149,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
         data = super().to_representation(presentation)
         if not data["can_edit"]:
             data.pop("available_proofs", None)
+            data.pop("links", None)
         return data
 
     def create(self, validated_data: dict[str, Any]) -> PresentationPortfolio:
@@ -160,3 +181,18 @@ class CommentSerializer(ItemRefSerializer):
 
 class CommentRefSerializer(serializers.Serializer[dict[str, Any]]):
     comment = serializers.IntegerField()
+
+
+class ShareSerializer(serializers.Serializer[dict[str, Any]]):
+    def get_fields(self) -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+        # « label » est aussi un attribut de Field : le champ est déclaré ici plutôt qu'en attribut de classe.
+        return {
+            "label": serializers.CharField(max_length=100, allow_blank=True, required=False, default=""),
+            "days": serializers.IntegerField(
+                min_value=1, max_value=90, default=30, help_text="Durée de validité, en jours."
+            ),
+        }
+
+
+class LinkRefSerializer(serializers.Serializer[dict[str, Any]]):
+    link = serializers.UUIDField()

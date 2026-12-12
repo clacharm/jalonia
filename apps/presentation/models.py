@@ -72,3 +72,32 @@ class PresentationComment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.author} · {self.item}"
+
+
+class ShareLink(models.Model):
+    """Lien de lecture sans compte (spécification G3). Le jeton n'est jamais stocké : seule son empreinte SHA-256."""
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    portfolio = models.ForeignKey(PresentationPortfolio, on_delete=models.CASCADE, related_name="links")
+    label = models.CharField("libellé", max_length=100, blank=True)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField("expire le")
+    revoked_at = models.DateTimeField("révoqué le", null=True, blank=True)
+    views = models.PositiveIntegerField("vues", default=0)
+    last_viewed_at = models.DateTimeField("dernière vue", null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "lien de partage"
+        verbose_name_plural = "liens de partage"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.label or 'Lien'} · {self.portfolio}"
+
+    @property
+    def is_active(self) -> bool:
+        from django.utils import timezone
+
+        return self.revoked_at is None and self.expires_at > timezone.now()

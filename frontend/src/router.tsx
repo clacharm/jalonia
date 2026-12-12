@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router";
 
 import { AppShell } from "./components/layout/AppShell";
@@ -27,8 +27,18 @@ const FinalsPage = lazy(() => import("./pages/FinalsPage"));
 const FinalPage = lazy(() => import("./pages/FinalPage"));
 const PresentationsPage = lazy(() => import("./pages/PresentationsPage"));
 const PresentationPage = lazy(() => import("./pages/PresentationPage"));
+const SharedPresentationPage = lazy(() => import("./pages/SharedPresentationPage"));
 
 export const routes: RouteObject[] = [
+  // Lien de partage : lu sans compte, donc hors de la coquille (qui demande l'utilisateur connecté).
+  {
+    path: "/partage/:token",
+    element: (
+      <Suspense fallback={<p role="status">Chargement…</p>}>
+        <SharedPresentationPage />
+      </Suspense>
+    ),
+  },
   {
     path: "/",
     element: <AppShell />,

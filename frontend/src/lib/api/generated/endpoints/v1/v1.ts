@@ -32,6 +32,7 @@ import type {
   CompetenceEdit,
   ComponentEdit,
   Connector,
+  CreatedShareLink,
   Enrollment,
   Film,
   FinalPortfolio,
@@ -52,6 +53,7 @@ import type {
   JuryMembers,
   JuryUnassign,
   LevelEdit,
+  LinkRef,
   Me,
   MoveBlock,
   MoveItem,
@@ -103,6 +105,8 @@ import type {
   Semester,
   SetCriterion,
   SetTemplate,
+  Share,
+  SharedPresentation,
   Situation,
   StudentImportRequest,
   SyncRequest,
@@ -144,6 +148,8 @@ import type {
   V1ProofsListParams,
   V1RegressionsListParams,
   V1SemestersListParams,
+  V1SharedExportRetrieve503,
+  V1SharedExportRetrieveParams,
   V1SituationsListParams,
   V1SyncRunsListParams,
   V1TasksListParams,
@@ -8283,6 +8289,221 @@ export function useV1PresentationsResolveCommentCreate<TData = Awaited<ReturnTyp
 
 
 /**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsRevokeLinkCreate = (
+    uuid: string,
+    linkRef: LinkRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/revoke-link/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsRevokeLinkCreateQueryKey = (uuid: string,
+    linkRef?: LinkRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/revoke-link/`, linkRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsRevokeLinkCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    linkRef: LinkRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsRevokeLinkCreateQueryKey(uuid,linkRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>> = ({ signal }) => v1PresentationsRevokeLinkCreate(uuid,linkRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsRevokeLinkCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>>
+export type V1PresentationsRevokeLinkCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRevokeLinkCreate<TData = Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    linkRef: LinkRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRevokeLinkCreate<TData = Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    linkRef: LinkRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRevokeLinkCreate<TData = Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    linkRef: LinkRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRevokeLinkCreate<TData = Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    linkRef: LinkRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRevokeLinkCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsRevokeLinkCreateQueryOptions(uuid,linkRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois.
+ */
+export const v1PresentationsShareCreate = (
+    uuid: string,
+    share?: Share,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<CreatedShareLink>(
+      {url: `/api/v1/presentations/${uuid}/share/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: share, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsShareCreateQueryKey = (uuid: string,
+    share?: Share,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/share/`, share
+    ] as const;
+    }
+
+
+export const getV1PresentationsShareCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    share?: Share, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsShareCreateQueryKey(uuid,share);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsShareCreate>>> = ({ signal }) => v1PresentationsShareCreate(uuid,share, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsShareCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsShareCreate>>>
+export type V1PresentationsShareCreateQueryError = ErrorType<unknown>
+
+
+/** Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois. */
+export function useV1PresentationsShareCreate<TData = Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    share: undefined |  Share, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsShareCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsShareCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois. */
+export function useV1PresentationsShareCreate<TData = Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    share?: Share, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsShareCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsShareCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois. */
+export function useV1PresentationsShareCreate<TData = Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    share?: Share, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois. */
+export function useV1PresentationsShareCreate<TData = Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    share?: Share, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsShareCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsShareCreateQueryOptions(uuid,share,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Titre et texte reformulés, fichiers de la preuve à montrer.
  */
 export const v1PresentationsUpdateItemCreate = (
@@ -12089,6 +12310,399 @@ export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1Semes
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SemestersRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolio entreprise lu par le destinataire d'un lien de partage.
+ */
+export const v1SharedRetrieve = (
+    token: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SharedPresentation>(
+      {url: `/api/v1/shared/${token}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SharedRetrieveQueryKey = (token: string,) => {
+    return [
+    `/api/v1/shared/${token}/`
+    ] as const;
+    }
+
+
+export const getV1SharedRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SharedRetrieve>>, TError = ErrorType<unknown>>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SharedRetrieveQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SharedRetrieve>>> = ({ signal }) => v1SharedRetrieve(token, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SharedRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SharedRetrieve>>>
+export type V1SharedRetrieveQueryError = ErrorType<unknown>
+
+
+/** Portfolio entreprise lu par le destinataire d'un lien de partage. */
+export function useV1SharedRetrieve<TData = Awaited<ReturnType<typeof v1SharedRetrieve>>, TError = ErrorType<unknown>>(
+ token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Portfolio entreprise lu par le destinataire d'un lien de partage. */
+export function useV1SharedRetrieve<TData = Awaited<ReturnType<typeof v1SharedRetrieve>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Portfolio entreprise lu par le destinataire d'un lien de partage. */
+export function useV1SharedRetrieve<TData = Awaited<ReturnType<typeof v1SharedRetrieve>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Portfolio entreprise lu par le destinataire d'un lien de partage. */
+export function useV1SharedRetrieve<TData = Awaited<ReturnType<typeof v1SharedRetrieve>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SharedRetrieveQueryOptions(token,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Le portfolio partagé à télécharger (PDF, HTML ou Markdown).
+ */
+export const v1SharedExportRetrieve = (
+    token: string,
+    params?: V1SharedExportRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob | string>(
+      {url: `/api/v1/shared/${token}/export/`, method: 'GET',
+        params,
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SharedExportRetrieveQueryKey = (token: string,
+    params?: V1SharedExportRetrieveParams,) => {
+    return [
+    `/api/v1/shared/${token}/export/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1SharedExportRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(token: string,
+    params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SharedExportRetrieveQueryKey(token,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SharedExportRetrieve>>> = ({ signal }) => v1SharedExportRetrieve(token,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SharedExportRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SharedExportRetrieve>>>
+export type V1SharedExportRetrieveQueryError = ErrorType<V1SharedExportRetrieve503>
+
+
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
+ token: string,
+    params: undefined |  V1SharedExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
+ token: string,
+    params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
+ token: string,
+    params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
+ token: string,
+    params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SharedExportRetrieveQueryOptions(token,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un fichier montré dans le portfolio partagé ; aucun autre.
+ */
+export const v1SharedFilesRetrieve = (
+    token: string,
+    sha: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob>(
+      {url: `/api/v1/shared/${token}/files/${sha}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SharedFilesRetrieveQueryKey = (token: string,
+    sha: string,) => {
+    return [
+    `/api/v1/shared/${token}/files/${sha}`
+    ] as const;
+    }
+
+
+export const getV1SharedFilesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError = ErrorType<unknown>>(token: string,
+    sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SharedFilesRetrieveQueryKey(token,sha);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>> = ({ signal }) => v1SharedFilesRetrieve(token,sha, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined && sha !== null && sha !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SharedFilesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>>
+export type V1SharedFilesRetrieveQueryError = ErrorType<unknown>
+
+
+/** Un fichier montré dans le portfolio partagé ; aucun autre. */
+export function useV1SharedFilesRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedFilesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedFilesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un fichier montré dans le portfolio partagé ; aucun autre. */
+export function useV1SharedFilesRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedFilesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedFilesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un fichier montré dans le portfolio partagé ; aucun autre. */
+export function useV1SharedFilesRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un fichier montré dans le portfolio partagé ; aucun autre. */
+export function useV1SharedFilesRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SharedFilesRetrieveQueryOptions(token,sha,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const v1SharedFilesThumbRetrieve = (
+    token: string,
+    sha: string,
+    size: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob>(
+      {url: `/api/v1/shared/${token}/files/${sha}/thumb/${size}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SharedFilesThumbRetrieveQueryKey = (token: string,
+    sha: string,
+    size: number,) => {
+    return [
+    `/api/v1/shared/${token}/files/${sha}/thumb/${size}`
+    ] as const;
+    }
+
+
+export const getV1SharedFilesThumbRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError = ErrorType<unknown>>(token: string,
+    sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SharedFilesThumbRetrieveQueryKey(token,sha,size);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>> = ({ signal }) => v1SharedFilesThumbRetrieve(token,sha,size, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined && sha !== null && sha !== undefined && size !== null && size !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SharedFilesThumbRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>>
+export type V1SharedFilesThumbRetrieveQueryError = ErrorType<unknown>
+
+
+export function useV1SharedFilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string,
+    size: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useV1SharedFilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useV1SharedFilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useV1SharedFilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ token: string,
+    sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedFilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SharedFilesThumbRetrieveQueryOptions(token,sha,size,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

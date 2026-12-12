@@ -7,6 +7,7 @@
  */
 import type { PresentableProof } from './presentableProof';
 import type { PresentationGroup } from './presentationGroup';
+import type { ShareLink } from './shareLink';
 import type { TraceOwner } from './traceOwner';
 
 export interface Presentation {
@@ -23,6 +24,8 @@ export interface Presentation {
   readonly can_edit: boolean;
   /** Lecteur de l'équipe : peut commenter les éléments. */
   readonly can_comment: boolean;
+  /** Liens de partage ; pour l'étudiant seulement. */
+  readonly links: readonly ShareLink[];
   readonly created_at: string;
   readonly updated_at: string;
 }

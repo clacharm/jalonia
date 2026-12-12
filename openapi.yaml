@@ -2426,6 +2426,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/Presentation'
           description: ''
+  /api/v1/presentations/{uuid}/revoke-link/:
+    post:
+      operationId: v1_presentations_revoke_link_create
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/share/:
+    post:
+      operationId: v1_presentations_share_create
+      description: Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici,
+        une seule fois.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Share'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Share'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Share'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedShareLink'
+          description: ''
   /api/v1/presentations/{uuid}/update-item/:
     post:
       operationId: v1_presentations_update_item_create
@@ -3481,6 +3553,130 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Semester'
+          description: ''
+  /api/v1/shared/{token}/:
+    get:
+      operationId: v1_shared_retrieve
+      description: Portfolio entreprise lu par le destinataire d'un lien de partage.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedPresentation'
+          description: ''
+  /api/v1/shared/{token}/export/:
+    get:
+      operationId: v1_shared_export_retrieve
+      description: Le portfolio partagé à télécharger (PDF, HTML ou Markdown).
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - html
+          - markdown
+          - pdf
+          default: pdf
+        description: html, markdown ou pdf
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/html:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/shared/{token}/files/{sha}:
+    get:
+      operationId: v1_shared_files_retrieve
+      description: Un fichier montré dans le portfolio partagé ; aucun autre.
+      parameters:
+      - in: path
+        name: sha
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/shared/{token}/files/{sha}/thumb/{size}:
+    get:
+      operationId: v1_shared_files_thumb_retrieve
+      parameters:
+      - in: path
+        name: sha
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: size
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/situations/:
     get:
@@ -5095,6 +5291,59 @@ components:
       description: |-
         * `to_contextualize` - À contextualiser
         * `done` - Contextualisée
+    CreatedShareLink:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          readOnly: true
+          title: Libellé
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Expire le
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Révoqué le
+        views:
+          type: integer
+          readOnly: true
+          title: Vues
+        last_viewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Dernière vue
+        active:
+          type: boolean
+          readOnly: true
+        token:
+          type: string
+          readOnly: true
+          description: 'Montré une seule fois : il n''est pas conservé.'
+      required:
+      - active
+      - created_at
+      - expires_at
+      - label
+      - last_viewed_at
+      - revoked_at
+      - token
+      - uuid
+      - views
     CriterionLine:
       type: object
       properties:
@@ -6881,6 +7130,14 @@ components:
       - number
       - source
       - uuid
+    LinkRef:
+      type: object
+      properties:
+        link:
+          type: string
+          format: uuid
+      required:
+      - link
     Me:
       type: object
       description: Utilisateur connecté. Le numéro étudiant (NIP) n'est jamais exposé.
@@ -7908,6 +8165,12 @@ components:
           type: boolean
           readOnly: true
           description: 'Lecteur de l''équipe : peut commenter les éléments.'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareLink'
+          readOnly: true
+          description: Liens de partage ; pour l'étudiant seulement.
         created_at:
           type: string
           format: date-time
@@ -8573,6 +8836,12 @@ components:
           type: boolean
           readOnly: true
           description: 'Lecteur de l''équipe : peut commenter les éléments.'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareLink'
+          readOnly: true
+          description: Liens de partage ; pour l'étudiant seulement.
         created_at:
           type: string
           format: date-time
@@ -8587,6 +8856,7 @@ components:
       - can_edit
       - competences
       - created_at
+      - links
       - student
       - title
       - updated_at
@@ -9463,6 +9733,130 @@ components:
           $ref: '#/components/schemas/TemplateEnum'
       required:
       - template
+    Share:
+      type: object
+      properties:
+        label:
+          type: string
+          default: ''
+          maxLength: 100
+        days:
+          type: integer
+          maximum: 90
+          minimum: 1
+          default: 30
+          description: Durée de validité, en jours.
+    ShareLink:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          readOnly: true
+          title: Libellé
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Expire le
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Révoqué le
+        views:
+          type: integer
+          readOnly: true
+          title: Vues
+        last_viewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Dernière vue
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - created_at
+      - expires_at
+      - label
+      - last_viewed_at
+      - revoked_at
+      - uuid
+      - views
+    SharedCompetence:
+      type: object
+      properties:
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedItem'
+      required:
+      - items
+      - name
+    SharedFile:
+      type: object
+      properties:
+        sha256:
+          type: string
+        mime:
+          type: string
+        caption:
+          type: string
+      required:
+      - caption
+      - mime
+      - sha256
+    SharedItem:
+      type: object
+      properties:
+        title:
+          type: string
+        text:
+          type: string
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedFile'
+      required:
+      - files
+      - text
+      - title
+    SharedPresentation:
+      type: object
+      properties:
+        title:
+          type: string
+        student:
+          type: string
+          description: Prénom et nom.
+        intro:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        competences:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedCompetence'
+      required:
+      - competences
+      - expires_at
+      - intro
+      - student
+      - title
     Situation:
       type: object
       properties:

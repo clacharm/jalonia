@@ -14,6 +14,7 @@ import {
 } from "../../lib/api/generated/endpoints/v1/v1";
 import type { Presentation, PresentationItem, TraceFile } from "../../lib/api/generated/model";
 import { PdfExport } from "../pae/PdfExport";
+import { ShareLinks } from "./ShareLinks";
 import { formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { fileUrl, thumbUrl } from "../../lib/traces";
@@ -301,6 +302,7 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
         </header>
       )}
       <Exports presentation={presentation} />
+      {edit && <ShareLinks presentation={presentation} />}
       {edit && <AddProof presentation={presentation} />}
       {presentation.competences.length === 0 && <p>Aucune preuve pour l'instant.</p>}
       {presentation.competences.map((group) => (
