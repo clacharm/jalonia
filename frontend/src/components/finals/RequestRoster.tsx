@@ -5,6 +5,7 @@ import { useV1FinalRequestsRosterList, v1FinalRequestsUnlockCreate } from "../..
 import type { FinalRequest } from "../../lib/api/generated/model";
 import { STATE_LABELS, TEMPLATES_LABELS, formatDeadline } from "../../lib/finals";
 import { EditRequest } from "./EditRequest";
+import { RequestJuries } from "./RequestJuries";
 import { UnlockForm } from "./UnlockForm";
 
 /** Une demande de PAÉ final, et où en sont les étudiants que le lecteur suit. */
@@ -46,6 +47,7 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
                 <th className="py-1.5 font-medium">Étudiant</th>
                 <th className="font-medium">État</th>
                 <th className="font-medium">Échéance</th>
+                <th className="font-medium">Jury</th>
                 <th className="font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -71,6 +73,7 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
                         {r.late && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">en retard</span>}
                       </td>
                       <td>{formatDeadline(r.deadline)}</td>
+                      <td>{r.jury_name || <span className="text-slate-500">—</span>}</td>
                       <td className="text-right">
                         {r.can_unlock && unlocking !== r.student.uuid && (
                           <button type="button" aria-label={`Débloquer ${name}`} className="text-vernis underline" onClick={() => setUnlocking(r.student.uuid)}>
@@ -81,7 +84,7 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
                     </tr>
                     {unlocking === r.student.uuid && (
                       <tr>
-                        <td colSpan={4} className="py-2">
+                        <td colSpan={5} className="py-2">
                           <UnlockForm
                             name={name}
                             unlock={(until, comment) => v1FinalRequestsUnlockCreate(request.uuid, { student: r.student.uuid, until, comment })}
@@ -97,6 +100,7 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
           </table>
         </>
       )}
+      {request.can_edit && <RequestJuries request={request} roster={rows} />}
     </article>
   );
 }

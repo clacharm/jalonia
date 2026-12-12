@@ -130,6 +130,7 @@ SPECTACULAR_SETTINGS = {
         "ProgrammeStatusEnum": "apps.referentials.models.Programme.Status",
         "TaskStatusEnum": "apps.logbook.models.Task.Status",
         "FinalCriterionEnum": "apps.finals.models.FinalBlock.Criterion",
+        "FinalPortfolioStateEnum": "apps.finals.models.FinalPortfolio.State",
         "EnrollmentStatusEnum": "apps.organization.models.Enrollment.Status",
         "GroupKindEnum": "apps.organization.models.Group.Kind",
         "SituationKindEnum": "apps.situations.models.Situation.Kind",

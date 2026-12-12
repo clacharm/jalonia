@@ -42,6 +42,10 @@ import type {
   GridVersion,
   Health,
   ImportReport,
+  Jury,
+  JuryAssign,
+  JuryMembers,
+  JuryUnassign,
   LevelEdit,
   Me,
   MoveBlock,
@@ -63,6 +67,7 @@ import type {
   PatchedFinalRequest,
   PatchedGrid,
   PatchedGridVersion,
+  PatchedJury,
   PatchedLevelEdit,
   PatchedOutcomeEdit,
   PatchedProfessionalSituationEdit,
@@ -117,6 +122,7 @@ import type {
   V1FinalsListParams,
   V1GridVersionsInEffectRetrieveParams,
   V1GridsListParams,
+  V1JuriesListParams,
   V1PortfoliosExportRetrieve503,
   V1PortfoliosExportRetrieveParams,
   V1PortfoliosListParams,
@@ -4983,6 +4989,882 @@ export function useV1HealthRetrieve<TData = Awaited<ReturnType<typeof v1HealthRe
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1HealthRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesList = (
+    params?: V1JuriesListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury[]>(
+      {url: `/api/v1/juries/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesListQueryKey = (params?: V1JuriesListParams,) => {
+    return [
+    `/api/v1/juries/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1JuriesListQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesList>>, TError = ErrorType<unknown>>(params?: V1JuriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesList>>> = ({ signal }) => v1JuriesList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesListQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesList>>>
+export type V1JuriesListQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesList<TData = Awaited<ReturnType<typeof v1JuriesList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1JuriesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesList<TData = Awaited<ReturnType<typeof v1JuriesList>>, TError = ErrorType<unknown>>(
+ params?: V1JuriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesList<TData = Awaited<ReturnType<typeof v1JuriesList>>, TError = ErrorType<unknown>>(
+ params?: V1JuriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesList<TData = Awaited<ReturnType<typeof v1JuriesList>>, TError = ErrorType<unknown>>(
+ params?: V1JuriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesCreate = (
+    jury: NonReadonly<Jury>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: jury, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesCreateQueryKey = (jury?: NonReadonly<Jury>,) => {
+    return [
+    'POST', `/api/v1/juries/`, jury
+    ] as const;
+    }
+
+
+export const getV1JuriesCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesCreate>>, TError = ErrorType<unknown>>(jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesCreateQueryKey(jury);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesCreate>>> = ({ signal }) => v1JuriesCreate(jury, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesCreate>>>
+export type V1JuriesCreateQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesCreate<TData = Awaited<ReturnType<typeof v1JuriesCreate>>, TError = ErrorType<unknown>>(
+ jury: NonReadonly<Jury>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesCreate<TData = Awaited<ReturnType<typeof v1JuriesCreate>>, TError = ErrorType<unknown>>(
+ jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesCreate<TData = Awaited<ReturnType<typeof v1JuriesCreate>>, TError = ErrorType<unknown>>(
+ jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesCreate<TData = Awaited<ReturnType<typeof v1JuriesCreate>>, TError = ErrorType<unknown>>(
+ jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesCreateQueryOptions(jury,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/juries/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1JuriesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesRetrieve>>> = ({ signal }) => v1JuriesRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesRetrieve>>>
+export type V1JuriesRetrieveQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesRetrieve<TData = Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesRetrieve<TData = Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesRetrieve<TData = Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesRetrieve<TData = Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesUpdate = (
+    uuid: string,
+    jury: NonReadonly<Jury>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: jury, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesUpdateQueryKey = (uuid: string,
+    jury?: NonReadonly<Jury>,) => {
+    return [
+    'PUT', `/api/v1/juries/${uuid}/`, jury
+    ] as const;
+    }
+
+
+export const getV1JuriesUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesUpdateQueryKey(uuid,jury);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesUpdate>>> = ({ signal }) => v1JuriesUpdate(uuid,jury, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesUpdate>>>
+export type V1JuriesUpdateQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUpdate<TData = Awaited<ReturnType<typeof v1JuriesUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    jury: NonReadonly<Jury>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUpdate<TData = Awaited<ReturnType<typeof v1JuriesUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUpdate<TData = Awaited<ReturnType<typeof v1JuriesUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUpdate<TData = Awaited<ReturnType<typeof v1JuriesUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    jury: NonReadonly<Jury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesUpdateQueryOptions(uuid,jury,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesPartialUpdate = (
+    uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedJury, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesPartialUpdateQueryKey = (uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>,) => {
+    return [
+    'PATCH', `/api/v1/juries/${uuid}/`, patchedJury
+    ] as const;
+    }
+
+
+export const getV1JuriesPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesPartialUpdateQueryKey(uuid,patchedJury);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>> = ({ signal }) => v1JuriesPartialUpdate(uuid,patchedJury, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>>
+export type V1JuriesPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesPartialUpdate<TData = Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedJury: undefined |  NonReadonly<PatchedJury>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesPartialUpdate<TData = Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesPartialUpdate<TData = Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesPartialUpdate<TData = Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedJury?: NonReadonly<PatchedJury>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesPartialUpdateQueryOptions(uuid,patchedJury,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/juries/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/juries/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1JuriesDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesDestroy>>> = ({ signal }) => v1JuriesDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesDestroy>>>
+export type V1JuriesDestroyQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesDestroy<TData = Awaited<ReturnType<typeof v1JuriesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesDestroy<TData = Awaited<ReturnType<typeof v1JuriesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesDestroy<TData = Awaited<ReturnType<typeof v1JuriesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesDestroy<TData = Awaited<ReturnType<typeof v1JuriesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury).
+ */
+export const v1JuriesAssignCreate = (
+    uuid: string,
+    juryAssign: JuryAssign,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/assign/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: juryAssign, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesAssignCreateQueryKey = (uuid: string,
+    juryAssign?: JuryAssign,) => {
+    return [
+    'POST', `/api/v1/juries/${uuid}/assign/`, juryAssign
+    ] as const;
+    }
+
+
+export const getV1JuriesAssignCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    juryAssign: JuryAssign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesAssignCreateQueryKey(uuid,juryAssign);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesAssignCreate>>> = ({ signal }) => v1JuriesAssignCreate(uuid,juryAssign, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesAssignCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesAssignCreate>>>
+export type V1JuriesAssignCreateQueryError = ErrorType<unknown>
+
+
+/** Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury). */
+export function useV1JuriesAssignCreate<TData = Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryAssign: JuryAssign, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesAssignCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesAssignCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury). */
+export function useV1JuriesAssignCreate<TData = Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryAssign: JuryAssign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesAssignCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesAssignCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury). */
+export function useV1JuriesAssignCreate<TData = Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryAssign: JuryAssign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury). */
+export function useV1JuriesAssignCreate<TData = Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryAssign: JuryAssign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesAssignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesAssignCreateQueryOptions(uuid,juryAssign,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Fixe les membres du jury, parmi les personnels du département.
+ */
+export const v1JuriesMembersUpdate = (
+    uuid: string,
+    juryMembers: JuryMembers,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/members/`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: juryMembers, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesMembersUpdateQueryKey = (uuid: string,
+    juryMembers?: JuryMembers,) => {
+    return [
+    'PUT', `/api/v1/juries/${uuid}/members/`, juryMembers
+    ] as const;
+    }
+
+
+export const getV1JuriesMembersUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    juryMembers: JuryMembers, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesMembersUpdateQueryKey(uuid,juryMembers);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>> = ({ signal }) => v1JuriesMembersUpdate(uuid,juryMembers, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesMembersUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>>
+export type V1JuriesMembersUpdateQueryError = ErrorType<unknown>
+
+
+/** Fixe les membres du jury, parmi les personnels du département. */
+export function useV1JuriesMembersUpdate<TData = Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryMembers: JuryMembers, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesMembersUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesMembersUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixe les membres du jury, parmi les personnels du département. */
+export function useV1JuriesMembersUpdate<TData = Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryMembers: JuryMembers, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesMembersUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesMembersUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixe les membres du jury, parmi les personnels du département. */
+export function useV1JuriesMembersUpdate<TData = Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryMembers: JuryMembers, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixe les membres du jury, parmi les personnels du département. */
+export function useV1JuriesMembersUpdate<TData = Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryMembers: JuryMembers, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesMembersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesMembersUpdateQueryOptions(uuid,juryMembers,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens.
+ */
+export const v1JuriesUnassignCreate = (
+    uuid: string,
+    juryUnassign: JuryUnassign,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Jury>(
+      {url: `/api/v1/juries/${uuid}/unassign/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: juryUnassign, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1JuriesUnassignCreateQueryKey = (uuid: string,
+    juryUnassign?: JuryUnassign,) => {
+    return [
+    'POST', `/api/v1/juries/${uuid}/unassign/`, juryUnassign
+    ] as const;
+    }
+
+
+export const getV1JuriesUnassignCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    juryUnassign: JuryUnassign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1JuriesUnassignCreateQueryKey(uuid,juryUnassign);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>> = ({ signal }) => v1JuriesUnassignCreate(uuid,juryUnassign, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1JuriesUnassignCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>>
+export type V1JuriesUnassignCreateQueryError = ErrorType<unknown>
+
+
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUnassignCreate<TData = Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryUnassign: JuryUnassign, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesUnassignCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesUnassignCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUnassignCreate<TData = Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryUnassign: JuryUnassign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1JuriesUnassignCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1JuriesUnassignCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUnassignCreate<TData = Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryUnassign: JuryUnassign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens. */
+export function useV1JuriesUnassignCreate<TData = Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    juryUnassign: JuryUnassign, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1JuriesUnassignCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1JuriesUnassignCreateQueryOptions(uuid,juryUnassign,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FinalBlock, FinalPart, FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, JuryPart, Me } from "../lib/api/generated/model";
+import type { FinalBlock, FinalPart, FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, Jury, JuryPart, Me } from "../lib/api/generated/model";
 import { formatDeadline } from "../lib/finals";
 import { http } from "../lib/http";
 import type { RequestConfig } from "../test/http";
@@ -121,13 +121,28 @@ const request: FinalRequest = {
 };
 
 const roster: FinalRosterEntry[] = [
-  { student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" }, final: "f1", status: "submitted", submitted_at: past, deadline: past, late: false, can_unlock: true },
-  { student: { uuid: "s2", first_name: "Hugo", last_name: "Petit" }, final: null, status: "not_started", submitted_at: null, deadline: past, late: true, can_unlock: true },
+  { student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" }, final: "f1", status: "submitted", submitted_at: past, deadline: past, late: false, can_unlock: true, jury: "j1", jury_name: "Jury A" },
+  { student: { uuid: "s2", first_name: "Hugo", last_name: "Petit" }, final: null, status: "not_started", submitted_at: null, deadline: past, late: true, can_unlock: true, jury: null, jury_name: "" },
 ];
 
 const targets: FinalTarget[] = [{ semester: "sem3", name: "GEII S3 2026-2027", competences: [1, 2, 3, 4].map(competence) }];
 
-function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalRequest[] } = {}) {
+const colleague = { uuid: "t2", first_name: "Paul", last_name: "Durand" };
+
+const juryA: Jury = {
+  uuid: "j1",
+  request: "r1",
+  request_title: "PAÉ final",
+  name: "Jury A",
+  deadline: "2027-01-20",
+  members: [],
+  finals: [{ uuid: "f1", student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" }, state: "submitted", submitted_at: past, readable: true }],
+  candidates: [colleague],
+  can_edit: true,
+  created_at: past,
+};
+
+function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalRequest[]; juries?: Jury[] } = {}) {
   const calls: RequestConfig[] = [];
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     calls.push(config);
@@ -165,6 +180,8 @@ function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalReques
     }
     if (config.url === "/api/v1/traces/") return { data: { count: 1, next: null, previous: null, results: [{ uuid: "t1", title: "Protocole" }] } };
     if (config.url === "/api/v1/final-requests/" && !post) return { data: state.requests ?? [request] };
+    if (config.url === "/api/v1/juries/" && !post) return { data: state.juries ?? [] };
+    if (config.url?.startsWith("/api/v1/juries/")) return { data: juryA };
     if (config.url === "/api/v1/final-requests/r1/roster/") return { data: roster };
     if (config.url === "/api/v1/final-requests/targets/") return { data: me === director ? targets : [] };
     return { data: state.final ?? {} };
@@ -463,6 +480,43 @@ describe("PAÉ final", () => {
       due_at: new Date("2027-06-05T23:59:00").toISOString(),
       competences: ["c2", "c4", "c1"],
     });
+  });
+
+  it("test_le_directeur_constitue_un_jury", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(director, { requests: [{ ...request, can_edit: true }], juries: [juryA] });
+    renderAt("/pae-final");
+    const juries = await screen.findByRole("region", { name: "Jurys, PAÉ final" });
+    expect(await screen.findByRole("cell", { name: "Jury A" })).toBeInTheDocument(); // colonne « Jury » de la liste
+    const card = await within(juries).findByRole("region", { name: /Jury A/ });
+    expect(within(card).getByRole("heading", { name: "PAÉ finaux affectés (1)" })).toBeInTheDocument();
+
+    await user.selectOptions(within(card).getByLabelText("Ajouter un membre"), "t2");
+    await user.click(within(card).getByRole("button", { name: "Ajouter" }));
+    expect(calls.find((c) => c.url === "/api/v1/juries/j1/members/")?.data).toEqual({ members: ["t2"] });
+
+    // Hugo n'a pas de jury : on l'affecte.
+    await user.click(within(card).getByRole("checkbox", { name: "Hugo Petit" }));
+    await user.click(within(card).getByRole("button", { name: "Affecter au jury" }));
+    expect(posted(calls, "/api/v1/juries/j1/assign/")).toEqual({ students: ["s2"] });
+    await user.click(within(card).getByRole("button", { name: "Retirer Chloé Martin du jury Jury A" }));
+    expect(posted(calls, "/api/v1/juries/j1/unassign/")).toEqual({ final: "f1" });
+
+    const form = within(juries).getByRole("form", { name: "Nouveau jury pour PAÉ final" });
+    await user.type(within(form).getByLabelText("Nom du jury"), "Jury B");
+    await user.click(within(form).getByRole("button", { name: "Créer le jury" }));
+    expect(posted(calls, "/api/v1/juries/")).toEqual({ request: "r1", name: "Jury B", deadline: null });
+  });
+
+  it("test_un_membre_voit_sa_file_du_jury", async () => {
+    const member = { ...referent, uuid: "t2", roles: [{ role: "jury_member", department: "GEII", scope_type: "jury", scope_id: "j1" }] } as Me;
+    const pending = { uuid: "f2", student: { uuid: "s2", first_name: "Hugo", last_name: "Petit" }, state: "draft" as const, submitted_at: null, readable: false };
+    mockApi(member, { requests: [], juries: [{ ...juryA, can_edit: false, candidates: [], members: [colleague], finals: [...juryA.finals, pending] }] });
+    renderAt("/pae-final");
+    const queue = await screen.findByRole("region", { name: "Mes jurys" });
+    expect(within(queue).getByRole("link", { name: "Chloé Martin" })).toHaveAttribute("href", "/pae-final/f1");
+    expect(within(queue).queryByRole("link", { name: "Hugo Petit" })).not.toBeInTheDocument();
+    expect(within(queue).getByText("pas encore remis")).toBeInTheDocument();
   });
 
   it("test_le_directeur_demande_une_partie_des_competences", async () => {

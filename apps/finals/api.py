@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, cast
 
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, QuerySet
 from django.http import HttpResponse
 from django.utils import timezone
@@ -24,10 +25,10 @@ from apps.organization.models import Enrollment, Semester
 from apps.organization.scopes import followed_enrollments
 from apps.pae.pdf import PdfUnavailable
 
-from . import services
+from . import juries, services
 from .access import can_unlock
 from .export import FORMATS, VIEWS, render_final
-from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest
+from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest, Jury
 from .serializers import (
     AddBlockSerializer,
     AddImageSerializer,
@@ -36,6 +37,10 @@ from .serializers import (
     FinalRequestSerializer,
     FinalRosterEntrySerializer,
     FinalTargetSerializer,
+    JuryAssignSerializer,
+    JuryMembersSerializer,
+    JurySerializer,
+    JuryUnassignSerializer,
     MoveBlockSerializer,
     SetCriterionSerializer,
     SetTemplateSerializer,
@@ -72,7 +77,10 @@ class FinalRequestViewSet(ScopedModelViewSet):
     def perform_destroy(self, instance: FinalRequest) -> None:
         if instance.finals.exists():
             raise ValidationError("Des étudiants ont commencé leur PAÉ final : la demande ne se supprime plus.")
-        instance.delete()
+        with transaction.atomic():
+            for jury in instance.juries.all():
+                juries.delete_jury(jury)  # retire aussi le rôle de ses membres
+            instance.delete()
 
     @extend_schema(responses=FinalTargetSerializer(many=True))
     @action(detail=False, methods=["get"], pagination_class=None)
@@ -107,7 +115,7 @@ class FinalRequestViewSet(ScopedModelViewSet):
             .select_related("student")
             .order_by("student__last_name", "student__first_name")
         )
-        finals = {f.student_id: f for f in final_request.finals.select_related("request")}
+        finals = {f.student_id: f for f in final_request.finals.select_related("request", "jury")}
         now = timezone.now()
         rows = []
         for enrollment in enrollments:
@@ -124,6 +132,8 @@ class FinalRequestViewSet(ScopedModelViewSet):
                     "deadline": deadline,
                     "late": not submitted and now > deadline,
                     "can_unlock": can_unlock(user, probe),
+                    "jury": final.jury_id if final else None,
+                    "jury_name": final.jury.name if final and final.jury else "",
                 }
             )
         return Response(FinalRosterEntrySerializer(rows, many=True).data)  # type: ignore[arg-type]
@@ -290,3 +300,65 @@ class FinalPortfolioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Sc
         payload.is_valid(raise_exception=True)
         unlock(final, payload.validated_data["until"], cast(User, request.user), payload.validated_data["comment"])
         return Response(self._data(final))
+
+
+@extend_schema_view(
+    list=extend_schema(parameters=[OpenApiParameter("request", OpenApiTypes.UUID, description="Demande")])
+)
+class JuryViewSet(ScopedModelViewSet):
+    """Jurys : le directeur des études les constitue et leur affecte les PAÉ finaux ; un membre voit les siens."""
+
+    lookup_field = "uuid"
+    serializer_class = JurySerializer
+    pagination_class = None
+    http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = Jury.objects.select_related("request__semester", "department")
+        if value := self.request.query_params.get("request"):
+            try:
+                qs = qs.filter(request=uuid.UUID(value))
+            except ValueError:
+                return qs.none()
+        return qs.order_by("request__due_at", "name")
+
+    def perform_destroy(self, instance: Jury) -> None:
+        juries.delete_jury(instance)
+
+    def _editable(self) -> Jury:
+        jury = cast(Jury, self.get_object())
+        if not self.request.user.has_perm("finals.change_jury", jury):
+            raise PermissionDenied("Seul le directeur des études constitue les jurys.")
+        return jury
+
+    def _reply(self, jury: Jury) -> Response:
+        return Response(JurySerializer(jury, context=self.get_serializer_context()).data)
+
+    @extend_schema(request=JuryMembersSerializer, responses=JurySerializer)
+    @action(detail=True, methods=["put"], permission_classes=[IsAuthenticated])
+    def members(self, request: Request, uuid: str | None = None) -> Response:
+        """Fixe les membres du jury, parmi les personnels du département."""
+        jury = self._editable()
+        payload = JuryMembersSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        juries.set_members(jury, payload.validated_data["members"])
+        return self._reply(jury)
+
+    @extend_schema(request=JuryAssignSerializer, responses=JurySerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    def assign(self, request: Request, uuid: str | None = None) -> Response:
+        """Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés s'ils avaient un autre jury)."""
+        jury = self._editable()
+        payload = JuryAssignSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        juries.assign(jury, payload.validated_data["students"])
+        return self._reply(jury)
+
+    @extend_schema(request=JuryUnassignSerializer, responses=JurySerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    def unassign(self, request: Request, uuid: str | None = None) -> Response:
+        jury = self._editable()
+        payload = JuryUnassignSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        juries.unassign(jury, payload.validated_data["final"])
+        return self._reply(jury)

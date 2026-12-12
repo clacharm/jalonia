@@ -1,5 +1,6 @@
 import { NewRequest } from "../components/finals/NewRequest";
 import { FinalDocument } from "../components/finals/FinalDocument";
+import { MyJuries } from "../components/finals/MyJuries";
 import { RequestRoster } from "../components/finals/RequestRoster";
 import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -19,10 +20,11 @@ function StudentFinals() {
   );
 }
 
-function StaffFinals({ director }: { director: boolean }) {
+function StaffFinals({ director, me }: { director: boolean; me: string }) {
   const requests = useV1FinalRequestsList();
   return (
     <div className="space-y-6">
+      <MyJuries me={me} />
       {requests.isError && <p role="alert">Impossible de charger les demandes.</p>}
       {requests.data?.length === 0 && (
         <p>{director ? "Aucune demande pour l'instant : choisissez un semestre ci-dessous." : "Aucun PAÉ final n'est demandé pour l'instant."}</p>
@@ -49,9 +51,9 @@ export default function FinalsPage() {
       <p className="max-w-prose text-slate-700">
         {student
           ? "Un document global, avec une partie par compétence demandée. Rédigez chaque partie, puis remettez votre PAÉ final avant l'échéance."
-          : "Le directeur des études demande le PAÉ final d'un semestre. Vous suivez les remises, et vous pouvez débloquer un étudiant en retard."}
+          : "Le directeur des études demande le PAÉ final d'un semestre et constitue les jurys. Vous suivez les remises, et vous pouvez débloquer un étudiant en retard ; membre d'un jury, vous lisez les PAÉ finaux qui lui sont affectés."}
       </p>
-      {student ? <StudentFinals /> : <StaffFinals director={directorOf.length > 0} />}
+      {student ? <StudentFinals /> : <StaffFinals director={directorOf.length > 0} me={me.uuid} />}
     </section>
   );
 }
