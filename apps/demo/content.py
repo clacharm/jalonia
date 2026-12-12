@@ -47,6 +47,8 @@ FOLLOWED_GROUPS = [("demo.tp301", 3, "TP3A"), ("demo.sae301", 3, "TD3")]
 
 DIRECTOR = "demo.direction"
 ADMIN = "demo.admin"
+# Groupe dont l'opérateur (--operateur, celui qui présente) est le référent PAÉ : celui de Nathan. (semestre, groupe)
+OPERATOR_REFERENT_GROUP = (3, "TD3")
 
 
 @dataclass(frozen=True)
