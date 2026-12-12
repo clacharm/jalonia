@@ -4942,6 +4942,11 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        started:
+          type: boolean
+          readOnly: true
+          description: 'Un étudiant a ouvert son PAÉ final : les compétences demandées
+            ne changent plus.'
         created_at:
           type: string
           format: date-time
@@ -4954,6 +4959,7 @@ components:
       - due_at
       - semester
       - semester_label
+      - started
       - uuid
     FinalRequestRef:
       type: object
@@ -6477,6 +6483,11 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        started:
+          type: boolean
+          readOnly: true
+          description: 'Un étudiant a ouvert son PAÉ final : les compétences demandées
+            ne changent plus.'
         created_at:
           type: string
           format: date-time

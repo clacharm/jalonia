@@ -38,3 +38,10 @@ export const TEMPLATES_LABELS: Record<TemplatesEnum, string> = {
   free: "Document libre imposé",
   choice: "Au choix de l'étudiant",
 };
+
+/** Jour (AAAA-MM-JJ, heure locale) d'une échéance, pour pré-remplir un sélecteur de date. */
+export function dayOf(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}

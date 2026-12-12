@@ -4,12 +4,14 @@ import { Link } from "react-router";
 import { useV1FinalRequestsRosterList, v1FinalRequestsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
 import type { FinalRequest } from "../../lib/api/generated/model";
 import { STATE_LABELS, TEMPLATES_LABELS, formatDeadline } from "../../lib/finals";
+import { EditRequest } from "./EditRequest";
 import { UnlockForm } from "./UnlockForm";
 
 /** Une demande de PAÉ final, et où en sont les étudiants que le lecteur suit. */
 export function RequestRoster({ request }: { request: FinalRequest }) {
   const roster = useV1FinalRequestsRosterList(request.uuid);
   const [unlocking, setUnlocking] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const rows = roster.data ?? [];
   const late = rows.filter((r) => r.late).length;
   return (
@@ -22,7 +24,14 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
           Échéance le {formatDeadline(request.due_at)}. Compétences demandées :{" "}
           {request.competence_details.map((c) => `${c.number}. ${c.short_name}`).join(", ")}. {TEMPLATES_LABELS[request.templates ?? "guided"]}.
         </p>
+        {request.instructions && <p className="whitespace-pre-line text-sm text-slate-700">Consignes : {request.instructions}</p>}
+        {request.can_edit && !editing && (
+          <button type="button" className="text-sm text-vernis underline" onClick={() => setEditing(true)} aria-label={`Modifier la demande ${request.title}`}>
+            Modifier la demande
+          </button>
+        )}
       </header>
+      {editing && <EditRequest request={request} onDone={() => setEditing(false)} />}
       {roster.isError && <p role="alert">Impossible de charger les étudiants.</p>}
       {roster.data && rows.length === 0 && <p className="text-sm text-slate-600">Vous ne suivez aucun étudiant de ce semestre.</p>}
       {rows.length > 0 && (
