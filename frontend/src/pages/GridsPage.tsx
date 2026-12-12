@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { NewGridForm } from "../components/grids/NewGridForm";
+import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useV1GridsList } from "../lib/api/generated/endpoints/v1/v1";
 import type { Grid } from "../lib/api/generated/model";
@@ -35,8 +36,16 @@ function GridRow({ grid }: { grid: Grid }) {
 }
 
 /** Les grilles d'évaluation : celles du département, et celles dérivées pour une SAÉ. */
+/** Grilles d'évaluation : réservées aux rôles qui les lisent et les créent (pas aux étudiants). */
 export default function GridsPage() {
   usePageTitle("Grilles d'évaluation");
+  const { me, writesGrids } = useMe();
+  if (me && !writesGrids) return <p>Cette page est réservée aux enseignants.</p>;
+  if (!me) return <p role="status">Chargement…</p>;
+  return <GridList />;
+}
+
+function GridList() {
   const grids = useV1GridsList();
   const [creating, setCreating] = useState(false);
   if (grids.isError) return <p role="alert">Impossible de charger les grilles.</p>;

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Link } from "react-router";
 
+import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useV1RegressionsList, v1RegressionsDecideCreate } from "../lib/api/generated/endpoints/v1/v1";
 import type { Regression, RegressionVerdictEnum } from "../lib/api/generated/model";
@@ -90,8 +91,17 @@ function RegressionCard({ regression: r }: { regression: Regression }) {
 }
 
 /** Régressions publiées : à trancher par le responsable de la compétence ; le directeur les suit. */
+/** Régressions : pour les responsables de compétence (qui les tranchent) et la direction des études. */
 export default function RegressionsPage() {
   usePageTitle("Régressions");
+  const { me, followsRegressions } = useMe();
+  if (me && !followsRegressions)
+    return <p>Cette page est réservée aux responsables de compétence et à la direction des études.</p>;
+  if (!me) return <p role="status">Chargement…</p>;
+  return <RegressionLists />;
+}
+
+function RegressionLists() {
   const pending = useV1RegressionsList({ pending: true });
   const decided = useV1RegressionsList({ pending: false });
   if (!pending.data || !decided.data) return <p role="status">Chargement…</p>;

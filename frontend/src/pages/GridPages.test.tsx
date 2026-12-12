@@ -97,7 +97,7 @@ const defaultGrid: Grid = {
 
 type Handler = (config: RequestConfig) => unknown;
 
-function mockApi(routes: Record<string, unknown>, writes: Record<string, Handler> = {}) {
+function mockApi(routes: Record<string, unknown>, writes: Record<string, Handler> = {}, me: Me = teacher) {
   const spy = vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     const method = config.method?.toUpperCase() ?? "GET";
     const key = `${method} ${config.url}`;
@@ -106,7 +106,7 @@ function mockApi(routes: Record<string, unknown>, writes: Record<string, Handler
       if (!handler) throw httpError(405);
       return { data: await handler(config) };
     }
-    if (config.url === "/api/v1/me") return { data: teacher };
+    if (config.url === "/api/v1/me") return { data: me };
     if (config.url === "/api/v1/situations/")
       return { data: { count: 1, next: null, previous: null, results: [{ uuid: "s1", department: "GEII", title: "SAÉ 3.01" }] } };
     if (config.url && config.url in routes) return { data: routes[config.url] };
@@ -145,6 +145,16 @@ describe("grilles d'évaluation", () => {
     await user.click(within(form).getByRole("button", { name: "Créer la grille" }));
     expect(sent).toEqual({ title: "Grille du S3", department: "d1", from_version: "v0" });
     expect(await screen.findByRole("heading", { name: "Grille du S3", level: 1 })).toBeInTheDocument();
+  });
+
+  it("test_pages_reservees_aux_enseignants", async () => {
+    const student: Me = { ...teacher, is_student: true, roles: [] };
+    mockApi({ "/api/v1/grids/": [defaultGrid] }, {}, student);
+    const { unmount } = renderAt("/grilles");
+    expect(await screen.findByText("Cette page est réservée aux enseignants.")).toBeInTheDocument();
+    unmount();
+    renderAt("/grilles/g1");
+    expect(await screen.findByText("Cette page est réservée aux enseignants.")).toBeInTheDocument();
   });
 
   it("test_liste_vide_de_sae_et_deriver", async () => {
