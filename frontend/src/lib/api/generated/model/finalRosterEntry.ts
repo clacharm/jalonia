@@ -19,4 +19,10 @@ export interface FinalRosterEntry {
   /** Échéance passée sans remise. */
   late: boolean;
   can_unlock: boolean;
+  /**
+     * Jury auquel le PAÉ final est affecté.
+     * @nullable
+     */
+  jury: string | null;
+  jury_name: string;
 }

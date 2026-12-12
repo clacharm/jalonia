@@ -56,6 +56,30 @@ class FinalRequest(models.Model):
         return f"{self.title} · {self.semester}"
 
 
+class Jury(models.Model):
+    """Jury d'une demande de PAÉ final : ses membres (rôle ``jury_member`` de périmètre ``jury``) évaluent
+    les PAÉ finaux qui lui sont affectés, tels que remis."""
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    department = models.ForeignKey("core.Department", on_delete=models.PROTECT, related_name="juries")
+    request = models.ForeignKey(FinalRequest, on_delete=models.CASCADE, related_name="juries", verbose_name="demande")
+    name = models.CharField("nom", max_length=120)
+    deadline = models.DateField("à évaluer avant le", null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "jury"
+        verbose_name_plural = "jurys"
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["request", "name"], name="finals_jury_name_per_request")]
+
+    def __str__(self) -> str:
+        return f"{self.name} · {self.request}"
+
+
 class FinalPortfolio(models.Model):
     """PAÉ final d'un étudiant pour une demande."""
 
@@ -72,6 +96,7 @@ class FinalPortfolio(models.Model):
     extended_until = models.DateTimeField(
         "débloqué jusqu'au", null=True, blank=True, help_text="Échéance propre à l'étudiant, après un déblocage."
     )
+    jury = models.ForeignKey(Jury, on_delete=models.SET_NULL, null=True, blank=True, related_name="finals")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

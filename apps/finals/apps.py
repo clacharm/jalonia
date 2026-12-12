@@ -12,9 +12,10 @@ class FinalsConfig(AppConfig):
         from apps.traces.access import register_file_referent
 
         from . import rules  # noqa: F401  (règles d'écriture)
-        from .models import FinalPortfolio, FinalRequest
-        from .scopes import final_file_referent, scope_finals, scope_requests
+        from .models import FinalPortfolio, FinalRequest, Jury
+        from .scopes import final_file_referent, scope_finals, scope_juries, scope_requests
 
         register_scope(FinalRequest, scope_requests)
         register_scope(FinalPortfolio, scope_finals)
+        register_scope(Jury, scope_juries)
         register_file_referent(final_file_referent)

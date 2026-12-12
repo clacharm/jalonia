@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FinalEvent, FinalPart, FinalPortfolio, FinalRequest
+from .models import FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Jury
 
 
 @admin.register(FinalRequest)
@@ -23,6 +23,14 @@ class FinalEventInline(admin.TabularInline[FinalEvent, FinalPortfolio]):
 
 @admin.register(FinalPortfolio)
 class FinalPortfolioAdmin(admin.ModelAdmin[FinalPortfolio]):
-    list_display = ["student", "request", "state", "submitted_at", "extended_until"]
+    list_display = ["student", "request", "state", "submitted_at", "extended_until", "jury"]
     list_filter = ["state"]
     inlines = [FinalPartInline, FinalEventInline]
+
+
+@admin.register(Jury)
+class JuryAdmin(admin.ModelAdmin[Jury]):
+    """Les membres sont des affectations de rôle « membre de jury » (périmètre jury)."""
+
+    list_display = ["name", "request", "deadline"]
+    list_filter = ["department"]

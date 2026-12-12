@@ -1423,6 +1423,277 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/juries/:
+    get:
+      operationId: v1_juries_list
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: query
+        name: request
+        schema:
+          type: string
+          format: uuid
+        description: Demande
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Jury'
+          description: ''
+    post:
+      operationId: v1_juries_create
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Jury'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Jury'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Jury'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+  /api/v1/juries/{uuid}/:
+    get:
+      operationId: v1_juries_retrieve
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+    put:
+      operationId: v1_juries_update
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Jury'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Jury'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Jury'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+    patch:
+      operationId: v1_juries_partial_update
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJury'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJury'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJury'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+    delete:
+      operationId: v1_juries_destroy
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/juries/{uuid}/assign/:
+    post:
+      operationId: v1_juries_assign_create
+      description: Affecte au jury les PAÉ finaux d'étudiants de la demande (déplacés
+        s'ils avaient un autre jury).
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JuryAssign'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JuryAssign'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JuryAssign'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+  /api/v1/juries/{uuid}/members/:
+    put:
+      operationId: v1_juries_members_update
+      description: Fixe les membres du jury, parmi les personnels du département.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JuryMembers'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JuryMembers'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JuryMembers'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
+  /api/v1/juries/{uuid}/unassign/:
+    post:
+      operationId: v1_juries_unassign_create
+      description: 'Jurys : le directeur des études les constitue et leur affecte
+        les PAÉ finaux ; un membre voit les siens.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) jury.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JuryUnassign'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JuryUnassign'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JuryUnassign'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jury'
+          description: ''
   /api/v1/me:
     get:
       operationId: v1_me_retrieve
@@ -5009,10 +5280,19 @@ components:
           description: Échéance passée sans remise.
         can_unlock:
           type: boolean
+        jury:
+          type: string
+          format: uuid
+          nullable: true
+          description: Jury auquel le PAÉ final est affecté.
+        jury_name:
+          type: string
       required:
       - can_unlock
       - deadline
       - final
+      - jury
+      - jury_name
       - late
       - status
       - student
@@ -5599,6 +5879,72 @@ components:
       - semesters_created
       - students_created
       - students_updated
+    Jury:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        request:
+          type: string
+          format: uuid
+        request_title:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 120
+        deadline:
+          type: string
+          format: date
+          nullable: true
+          title: À évaluer avant le
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        finals:
+          type: array
+          items:
+            $ref: '#/components/schemas/JuryFinal'
+          readOnly: true
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          description: Personnels proposables, pour qui peut modifier.
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_edit
+      - candidates
+      - created_at
+      - finals
+      - members
+      - name
+      - request
+      - request_title
+      - uuid
+    JuryAssign:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+      required:
+      - students
     JuryCriterion:
       type: object
       properties:
@@ -5625,6 +5971,51 @@ components:
         * `justification` - justification
         * `critical` - critical
         * `adaptation` - adaptation
+    JuryFinal:
+      type: object
+      description: Un PAÉ final de la file d'un jury ; il n'est lisible par le jury
+        qu'une fois remis.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/FinalPortfolioStateEnum'
+          readOnly: true
+          title: État
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Remis le
+        readable:
+          type: boolean
+          readOnly: true
+          description: 'Remis : le jury peut le lire.'
+      required:
+      - readable
+      - state
+      - student
+      - submitted_at
+      - uuid
+    JuryMembers:
+      type: object
+      properties:
+        members:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 30
+      required:
+      - members
     JuryOutcome:
       type: object
       properties:
@@ -5671,6 +6062,14 @@ components:
       - criteria
       - outcomes
       - proofs
+    JuryUnassign:
+      type: object
+      properties:
+        final:
+          type: string
+          format: uuid
+      required:
+      - final
     LearningOutcome:
       type: object
       properties:
@@ -6625,6 +7024,51 @@ components:
           description: Version précédente, pour lire ce qui change.
         can_edit:
           type: boolean
+          readOnly: true
+    PatchedJury:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        request:
+          type: string
+          format: uuid
+        request_title:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 120
+        deadline:
+          type: string
+          format: date
+          nullable: true
+          title: À évaluer avant le
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        finals:
+          type: array
+          items:
+            $ref: '#/components/schemas/JuryFinal'
+          readOnly: true
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          description: Personnels proposables, pour qui peut modifier.
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
           readOnly: true
     PatchedLevelEdit:
       type: object

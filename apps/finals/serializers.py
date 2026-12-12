@@ -19,7 +19,7 @@ from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
 from .access import can_unlock
 from .jury import CRITERIA, is_block_snapshot, jury_view
-from .models import FinalBlock, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Template
+from .models import FinalBlock, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Jury, Template
 from .services import enrollment_for
 
 
@@ -405,6 +405,97 @@ class UnlockStudentSerializer(UnlockSerializer):
     student = serializers.SlugRelatedField[User](slug_field="uuid", queryset=User.objects.all())
 
 
+class JuryFinalSerializer(serializers.ModelSerializer[FinalPortfolio]):
+    """Un PAÉ final de la file d'un jury ; il n'est lisible par le jury qu'une fois remis."""
+
+    student = TraceOwnerSerializer(read_only=True)
+    readable = serializers.SerializerMethodField(help_text="Remis : le jury peut le lire.")
+
+    class Meta:
+        model = FinalPortfolio
+        fields = ["uuid", "student", "state", "submitted_at", "readable"]
+        read_only_fields = fields
+
+    def get_readable(self, final: FinalPortfolio) -> bool:
+        return final.state == FinalPortfolio.State.SUBMITTED
+
+
+class JurySerializer(serializers.ModelSerializer[Jury]):
+    request = serializers.SlugRelatedField[FinalRequest](
+        slug_field="uuid", queryset=FinalRequest.objects.select_related("semester")
+    )
+    request_title = serializers.CharField(source="request.title", read_only=True)
+    members = serializers.SerializerMethodField()
+    finals = serializers.SerializerMethodField()
+    candidates = serializers.SerializerMethodField(help_text="Personnels proposables, pour qui peut modifier.")
+    can_edit = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Jury
+        fields = [
+            "uuid",
+            "request",
+            "request_title",
+            "name",
+            "deadline",
+            "members",
+            "finals",
+            "candidates",
+            "can_edit",
+            "created_at",
+        ]
+        read_only_fields = ["uuid", "request_title", "members", "finals", "candidates", "can_edit", "created_at"]
+
+    def _can_edit(self, jury: Jury) -> bool:
+        return bool(self.context["request"].user.has_perm("finals.change_jury", jury))
+
+    @extend_schema_field(TraceOwnerSerializer(many=True))
+    def get_members(self, jury: Jury) -> list[dict[str, Any]]:
+        from .juries import members
+
+        return list(TraceOwnerSerializer(members(jury), many=True).data)
+
+    @extend_schema_field(JuryFinalSerializer(many=True))
+    def get_finals(self, jury: Jury) -> list[dict[str, Any]]:
+        finals = jury.finals.select_related("student").order_by("student__last_name", "student__first_name")
+        return list(JuryFinalSerializer(finals, many=True).data)
+
+    @extend_schema_field(TraceOwnerSerializer(many=True))
+    def get_candidates(self, jury: Jury) -> list[dict[str, Any]]:
+        from .juries import members, staff_of
+
+        if not self._can_edit(jury):
+            return []
+        return list(TraceOwnerSerializer(staff_of(jury).exclude(pk__in=members(jury)), many=True).data)
+
+    def get_can_edit(self, jury: Jury) -> bool:
+        return self._can_edit(jury)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        request = attrs.get("request")
+        if self.instance is not None and request is not None and request != self.instance.request:
+            raise serializers.ValidationError({"request": "Un jury ne change pas de demande."})
+        if request is not None:
+            attrs["department"] = request.department
+        return attrs
+
+    def create(self, validated_data: dict[str, Any]) -> Jury:
+        validated_data["created_by"] = self.context["request"].user
+        return super().create(validated_data)
+
+
+class JuryMembersSerializer(serializers.Serializer[dict[str, Any]]):
+    members = serializers.ListField(child=serializers.UUIDField(), allow_empty=True, max_length=30)
+
+
+class JuryAssignSerializer(serializers.Serializer[dict[str, Any]]):
+    students = serializers.ListField(child=serializers.UUIDField(), allow_empty=False, max_length=500)
+
+
+class JuryUnassignSerializer(serializers.Serializer[dict[str, Any]]):
+    final = serializers.UUIDField()
+
+
 class FinalRosterEntrySerializer(serializers.Serializer[dict[str, Any]]):
     student = TraceOwnerSerializer()
     final = serializers.UUIDField(allow_null=True)
@@ -415,6 +506,8 @@ class FinalRosterEntrySerializer(serializers.Serializer[dict[str, Any]]):
     deadline = serializers.DateTimeField()
     late = serializers.BooleanField(help_text="Échéance passée sans remise.")
     can_unlock = serializers.BooleanField()
+    jury = serializers.UUIDField(allow_null=True, help_text="Jury auquel le PAÉ final est affecté.")
+    jury_name = serializers.CharField(allow_blank=True)
 
 
 class FinalTargetSerializer(serializers.Serializer[dict[str, Any]]):
