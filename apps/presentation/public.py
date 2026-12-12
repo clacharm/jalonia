@@ -25,7 +25,7 @@ from apps.traces.tasks import THUMBNAIL_SIZES, ensure_thumbnail
 
 from . import sharing
 from .export import FORMATS, render_presentation
-from .models import ShareLink
+from .models import ShareLink, Template
 from .serializers import PresentationSerializer
 
 PUBLIC_HEADERS = {
@@ -69,6 +69,9 @@ class SharedSoftSkillSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class SharedPresentationSerializer(serializers.Serializer[dict[str, Any]]):
+    template = serializers.ChoiceField(
+        choices=Template.choices, help_text="En profil de compétences, les éléments n'ont ni texte ni fichier."
+    )
     title = serializers.CharField()
     student = serializers.CharField(help_text="Prénom et nom.")
     intro = serializers.CharField()
@@ -120,7 +123,7 @@ class SharedThumbnailView(_SharedView):
 
 
 class SharedExportView(_SharedView):
-    """Le portfolio partagé à télécharger (PDF, HTML ou Markdown)."""
+    """Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien."""
 
     throttle_scope = "shared_export"  # le PDF passe par Gotenberg : débit plus serré
 
@@ -139,7 +142,7 @@ class SharedExportView(_SharedView):
         if kind not in FORMATS:
             raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
         try:
-            content, content_type, filename = render_presentation(_data(link), kind)
+            content, content_type, filename = render_presentation(_data(link), kind, link.template)
         except PdfUnavailable as error:
             return _public(Response({"detail": str(error)}, status=503))
         response = HttpResponse(content, content_type=content_type)

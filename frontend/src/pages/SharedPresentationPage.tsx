@@ -2,8 +2,48 @@ import { useEffect } from "react";
 import { useParams } from "react-router";
 
 import { useV1SharedRetrieve } from "../lib/api/generated/endpoints/v1/v1";
-import type { SharedFile } from "../lib/api/generated/model";
+import type { SharedFile, SharedPresentation } from "../lib/api/generated/model";
 import { formatDeadline } from "../lib/finals";
+
+/** Profil de compétences : par compétence puis par savoir-être, les titres seuls. */
+function Profile({ data, pdf }: { data: SharedPresentation; pdf: string }) {
+  const block = (name: string, titles: string[]) => (
+    <div key={name} className="space-y-1">
+      <h3 className="font-semibold">{name}</h3>
+      <ul className="list-disc space-y-0.5 pl-5">
+        {titles.map((title, i) => (
+          <li key={i}>{title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <>
+      <header className="space-y-2 border-b-4 border-vernis pb-3">
+        <h1 className="font-display text-3xl font-bold">{data.student}</h1>
+        <p className="text-lg font-semibold text-vernis">{data.title}</p>
+        {data.intro && <p className="whitespace-pre-line">{data.intro}</p>}
+        <p className="text-sm">
+          <a href={pdf} className="text-vernis underline">
+            Télécharger en PDF
+          </a>
+        </p>
+      </header>
+      {data.competences.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-vernis">Compétences</h2>
+          {data.competences.map((c) => block(c.name, c.items.map((item) => item.title)))}
+        </section>
+      )}
+      {data.soft_skills.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-vernis">Savoir-être</h2>
+          {data.soft_skills.map((s) => block(s.name, s.items.map((item) => item.title)))}
+        </section>
+      )}
+    </>
+  );
+}
 
 /** Page lue par le destinataire d'un lien de partage : sans compte, hors de la coquille de l'application. */
 export default function SharedPresentationPage() {
@@ -40,7 +80,8 @@ export default function SharedPresentationPage() {
         <p role="alert">Ce lien n'est pas valable : il a peut-être expiré ou été révoqué. Demandez-en un nouveau à l'étudiant.</p>
       )}
       {shared.isLoading && <p role="status">Chargement…</p>}
-      {shared.data && (
+      {shared.data?.template === "profile" && <Profile data={shared.data} pdf={`${base}/export/?as=pdf`} />}
+      {shared.data && shared.data.template !== "profile" && (
         <>
           <header className="space-y-2">
             <h1 className="font-display text-3xl font-bold">{shared.data.title}</h1>
@@ -81,10 +122,12 @@ export default function SharedPresentationPage() {
               ))}
             </section>
           )}
-          <footer className="text-sm text-slate-600">
-            Portfolio partagé depuis Praxeo · lien valable jusqu'au {formatDeadline(shared.data.expires_at)}.
-          </footer>
         </>
+      )}
+      {shared.data && (
+        <footer className="text-sm text-slate-600">
+          Portfolio partagé depuis Praxeo · lien valable jusqu'au {formatDeadline(shared.data.expires_at)}.
+        </footer>
       )}
     </main>
   );

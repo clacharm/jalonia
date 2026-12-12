@@ -8,6 +8,7 @@
 import type { PresentableProof } from './presentableProof';
 import type { PresentationGroup } from './presentationGroup';
 import type { PresentationSoftSkillGroup } from './presentationSoftSkillGroup';
+import type { PresentationTemplateEnum } from './presentationTemplateEnum';
 import type { ShareLink } from './shareLink';
 import type { TaggedTrace } from './taggedTrace';
 import type { TraceOwner } from './traceOwner';
@@ -19,6 +20,7 @@ export interface PatchedPresentation {
   title?: string;
   /** @maxLength 5000 */
   intro?: string;
+  template?: PresentationTemplateEnum;
   /** Éléments groupés par compétence, ordre du référentiel. */
   readonly competences?: readonly PresentationGroup[];
   /** Preuves validées pas encore utilisées ; pour l'étudiant seulement. */

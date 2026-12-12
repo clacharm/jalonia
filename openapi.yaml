@@ -2324,6 +2324,14 @@ paths:
           - pdf
           default: html
         description: 'Format : html, markdown ou pdf'
+      - in: query
+        name: template
+        schema:
+          type: string
+          enum:
+          - document
+          - profile
+        description: 'Modèle : par défaut celui du portfolio'
       - in: path
         name: uuid
         schema:
@@ -3722,7 +3730,8 @@ paths:
   /api/v1/shared/{token}/export/:
     get:
       operationId: v1_shared_export_retrieve
-      description: Le portfolio partagé à télécharger (PDF, HTML ou Markdown).
+      description: Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans
+        le modèle du lien.
       parameters:
       - in: query
         name: as
@@ -5623,6 +5632,16 @@ components:
           type: string
           readOnly: true
           title: Libellé
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          readOnly: true
+          title: Modèle
+          description: |-
+            Fixé à la création.
+
+            * `document` - Portfolio complet
+            * `profile` - Profil de compétences
         created_at:
           type: string
           format: date-time
@@ -5662,6 +5681,7 @@ components:
       - label
       - last_viewed_at
       - revoked_at
+      - template
       - token
       - uuid
       - views
@@ -8467,6 +8487,10 @@ components:
           type: string
           title: Présentation
           maxLength: 5000
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          title: Modèle
         competences:
           type: array
           items:
@@ -9182,6 +9206,10 @@ components:
           type: string
           title: Présentation
           maxLength: 5000
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          title: Modèle
         competences:
           type: array
           items:
@@ -9385,6 +9413,14 @@ components:
       - text
       - title
       - trace
+    PresentationTemplateEnum:
+      enum:
+      - document
+      - profile
+      type: string
+      description: |-
+        * `document` - Portfolio complet
+        * `profile` - Profil de compétences
     ProfessionalSituation:
       type: object
       properties:
@@ -10180,6 +10216,14 @@ components:
           minimum: 1
           default: 30
           description: Durée de validité, en jours.
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          description: |-
+            Modèle montré ; par défaut celui du portfolio.
+
+            * `document` - Portfolio complet
+            * `profile` - Profil de compétences
     ShareLink:
       type: object
       properties:
@@ -10191,6 +10235,16 @@ components:
           type: string
           readOnly: true
           title: Libellé
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          readOnly: true
+          title: Modèle
+          description: |-
+            Fixé à la création.
+
+            * `document` - Portfolio complet
+            * `profile` - Profil de compétences
         created_at:
           type: string
           format: date-time
@@ -10226,6 +10280,7 @@ components:
       - label
       - last_viewed_at
       - revoked_at
+      - template
       - uuid
       - views
     SharedCompetence:
@@ -10271,6 +10326,14 @@ components:
     SharedPresentation:
       type: object
       properties:
+        template:
+          allOf:
+          - $ref: '#/components/schemas/PresentationTemplateEnum'
+          description: |-
+            En profil de compétences, les éléments n'ont ni texte ni fichier.
+
+            * `document` - Portfolio complet
+            * `profile` - Profil de compétences
         title:
           type: string
         student:
@@ -10295,6 +10358,7 @@ components:
       - intro
       - soft_skills
       - student
+      - template
       - title
     SharedSoftSkill:
       type: object

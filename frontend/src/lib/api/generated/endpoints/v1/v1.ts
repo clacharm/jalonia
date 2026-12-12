@@ -12837,7 +12837,7 @@ export function useV1SharedRetrieve<TData = Awaited<ReturnType<typeof v1SharedRe
 
 
 /**
- * Le portfolio partagé à télécharger (PDF, HTML ou Markdown).
+ * Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien.
  */
 export const v1SharedExportRetrieve = (
     token: string,
@@ -12888,7 +12888,7 @@ export type V1SharedExportRetrieveQueryResult = NonNullable<Awaited<ReturnType<t
 export type V1SharedExportRetrieveQueryError = ErrorType<V1SharedExportRetrieve503>
 
 
-/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien. */
 export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
  token: string,
     params: undefined |  V1SharedExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>> & Pick<
@@ -12900,7 +12900,7 @@ export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1Sh
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien. */
 export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
  token: string,
     params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>> & Pick<
@@ -12912,13 +12912,13 @@ export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1Sh
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien. */
 export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
  token: string,
     params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown). */
+/** Le portfolio partagé à télécharger (PDF, HTML ou Markdown), dans le modèle du lien. */
 export function useV1SharedExportRetrieve<TData = Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError = ErrorType<V1SharedExportRetrieve503>>(
  token: string,
     params?: V1SharedExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SharedExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}

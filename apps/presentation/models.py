@@ -14,6 +14,13 @@ from apps.pae.models import Proof
 from apps.traces.models import TraceFile
 
 
+class Template(models.TextChoices):
+    """Modèle de sortie du portfolio entreprise (spécification G8)."""
+
+    DOCUMENT = "document", "Portfolio complet"
+    PROFILE = "profile", "Profil de compétences"
+
+
 class PresentationPortfolio(models.Model):
     """Un portfolio entreprise de l'étudiant (ex. candidature en alternance) ; il peut en avoir plusieurs."""
 
@@ -23,6 +30,7 @@ class PresentationPortfolio(models.Model):
     )
     title = models.CharField("titre", max_length=200)
     intro = models.TextField("présentation", blank=True, max_length=5000)
+    template = models.CharField("modèle", max_length=20, choices=Template.choices, default=Template.DOCUMENT)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -80,6 +88,9 @@ class ShareLink(models.Model):
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     portfolio = models.ForeignKey(PresentationPortfolio, on_delete=models.CASCADE, related_name="links")
     label = models.CharField("libellé", max_length=100, blank=True)
+    template = models.CharField(
+        "modèle", max_length=20, choices=Template.choices, default=Template.DOCUMENT, help_text="Fixé à la création."
+    )
     token_hash = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField("expire le")
     revoked_at = models.DateTimeField("révoqué le", null=True, blank=True)

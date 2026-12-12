@@ -19,7 +19,7 @@ class PresentationSoftSkillItemInline(admin.TabularInline[PresentationSoftSkillI
 
 @admin.register(PresentationPortfolio)
 class PresentationPortfolioAdmin(admin.ModelAdmin[PresentationPortfolio]):
-    list_display = ["title", "student", "updated_at"]
+    list_display = ["title", "student", "template", "updated_at"]
     search_fields = ["title", "student__last_name"]
     inlines = [PresentationItemInline, PresentationSoftSkillItemInline]
 

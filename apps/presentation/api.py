@@ -19,7 +19,7 @@ from apps.traces.models import Trace
 
 from . import services, sharing, soft_skills
 from .export import FORMATS, render_presentation
-from .models import PresentationPortfolio, SoftSkill
+from .models import PresentationPortfolio, SoftSkill, Template
 from .serializers import (
     CommentRefSerializer,
     CommentSerializer,
@@ -129,7 +129,8 @@ class PresentationViewSet(ScopedModelViewSet):
     def share(self, request: Request, uuid: str | None = None) -> Response:
         """Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois."""
         presentation, data = self._payload(ShareSerializer)
-        link, token = sharing.create_link(presentation, cast(User, request.user), data["label"], data["days"])
+        user = cast(User, request.user)
+        link, token = sharing.create_link(presentation, user, data["label"], data["days"], data.get("template"))
         link.token = token  # type: ignore[attr-defined]
         return Response(CreatedShareLinkSerializer(link).data, status=201)
 
@@ -161,7 +162,10 @@ class PresentationViewSet(ScopedModelViewSet):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html, markdown ou pdf")
+            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html, markdown ou pdf"),
+            OpenApiParameter(
+                "template", str, enum=Template.values, description="Modèle : par défaut celui du portfolio"
+            ),
         ],
         responses={
             (200, "text/html"): OpenApiTypes.STR,
@@ -176,9 +180,12 @@ class PresentationViewSet(ScopedModelViewSet):
         kind = request.query_params.get("as", "html")
         if kind not in FORMATS:
             raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
+        template = request.query_params.get("template")
+        if template is not None and template not in Template.values:
+            raise ValidationError({"template": f"Modèle inconnu : choisir parmi {', '.join(Template.values)}."})
         data = self._data(self.get_object(), touch=False)
         try:
-            content, content_type, filename = render_presentation(data, kind)
+            content, content_type, filename = render_presentation(data, kind, template or data["template"])
         except PdfUnavailable as error:
             return Response({"detail": str(error)}, status=503)
         response = HttpResponse(content, content_type=content_type)

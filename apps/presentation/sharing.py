@@ -22,7 +22,7 @@ from apps.pae.models import Proof
 from apps.traces.models import StoredFile
 
 from . import soft_skills
-from .models import PresentationPortfolio, PresentationSoftSkillItem, ShareLink
+from .models import PresentationPortfolio, PresentationSoftSkillItem, ShareLink, Template
 
 MAX_DAYS = 90
 DEFAULT_DAYS = 30
@@ -33,11 +33,14 @@ def digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def create_link(presentation: PresentationPortfolio, user: User, label: str, days: int) -> tuple[ShareLink, str]:
+def create_link(
+    presentation: PresentationPortfolio, user: User, label: str, days: int, template: str | None = None
+) -> tuple[ShareLink, str]:
     token = secrets.token_urlsafe(32)
     link = ShareLink.objects.create(
         portfolio=presentation,
         label=label.strip(),
+        template=template or presentation.template,
         token_hash=digest(token),
         expires_at=timezone.now() + timedelta(days=days),
         created_by=user,
@@ -76,7 +79,10 @@ def shown_file(link: ShareLink, sha: str) -> StoredFile:
     """Un fichier montré, d'une trace non supprimée, par un élément dont la preuve est validée ou par un
     savoir-être que la trace porte encore ; 404 sinon.
 
-    Chaque branche dans une seule condition : elles portent sur la même ligne de jointure."""
+    Chaque branche dans une seule condition : elles portent sur la même ligne de jointure.
+    Un lien en profil de compétences ne montre aucun fichier."""
+    if link.template == Template.PROFILE:
+        raise Http404
     shown_soft_skills = soft_skills.shown(PresentationSoftSkillItem.objects.filter(portfolio=link.portfolio_id))
     stored = (
         StoredFile.objects.filter(sha256=sha)
@@ -98,7 +104,10 @@ def shown_file(link: ShareLink, sha: str) -> StoredFile:
     return stored
 
 
-def _shared_item(item: dict[str, Any]) -> dict[str, Any]:
+def _shared_item(item: dict[str, Any], profile: bool) -> dict[str, Any]:
+    """En profil de compétences, le titre seul."""
+    if profile:
+        return {"title": item["title"], "text": "", "files": []}
     return {
         "title": item["title"],
         "text": item["text"],
@@ -109,7 +118,9 @@ def _shared_item(item: dict[str, Any]) -> dict[str, Any]:
 def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
     """Ce que lit le destinataire du lien : rien d'autre que l'export pour un recruteur."""
     student = data["student"]
+    profile = link.template == Template.PROFILE
     return {
+        "template": link.template,
         "title": data["title"],
         "student": f"{student['first_name']} {student['last_name']}".strip(),
         "intro": data.get("intro") or "",
@@ -117,7 +128,7 @@ def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
         "competences": [
             {
                 "name": group["competence"]["name"] or group["competence"]["short_name"],
-                "items": [_shared_item(item) for item in group["items"] if item["validated"]],
+                "items": [_shared_item(item, profile) for item in group["items"] if item["validated"]],
             }
             for group in data["competences"]
             if any(item["validated"] for item in group["items"])
@@ -125,7 +136,7 @@ def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
         "soft_skills": [
             {
                 "name": group["soft_skill"]["name"],
-                "items": [_shared_item(item) for item in group["items"] if item["shown"]],
+                "items": [_shared_item(item, profile) for item in group["items"] if item["shown"]],
             }
             for group in data["soft_skills"]
             if any(item["shown"] for item in group["items"])

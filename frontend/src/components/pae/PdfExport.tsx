@@ -4,7 +4,17 @@ import { errorPayload, http } from "../../lib/http";
 import { attachmentName, saveBlob } from "../../lib/download";
 
 /** Télécharge un export en PDF (PAÉ, PAÉ final) ; la conversion prend quelques secondes et peut échouer (service absent). */
-export function PdfExport({ url, params = {}, fallback = "pae.pdf" }: { url: string; params?: Record<string, string>; fallback?: string }) {
+export function PdfExport({
+  url,
+  params = {},
+  fallback = "pae.pdf",
+  label = "document PDF",
+}: {
+  url: string;
+  params?: Record<string, string>;
+  fallback?: string;
+  label?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +41,7 @@ export function PdfExport({ url, params = {}, fallback = "pae.pdf" }: { url: str
   return (
     <>
       <button type="button" onClick={download} disabled={busy} className="text-praxeo-700 underline disabled:opacity-60">
-        {busy ? "PDF en préparation…" : "document PDF"}
+        {busy ? "PDF en préparation…" : label}
       </button>
       {error && (
         <span role="alert" className="text-red-700">

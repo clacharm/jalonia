@@ -5,10 +5,18 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { PresentationTemplateEnum } from './presentationTemplateEnum';
 import type { SharedCompetence } from './sharedCompetence';
 import type { SharedSoftSkill } from './sharedSoftSkill';
 
 export interface SharedPresentation {
+  /**
+     * En profil de compétences, les éléments n'ont ni texte ni fichier.
+     *
+     * * `document` - Portfolio complet
+     * * `profile` - Profil de compétences
+     */
+  template: PresentationTemplateEnum;
   title: string;
   /** Prénom et nom. */
   student: string;

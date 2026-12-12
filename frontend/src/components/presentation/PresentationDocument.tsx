@@ -13,12 +13,13 @@ import {
   v1PresentationsResolveCommentCreate,
   v1PresentationsUpdateItemCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { Presentation, PresentationItem } from "../../lib/api/generated/model";
+import type { Presentation, PresentationItem, PresentationTemplateEnum } from "../../lib/api/generated/model";
 import { PdfExport } from "../pae/PdfExport";
 import { ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
 import { ShareLinks } from "./ShareLinks";
 import { SoftSkillSection } from "./SoftSkillSection";
 import { formatDeadline } from "../../lib/finals";
+import { TEMPLATE_LABELS, TEMPLATES } from "../../lib/presentation";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
 
 /** Commentaires de l'équipe sur un élément : l'équipe en ajoute, l'étudiant les marque traités. Jamais exportés. */
@@ -70,16 +71,29 @@ function Comments({ presentation, item }: { presentation: Presentation; item: Pr
 function Exports({ presentation }: { presentation: Presentation }) {
   const base = `/api/v1/presentations/${presentation.uuid}/export/`;
   return (
-    <p className="flex flex-wrap items-center gap-3 text-sm">
-      <span className="font-semibold">Exporter pour un recruteur :</span>
-      <a href={`${base}?as=html`} download className="text-vernis underline">
-        page web (HTML)
-      </a>
-      <a href={`${base}?as=markdown`} download className="text-vernis underline">
-        texte (Markdown)
-      </a>
-      <PdfExport url={base} fallback="portfolio-entreprise.pdf" />
-    </p>
+    <div className="space-y-1 text-sm">
+      <p className="font-semibold">Exporter pour un recruteur :</p>
+      {TEMPLATES.map((template) => (
+        <p key={template} className="flex flex-wrap items-center gap-3" role="group" aria-label={`Exporter : ${TEMPLATE_LABELS[template]}`}>
+          <span>
+            {TEMPLATE_LABELS[template]}
+            {template === presentation.template && " (modèle du portfolio)"} :
+          </span>
+          <a href={`${base}?as=html&template=${template}`} download className="text-vernis underline">
+            page web (HTML)
+          </a>
+          <a href={`${base}?as=markdown&template=${template}`} download className="text-vernis underline">
+            texte (Markdown)
+          </a>
+          <PdfExport
+            url={base}
+            params={{ template }}
+            label="PDF"
+            fallback={template === "profile" ? "profil-de-competences.pdf" : "portfolio-entreprise.pdf"}
+          />
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -88,8 +102,9 @@ function Header({ presentation }: { presentation: Presentation }) {
   const navigate = useNavigate();
   const [title, setTitle] = useState(presentation.title);
   const [intro, setIntro] = useState(presentation.intro ?? "");
+  const [template, setTemplate] = useState<PresentationTemplateEnum>(presentation.template ?? "document");
   const [deleting, setDeleting] = useState(false);
-  const save = useAction(() => v1PresentationsPartialUpdate(presentation.uuid, { title, intro }));
+  const save = useAction(() => v1PresentationsPartialUpdate(presentation.uuid, { title, intro, template }));
   const destroy = useMutation({
     mutationFn: () => v1PresentationsDestroy(presentation.uuid),
     onSuccess: () => navigate("/portfolio-entreprise"),
@@ -111,6 +126,27 @@ function Header({ presentation }: { presentation: Presentation }) {
         Présentation (qui vous êtes, ce que vous cherchez)
         <textarea id={`${id}-intro`} rows={3} className={INPUT} value={intro} onChange={(e) => setIntro(e.target.value)} />
       </label>
+      <label className="flex flex-col text-sm" htmlFor={`${id}-modele`}>
+        Modèle, pour les exports et les nouveaux liens
+        <select
+          id={`${id}-modele`}
+          className={INPUT}
+          value={template}
+          onChange={(e) => setTemplate(e.target.value as PresentationTemplateEnum)}
+        >
+          {TEMPLATES.map((t) => (
+            <option key={t} value={t}>
+              {TEMPLATE_LABELS[t]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {template === "profile" && (
+        <p className="text-sm text-slate-600">
+          Le profil de compétences tient sur une page : par compétence puis par savoir-être, les titres de vos éléments,
+          sans texte ni fichier.
+        </p>
+      )}
       <ErrorText error={save.error ?? destroy.error} />
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className={BUTTON_PRIMARY} disabled={save.isPending}>

@@ -96,7 +96,7 @@ def test_lecture_publique_sans_compte(client, world, shared):
     assert document["title"] == "Candidature alternance"
     assert document["student"] == f"{world.alice.first_name} {world.alice.last_name}"
     assert [g["name"] for g in document["competences"]] == [world.design.name, world.verify.name]
-    assert set(document) == {"title", "student", "intro", "competences", "soft_skills", "expires_at"}
+    assert set(document) == {"template", "title", "student", "intro", "competences", "soft_skills", "expires_at"}
     item = document["competences"][0]["items"][0]
     assert set(item) == {"title", "text", "files"} and item["files"][0]["sha256"] == shown.stored_file.sha256
     assert ShareLink.objects.get().views == 1

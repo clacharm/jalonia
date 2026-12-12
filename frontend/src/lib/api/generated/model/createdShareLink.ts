@@ -5,10 +5,18 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { PresentationTemplateEnum } from './presentationTemplateEnum';
 
 export interface CreatedShareLink {
   readonly uuid: string;
   readonly label: string;
+  /**
+     * Fixé à la création.
+     *
+     * * `document` - Portfolio complet
+     * * `profile` - Profil de compétences
+     */
+  readonly template: PresentationTemplateEnum;
   readonly created_at: string;
   readonly expires_at: string;
   /** @nullable */
