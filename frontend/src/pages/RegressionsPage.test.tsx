@@ -74,6 +74,14 @@ describe("régressions", () => {
     expect(within(nav).queryByRole("link", { name: /Régressions/ })).not.toBeInTheDocument();
   });
 
+  it("test_page_reservee", async () => {
+    mockApi(student, [], []);
+    renderAt("/regressions");
+    expect(
+      await screen.findByText("Cette page est réservée aux responsables de compétence et à la direction des études."),
+    ).toBeInTheDocument();
+  });
+
   it("test_annuler_une_regression_avec_motif", async () => {
     const user = userEvent.setup();
     let body: unknown;

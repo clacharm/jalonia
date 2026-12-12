@@ -16,7 +16,8 @@ export function MySituationAssessment({ situation, student }: { situation: Situa
   // Liste triée du plus récent au plus ancien : la première valeur trouvée est la courante.
   const current = new Map<string, (typeof positionings.data & object)["results"][number]>();
   for (const p of positionings.data?.results ?? []) if (!current.has(p.outcome)) current.set(p.outcome, p);
-  if (situation.outcomes.length === 0) return null;
+  if (situation.outcomes.length === 0)
+    return <p>Cette situation ne vise aucun apprentissage critique : il n'y a rien à évaluer ici.</p>;
   return (
     <section aria-labelledby="titre-mon-positionnement" className="space-y-3">
       <h2 id="titre-mon-positionnement" className="text-lg font-semibold">

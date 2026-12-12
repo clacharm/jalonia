@@ -6,6 +6,7 @@ import { DraftEditor } from "../components/grids/DraftEditor";
 import { GridContentView } from "../components/grids/GridContentView";
 import { NewGridForm } from "../components/grids/NewGridForm";
 import { VersionChanges, VersionHistory } from "../components/grids/VersionHistory";
+import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
   useV1GridsRetrieve,
@@ -98,6 +99,9 @@ type Panel = "title" | "copy" | "derive" | "delete" | null;
 /** Une grille : son historique de versions, la version choisie, et ce qu'on peut en faire. */
 export default function GridPage() {
   const { uuid = "" } = useParams();
+  const { me, writesGrids } = useMe();
+  if (me && !writesGrids) return <p>Cette page est réservée aux enseignants.</p>;
+  if (!me) return <p role="status">Chargement…</p>;
   // Une autre grille (après une copie, par exemple) repart d'un état vierge : panneaux fermés.
   return <GridView key={uuid} uuid={uuid} />;
 }
