@@ -1,0 +1,13 @@
+{% if b.kind == "heading" %}<h4>{{ b.text }}</h4>
+{% elif b.kind == "quote" %}<blockquote class="pre">{{ b.text }}</blockquote>
+{% elif b.kind == "criterion" %}<h4>{{ b.criterion }}</h4><p class="pre">{{ b.text }}</p>
+{% elif b.kind == "proof" %}{% if b.proof %}<article>
+  <h4>{% if number %}P{{ number }}. {% endif %}{{ b.proof.title }}</h4>
+  <p class="meta">Preuve {{ b.proof.state }}{% if b.proof.outcomes %} · {{ b.proof.outcomes|join:", " }}{% endif %}</p>
+  <dl>{% for label, text in b.proof.analysis %}{% if text %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endif %}{% endfor %}</dl>
+  {% for t in b.proof.traces %}{% include "finals/_trace.html" %}{% endfor %}
+</article>{% endif %}
+{% elif b.kind == "trace" %}{% if b.trace %}{% include "finals/_trace.html" with t=b.trace %}{% if b.caption %}<p class="caption">{{ b.caption }}</p>{% endif %}{% else %}<p class="empty">Trace supprimée depuis.</p>{% endif %}
+{% elif b.kind == "image" %}{% if with_images and b.image.src %}<figure><img src="{{ b.image.src }}" alt="{{ b.image.caption }}">{% if b.caption %}<figcaption>{{ b.caption }}</figcaption>{% endif %}</figure>{% else %}<p>Image : {{ b.image.caption }}</p>{% endif %}
+{% else %}<p class="pre">{{ b.text }}</p>
+{% endif %}

@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 
 import { v1FinalsSetTemplateCreate, v1FinalsSubmitCreate, v1FinalsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
 import type { FinalPortfolio, TemplateEnum } from "../../lib/api/generated/model";
+import { PdfExport } from "../pae/PdfExport";
 import { STATE_LABELS, TEMPLATE_LABELS, formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "../../lib/ui";
@@ -54,6 +55,24 @@ function PresentationSwitch({ value, onChange }: { value: Presentation; onChange
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Téléchargement du document, dans la présentation affichée (instantané s'il est remis). */
+function Exports({ final, presentation }: { final: FinalPortfolio; presentation: Presentation }) {
+  const base = `/api/v1/finals/${final.uuid}/export/`;
+  const label = presentation === "jury" ? "en vue jury" : "dans sa trame";
+  return (
+    <p className="flex flex-wrap items-center gap-3 text-sm">
+      <span className="font-semibold">Exporter {label} :</span>
+      <a href={`${base}?as=html&view=${presentation}`} download className="text-vernis underline">
+        page web (HTML)
+      </a>
+      <a href={`${base}?as=markdown&view=${presentation}`} download className="text-vernis underline">
+        texte (Markdown)
+      </a>
+      <PdfExport url={base} params={{ view: presentation }} fallback="pae-final.pdf" />
+    </p>
   );
 }
 
@@ -151,6 +170,7 @@ export function FinalDocument({ final, showStudent = false }: { final: FinalPort
         <p className="text-sm text-slate-600">{TEMPLATE_LABELS[final.template]}</p>
       )}
       <PresentationSwitch value={presentation} onChange={setPresentation} />
+      <Exports final={final} presentation={presentation} />
       {presentation === "jury"
         ? final.parts.map((part) => <JuryPartView key={part.id} part={part} atSubmission={final.read_from === "snapshot"} />)
         : final.parts.map((part) => (

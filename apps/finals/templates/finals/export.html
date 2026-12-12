@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ doc.title }} · {{ doc.student }}</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; color: #1e293b; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.75rem; margin-bottom: .25rem; }
+  h2 { font-size: 1.35rem; border-bottom: 1px solid #cbd5e1; padding-bottom: .2rem; margin-top: 2rem; }
+  h3 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
+  h4 { font-size: 1rem; margin: .75rem 0 .25rem; }
+  h5 { font-size: .95rem; margin: .5rem 0 .1rem; }
+  .meta { color: #475569; margin-top: 0; }
+  .code { font-family: ui-monospace, monospace; font-weight: 600; }
+  .pre, dd { white-space: pre-line; }
+  .trace { border-left: 3px solid #ddd; padding-left: .75rem; margin: .5rem 0; }
+  .todo { background: #fef3c7; border-radius: .25rem; padding: 0 .35rem; white-space: nowrap; }
+  .empty { color: #64748b; font-style: italic; }
+  .caption { font-size: .9rem; font-style: italic; }
+  blockquote { border-left: 4px solid #94a3b8; margin: .5rem 0; padding-left: .75rem; font-style: italic; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { border: 1px solid #cbd5e1; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  thead th { background: #f1f5f9; }
+  article { border: 1px solid #e2e8f0; border-radius: .5rem; padding: .75rem 1rem; margin: 1rem 0; }
+  dt { font-weight: 600; } dd { margin: 0 0 .5rem 0; }
+  h2, h3, h4, h5, .meta, dt { break-after: avoid; }
+  figure { margin: .75rem 0; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; max-height: 12cm; margin: 0 auto; }
+  figcaption { text-align: center; font-size: .85rem; color: #475569; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; } .part + .part { break-before: page; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ doc.title }}</h1>
+  <p class="meta">{{ doc.student }} · {{ doc.state }}{% if doc.snapshot_on %} · document tel que remis le {{ doc.snapshot_on }}{% endif %}</p>
+  <p class="meta">{% if doc.view == "jury" %}{{ doc.view_label }}{% else %}{{ doc.template }}{% endif %} · exporté le {{ doc.exported_on }}</p>
+</header>
+{% if doc.instructions %}
+<section>
+  <h2>Consignes</h2>
+  <p class="pre">{{ doc.instructions }}</p>
+</section>
+{% endif %}
+{% for part in doc.parts %}
+<section class="part">
+  <h2>{{ part.heading }}</h2>
+  <p class="meta">{{ part.name }}</p>
+{% if doc.view == "jury" %}
+  <h3>Apprentissages critiques</h3>
+  <p>{{ part.covered }} AC sur {{ part.outcomes|length }} couverts par une preuve.</p>
+  {% if part.outcomes %}
+  <table>
+    <thead><tr><th scope="col">AC</th><th scope="col">Énoncé</th><th scope="col">{% if doc.snapshot_on %}État à la remise{% else %}Dernier état publié{% endif %}</th><th scope="col">Preuves</th></tr></thead>
+    <tbody>
+    {% for o in part.outcomes %}<tr><th scope="row" class="code">{{ o.code }}</th><td>{{ o.text }}</td><td>{{ o.current|default:"pas encore évalué" }}</td><td>{% if o.proofs %}{{ o.proofs }}{% else %}<span class="todo">aucune preuve</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <h3>Preuves</h3>
+  {% for number, b in part.proofs %}{% include "finals/_block.html" %}{% empty %}<p class="empty">Aucune preuve dans le document.</p>{% endfor %}
+  <h3>Synthèse selon les 5 critères</h3>
+  <dl>{% for c in part.criteria %}<dt>{{ c.label }}</dt><dd>{% if c.text %}{{ c.text }}{% else %}<span class="todo">non rédigé</span>{% endif %}</dd>{% endfor %}</dl>
+  {% if part.complements %}
+  <h3>Compléments</h3>
+  {% for b in part.complements %}{% include "finals/_block.html" with number=None %}{% endfor %}
+  {% endif %}
+{% elif doc.free %}
+  {% for b in part.blocks %}{% include "finals/_block.html" with number=None %}{% empty %}<p class="empty">Partie vide.</p>{% endfor %}
+{% else %}
+  <h3>Apprentissages critiques</h3>
+  <ul>{% for o in part.outcomes %}<li><span class="code">{{ o.code }}</span> {{ o.text }} ({{ o.current|default:"pas encore évalué" }})</li>{% endfor %}</ul>
+  <h3>Preuves</h3>
+  {% for number, b in part.proofs %}{% include "finals/_block.html" with number=None %}{% empty %}<p class="empty">Aucune preuve insérée.</p>{% endfor %}
+  <h3>Synthèse selon les 5 critères</h3>
+  {% if part.answered %}<dl>{% for c in part.criteria %}{% if c.text %}<dt>{{ c.label }}</dt><dd>{{ c.text }}</dd>{% endif %}{% endfor %}</dl>{% else %}<p class="empty">Synthèse pas encore rédigée.</p>{% endif %}
+  {% if part.complements %}
+  <h3>Compléments</h3>
+  {% for b in part.complements %}{% include "finals/_block.html" with number=None %}{% endfor %}
+  {% endif %}
+{% endif %}
+</section>
+{% endfor %}
+</body>
+</html>

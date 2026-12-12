@@ -3,8 +3,8 @@ import { useState } from "react";
 import { errorPayload, http } from "../../lib/http";
 import { attachmentName, saveBlob } from "../../lib/download";
 
-/** Télécharge le PAÉ en PDF ; la conversion prend quelques secondes et peut échouer (service absent). */
-export function PdfExport({ portfolio }: { portfolio: string }) {
+/** Télécharge un export en PDF (PAÉ, PAÉ final) ; la conversion prend quelques secondes et peut échouer (service absent). */
+export function PdfExport({ url, params = {}, fallback = "pae.pdf" }: { url: string; params?: Record<string, string>; fallback?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -14,11 +14,11 @@ export function PdfExport({ portfolio }: { portfolio: string }) {
     try {
       const response = await http.request<Blob>({
         method: "GET",
-        url: `/api/v1/portfolios/${portfolio}/export/`,
-        params: { as: "pdf" },
+        url,
+        params: { ...params, as: "pdf" },
         responseType: "blob",
       });
-      saveBlob(response.data, attachmentName(response.headers?.["content-disposition"], "pae.pdf"));
+      saveBlob(response.data, attachmentName(response.headers?.["content-disposition"], fallback));
     } catch (failure) {
       const payload = errorPayload<Blob>(failure);
       const detail = payload instanceof Blob ? await detailOf(payload) : undefined;

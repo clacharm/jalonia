@@ -54,7 +54,7 @@ export default function PortfolioPage() {
         <a href={`/api/v1/portfolios/${p.uuid}/export/?as=markdown`} download className="text-praxeo-700 underline">
           texte (Markdown)
         </a>
-        <PdfExport portfolio={p.uuid} />
+        <PdfExport url={`/api/v1/portfolios/${p.uuid}/export/`} />
       </p>
 
       <section aria-labelledby="titre-ac" className="space-y-2">

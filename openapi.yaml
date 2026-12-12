@@ -820,6 +820,63 @@ paths:
               schema:
                 $ref: '#/components/schemas/FinalPortfolio'
           description: ''
+  /api/v1/finals/{uuid}/export/:
+    get:
+      operationId: v1_finals_export_retrieve
+      description: Le PAÉ final tel que l'écran le montre (instantané s'il est remis),
+        en document à télécharger.
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - html
+          - markdown
+          - pdf
+          default: html
+        description: 'Format : html, markdown ou pdf'
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - jury
+          - template
+          default: template
+        description: Trame de l'étudiant ou vue jury
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/html:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/finals/{uuid}/move-block/:
     post:
       operationId: v1_finals_move_block_create

@@ -1,0 +1,10 @@
+<section class="trace">
+  <h5>Trace : {{ t.title }}</h5>
+  <p class="meta">{{ t.situation }}{% if t.date %} · {{ t.date }}{% endif %}</p>
+  {% if t.body %}<p class="pre">{{ t.body }}</p>{% endif %}
+  {% if t.url %}<p><a href="{{ t.url }}" rel="noopener noreferrer">{{ t.url }}</a></p>{% endif %}
+  {% if with_images %}
+    {% for image in t.images %}{% if image.src %}<figure><img src="{{ image.src }}" alt="{{ image.caption }}"><figcaption>{{ image.caption }}</figcaption></figure>{% endif %}{% endfor %}
+    {% if t.documents %}<p>Fichiers : {{ t.documents|join:", " }}</p>{% endif %}
+  {% elif t.files %}<p>Fichiers : {{ t.files|join:", " }}</p>{% endif %}
+</section>
