@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, cast
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Exists, OuterRef, Prefetch, QuerySet
 from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -63,8 +63,10 @@ class FinalRequestViewSet(ScopedModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def base_queryset(self) -> QuerySet[Any]:
-        return FinalRequest.objects.select_related("semester__department", "semester__academic_year").prefetch_related(
-            "competences__track"
+        return (
+            FinalRequest.objects.select_related("semester__department", "semester__academic_year")
+            .prefetch_related("competences__track")
+            .annotate(started=Exists(FinalPortfolio.objects.filter(request=OuterRef("pk"))))
         )
 
     def perform_destroy(self, instance: FinalRequest) -> None:

@@ -228,6 +228,41 @@ def test_modifier_et_supprimer_une_demande(client, promo, setup):
     )
 
 
+def test_trame_imposee_apres_coup(client, promo, setup):
+    """Une trame imposée après coup s'applique aux PAÉ finaux en cours ; un PAÉ final remis garde la sienne."""
+    comps, director, _ = setup
+    client.force_login(director)
+    request = make_request(promo, comps[:1], templates=FinalRequest.Templates.CHOICE)
+    url = f"{REQUESTS}{request.pk}/"
+    assert client.get(url).json()["started"] is False
+
+    drafting = FinalPortfolio.objects.create(request=request, student=promo.chloe.student, template="free")
+    submitted = FinalPortfolio.objects.create(
+        request=request,
+        student=EnrollmentFactory.create(semester=promo.s3).student,
+        template="free",
+        state=FinalPortfolio.State.SUBMITTED,
+    )
+    assert client.get(url).json()["started"] is True
+    assert client.get(REQUESTS).json()[0]["started"] is True
+
+    changed = client.patch(
+        url,
+        {"templates": "guided", "due_at": (timezone.now() + timedelta(days=5)).isoformat()},
+        content_type="application/json",
+    )
+    assert changed.status_code == 200, changed.content
+    drafting.refresh_from_db()
+    submitted.refresh_from_db()
+    assert drafting.template == "guided"
+    assert submitted.template == "free"
+
+    # Revenir au choix ne change rien : chacun garde la trame qu'il a.
+    client.patch(url, {"templates": "choice"}, content_type="application/json")
+    drafting.refresh_from_db()
+    assert drafting.template == "guided"
+
+
 def test_lecture_par_l_etudiant_des_demandes(client, promo, setup):
     comps, _, _ = setup
     make_request(promo, comps[:1])

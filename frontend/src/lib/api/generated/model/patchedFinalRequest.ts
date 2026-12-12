@@ -21,5 +21,7 @@ export interface PatchedFinalRequest {
   due_at?: string;
   templates?: TemplatesEnum;
   readonly can_edit?: boolean;
+  /** Un étudiant a ouvert son PAÉ final : les compétences demandées ne changent plus. */
+  readonly started?: boolean;
   readonly created_at?: string;
 }

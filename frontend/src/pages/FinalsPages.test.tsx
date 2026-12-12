@@ -116,6 +116,7 @@ const request: FinalRequest = {
   due_at: past,
   templates: "choice",
   can_edit: false,
+  started: true,
   created_at: "2026-11-01T10:00:00Z",
 };
 
@@ -126,7 +127,7 @@ const roster: FinalRosterEntry[] = [
 
 const targets: FinalTarget[] = [{ semester: "sem3", name: "GEII S3 2026-2027", competences: [1, 2, 3, 4].map(competence) }];
 
-function mockApi(me: Me, state: { final?: FinalPortfolio } = {}) {
+function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalRequest[] } = {}) {
   const calls: RequestConfig[] = [];
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     calls.push(config);
@@ -163,7 +164,7 @@ function mockApi(me: Me, state: { final?: FinalPortfolio } = {}) {
       return { data: state.final };
     }
     if (config.url === "/api/v1/traces/") return { data: { count: 1, next: null, previous: null, results: [{ uuid: "t1", title: "Protocole" }] } };
-    if (config.url === "/api/v1/final-requests/" && !post) return { data: [request] };
+    if (config.url === "/api/v1/final-requests/" && !post) return { data: state.requests ?? [request] };
     if (config.url === "/api/v1/final-requests/r1/roster/") return { data: roster };
     if (config.url === "/api/v1/final-requests/targets/") return { data: me === director ? targets : [] };
     return { data: state.final ?? {} };
@@ -171,6 +172,7 @@ function mockApi(me: Me, state: { final?: FinalPortfolio } = {}) {
   return calls;
 }
 
+const patched = (calls: RequestConfig[], url: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === "PATCH")?.data;
 const posted = (calls: RequestConfig[], url: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === "POST")?.data;
 
 beforeEach(() => vi.restoreAllMocks());
@@ -419,6 +421,48 @@ describe("PAÉ final", () => {
     await user.type(within(doc).getByLabelText("Nouvelle échéance"), "2027-01-20");
     await user.click(within(doc).getByRole("button", { name: "Débloquer" }));
     expect(posted(calls, "/api/v1/finals/f1/unlock/")).toMatchObject({ comment: "" });
+  });
+
+  it("test_le_directeur_modifie_une_demande_commencee", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(director, { requests: [{ ...request, can_edit: true, instructions: "Une page par compétence." }] });
+    renderAt("/pae-final");
+    await user.click(await screen.findByRole("button", { name: "Modifier la demande PAÉ final" }));
+    const form = screen.getByRole("form", { name: "Modifier la demande PAÉ final" });
+    expect(within(form).getByLabelText("Consignes (facultatives)")).toHaveValue("Une page par compétence.");
+    expect(within(form).getByText(/les compétences demandées ne changent plus/)).toBeInTheDocument();
+    expect(within(form).queryByRole("checkbox")).not.toBeInTheDocument();
+    await user.clear(within(form).getByLabelText("Titre"));
+    await user.type(within(form).getByLabelText("Titre"), "PAÉ final BUT2");
+    await user.selectOptions(within(form).getByLabelText("Trame du document"), "guided");
+    expect(within(form).getByRole("note")).toHaveTextContent("Les PAÉ finaux en cours prendront cette trame");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer la demande" }));
+    expect(patched(calls, "/api/v1/final-requests/r1/")).toEqual({
+      title: "PAÉ final BUT2",
+      instructions: "Une page par compétence.",
+      templates: "guided",
+    });
+    expect(await screen.findByRole("button", { name: "Modifier la demande PAÉ final" })).toBeInTheDocument();
+  });
+
+  it("test_le_directeur_modifie_une_demande_pas_encore_ouverte", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(director, { requests: [{ ...request, can_edit: true, started: false }] });
+    renderAt("/pae-final");
+    await user.click(await screen.findByRole("button", { name: "Modifier la demande PAÉ final" }));
+    const form = screen.getByRole("form", { name: "Modifier la demande PAÉ final" });
+    expect(await within(form).findByRole("group", { name: "Compétences demandées (2/4)" })).toBeInTheDocument();
+    await user.click(within(form).getByRole("checkbox", { name: "1. C1" }));
+    await user.clear(within(form).getByLabelText("Échéance (23 h 59)"));
+    await user.type(within(form).getByLabelText("Échéance (23 h 59)"), "2027-06-05");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer la demande" }));
+    expect(patched(calls, "/api/v1/final-requests/r1/")).toEqual({
+      title: "PAÉ final",
+      instructions: "",
+      templates: "choice",
+      due_at: new Date("2027-06-05T23:59:00").toISOString(),
+      competences: ["c2", "c4", "c1"],
+    });
   });
 
   it("test_le_directeur_demande_une_partie_des_competences", async () => {

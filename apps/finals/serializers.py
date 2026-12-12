@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any, cast
 
+from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -44,6 +46,9 @@ class FinalRequestSerializer(serializers.ModelSerializer[FinalRequest]):
     )
     competence_details = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
+    started = serializers.SerializerMethodField(
+        help_text="Un étudiant a ouvert son PAÉ final : les compétences demandées ne changent plus."
+    )
 
     class Meta:
         model = FinalRequest
@@ -58,9 +63,10 @@ class FinalRequestSerializer(serializers.ModelSerializer[FinalRequest]):
             "due_at",
             "templates",
             "can_edit",
+            "started",
             "created_at",
         ]
-        read_only_fields = ["uuid", "semester_label", "competence_details", "can_edit", "created_at"]
+        read_only_fields = ["uuid", "semester_label", "competence_details", "can_edit", "started", "created_at"]
 
     @extend_schema_field(FinalCompetenceSerializer(many=True))
     def get_competence_details(self, request: FinalRequest) -> list[dict[str, Any]]:
@@ -72,6 +78,10 @@ class FinalRequestSerializer(serializers.ModelSerializer[FinalRequest]):
 
     def get_can_edit(self, request: FinalRequest) -> bool:
         return bool(self.context["request"].user.has_perm("finals.change_finalrequest", request))
+
+    def get_started(self, request: FinalRequest) -> bool:
+        started = getattr(request, "started", None)  # annoté par la vue ; sinon calculé
+        return bool(request.finals.exists() if started is None else started)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         semester = attrs.get("semester") or (self.instance.semester if self.instance else None)
@@ -97,6 +107,16 @@ class FinalRequestSerializer(serializers.ModelSerializer[FinalRequest]):
     def create(self, validated_data: dict[str, Any]) -> FinalRequest:
         validated_data["created_by"] = self.context["request"].user
         return super().create(validated_data)
+
+    def update(self, instance: FinalRequest, validated_data: dict[str, Any]) -> FinalRequest:
+        """Une trame imposée après coup s'applique aux PAÉ finaux en cours ; un PAÉ final remis garde la sienne."""
+        with transaction.atomic():
+            request = super().update(instance, validated_data)
+            if request.templates != FinalRequest.Templates.CHOICE:
+                request.finals.filter(state=FinalPortfolio.State.DRAFT).exclude(template=request.templates).update(
+                    template=request.templates, updated_at=timezone.now()
+                )
+        return request
 
 
 class FinalRequestRefSerializer(serializers.ModelSerializer[FinalRequest]):
