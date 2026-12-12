@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/v1/", include("apps.grids.urls")),
     path("api/v1/", include("apps.teams.urls")),
     path("api/v1/", include("apps.finals.urls")),
+    path("api/v1/", include("apps.presentation.urls")),
     path("api/v1/", include("apps.referentials.urls")),
     path("api/v1/", include("apps.organization.urls")),
     path("api/v1/", include("apps.situations.urls")),

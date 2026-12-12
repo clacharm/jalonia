@@ -2073,6 +2073,276 @@ paths:
               schema:
                 $ref: '#/components/schemas/Positioning'
           description: ''
+  /api/v1/presentations/:
+    get:
+      operationId: v1_presentations_list
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Presentation'
+          description: ''
+    post:
+      operationId: v1_presentations_create
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Presentation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Presentation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Presentation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/:
+    get:
+      operationId: v1_presentations_retrieve
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+    patch:
+      operationId: v1_presentations_partial_update
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentation'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+    delete:
+      operationId: v1_presentations_destroy
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/presentations/{uuid}/add-item/:
+    post:
+      operationId: v1_presentations_add_item_create
+      description: Ajoute une preuve validée ; son titre est repris, à reformuler
+        pour un recruteur.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProofRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProofRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProofRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/move-item/:
+    post:
+      operationId: v1_presentations_move_item_create
+      description: Déplace l'élément dans sa compétence.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/remove-item/:
+    post:
+      operationId: v1_presentations_remove_item_create
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/update-item/:
+    post:
+      operationId: v1_presentations_update_item_create
+      description: Titre et texte reformulés, fichiers de la preuve à montrer.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
   /api/v1/programmes/:
     get:
       operationId: v1_programmes_list
@@ -6152,6 +6422,13 @@ components:
       - semesters_created
       - students_created
       - students_updated
+    ItemRef:
+      type: object
+      properties:
+        item:
+          type: integer
+      required:
+      - item
     Jury:
       type: object
       properties:
@@ -6541,6 +6818,17 @@ components:
           minimum: 0
       required:
       - block
+      - position
+    MoveItem:
+      type: object
+      properties:
+        item:
+          type: integer
+        position:
+          type: integer
+          minimum: 0
+      required:
+      - item
       - position
     Observation:
       type: object
@@ -7446,6 +7734,48 @@ components:
           - $ref: '#/components/schemas/SourceEnum'
           readOnly: true
           title: Provenance
+    PatchedPresentation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        intro:
+          type: string
+          title: Présentation
+          maxLength: 5000
+        competences:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationGroup'
+          readOnly: true
+          description: Éléments groupés par compétence, ordre du référentiel.
+        available_proofs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentableProof'
+          readOnly: true
+          description: Preuves validées pas encore utilisées ; pour l'étudiant seulement.
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedProfessionalSituationEdit:
       type: object
       description: |-
@@ -8047,6 +8377,128 @@ components:
         * `not_addressed` - Non abordé
         * `in_progress` - En cours d'acquisition
         * `acquired` - Acquis
+    PresentableProof:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+        competence:
+          type: string
+          readOnly: true
+      required:
+      - competence
+      - title
+      - uuid
+    Presentation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        intro:
+          type: string
+          title: Présentation
+          maxLength: 5000
+        competences:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationGroup'
+          readOnly: true
+          description: Éléments groupés par compétence, ordre du référentiel.
+        available_proofs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentableProof'
+          readOnly: true
+          description: Preuves validées pas encore utilisées ; pour l'étudiant seulement.
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_proofs
+      - can_edit
+      - competences
+      - created_at
+      - student
+      - title
+      - updated_at
+      - uuid
+    PresentationGroup:
+      type: object
+      properties:
+        competence:
+          $ref: '#/components/schemas/FinalCompetence'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationItem'
+      required:
+      - competence
+      - items
+    PresentationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        proof:
+          type: string
+          format: uuid
+          readOnly: true
+        validated:
+          type: boolean
+          readOnly: true
+          description: La preuve est toujours validée.
+        title:
+          type: string
+          readOnly: true
+          title: Titre reformulé
+        text:
+          type: string
+          readOnly: true
+          title: Texte reformulé
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceFile'
+          readOnly: true
+        available_files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceFile'
+          readOnly: true
+          description: Fichiers de la preuve, pour l'étudiant seulement.
+      required:
+      - available_files
+      - files
+      - id
+      - proof
+      - text
+      - title
+      - validated
     ProfessionalSituation:
       type: object
       properties:
@@ -8449,6 +8901,14 @@ components:
       - kind
       - snapshot
       - uuid
+    ProofRef:
+      type: object
+      properties:
+        proof:
+          type: string
+          format: uuid
+      required:
+      - proof
     ProofReviewDecisionEnum:
       enum:
       - validated
@@ -9965,6 +10425,25 @@ components:
           maxLength: 255
       required:
       - block
+    UpdateItem:
+      type: object
+      properties:
+        item:
+          type: integer
+        title:
+          type: string
+          maxLength: 200
+        text:
+          type: string
+          maxLength: 10000
+        files:
+          type: array
+          items:
+            type: integer
+          maxItems: 50
+      required:
+      - item
+      - title
   securitySchemes:
     cookieAuth:
       type: apiKey

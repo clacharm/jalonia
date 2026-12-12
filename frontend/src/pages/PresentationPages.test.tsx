@@ -1,0 +1,122 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { Me, Presentation, PresentationItem } from "../lib/api/generated/model";
+import { http } from "../lib/http";
+import type { RequestConfig } from "../test/http";
+import { renderAt } from "../test/render";
+
+const student: Me = {
+  uuid: "s1",
+  username: "p99000001",
+  first_name: "Chloé",
+  last_name: "Martin",
+  email: "",
+  is_student: true,
+  dev_login: false,
+  tracks: [],
+  roles: [],
+  departments: [],
+};
+const ppp: Me = { ...student, uuid: "t1", first_name: "Paul", last_name: "Durand", is_student: false, roles: [{ role: "ppp_teacher", department: "GEII", scope_type: "", scope_id: "" }] };
+
+const competence = (n: number) => ({ uuid: `c${n}`, number: n, short_name: `C${n}`, name: `Compétence ${n}`, track: null });
+const file = (id: number, caption: string) => ({ id, sha256: `sha${id}`, mime: "image/png", size: 10, width: 20, height: 20, caption });
+
+const item = (over: Partial<PresentationItem> = {}): PresentationItem => ({
+  id: 1,
+  proof: "p1",
+  validated: true,
+  title: "Alimentation 5 V",
+  text: "",
+  files: [],
+  available_files: [file(11, "Banc de test"), file(12, "Schéma")],
+  ...over,
+});
+
+const presentation = (over: Partial<Presentation> = {}): Presentation => ({
+  uuid: "e1",
+  student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" },
+  title: "Candidature alternance",
+  intro: "",
+  competences: [{ competence: competence(1), items: [item(), item({ id: 2, proof: "p2", title: "Filtre", available_files: [] })] }],
+  available_proofs: [{ uuid: "p3", title: "Mesures", competence: "C2" }],
+  can_edit: true,
+  created_at: "2026-12-12T10:00:00Z",
+  updated_at: "2026-12-12T10:00:00Z",
+  ...over,
+});
+
+function mockApi(me: Me, document: Presentation) {
+  const calls: RequestConfig[] = [];
+  vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
+    calls.push(config);
+    if (config.url === "/api/v1/me") return { data: me };
+    if (config.url === "/api/v1/presentations/" && config.method?.toUpperCase() === "POST") return { data: { ...document, uuid: "e2" } };
+    if (config.url === "/api/v1/presentations/") return { data: [document] };
+    return { data: document };
+  });
+  return calls;
+}
+
+const posted = (calls: RequestConfig[], url: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === "POST")?.data;
+
+beforeEach(() => vi.restoreAllMocks());
+
+describe("Portfolio entreprise", () => {
+  it("test_l_etudiant_cree_et_compose", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(student, presentation());
+    renderAt("/portfolio-entreprise");
+    expect(await screen.findByRole("link", { name: "Candidature alternance" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Titre (ex. Candidature alternance)"), "Poursuite d'études");
+    await user.click(screen.getByRole("button", { name: "Créer" }));
+    expect(posted(calls, "/api/v1/presentations/")).toEqual({ title: "Poursuite d'études" });
+
+    // Ajout d'une preuve validée, reformulation, fichiers montrés, ordre.
+    expect(await screen.findByRole("heading", { name: "Compétence 1" })).toBeInTheDocument();
+    const add = screen.getByRole("form", { name: "Ajouter une preuve validée" });
+    await user.selectOptions(within(add).getByLabelText("Preuve validée"), "p3");
+    await user.click(within(add).getByRole("button", { name: "Ajouter" }));
+    expect(posted(calls, "/api/v1/presentations/e1/add-item/")).toEqual({ proof: "p3" });
+
+    const form = screen.getByRole("form", { name: "Élément : Alimentation 5 V" });
+    const title = within(form).getByLabelText("Titre, pour un recruteur");
+    await user.clear(title);
+    await user.type(title, "Concevoir une alimentation");
+    await user.type(within(form).getByLabelText(/Ce que vous savez faire/), "Du cahier des charges au prototype.");
+    await user.click(within(form).getByRole("checkbox", { name: "Banc de test" }));
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+    expect(posted(calls, "/api/v1/presentations/e1/update-item/")).toEqual({
+      item: 1,
+      title: "Concevoir une alimentation",
+      text: "Du cahier des charges au prototype.",
+      files: [11],
+    });
+    expect(within(form).getByRole("button", { name: "Monter" })).toBeDisabled();
+    await user.click(within(form).getByRole("button", { name: "Descendre" }));
+    expect(posted(calls, "/api/v1/presentations/e1/move-item/")).toEqual({ item: 1, position: 1 });
+  });
+
+  it("test_preuve_plus_validee_signalee", async () => {
+    mockApi(student, presentation({ competences: [{ competence: competence(1), items: [item({ validated: false })] }] }));
+    renderAt("/portfolio-entreprise/e1");
+    expect(await screen.findByRole("note")).toHaveTextContent("n'est plus validée");
+  });
+
+  it("test_l_enseignant_de_ppp_lit", async () => {
+    const shown = item({ title: "Concevoir une alimentation", text: "Du prototype au client.", files: [file(11, "Banc de test")] });
+    // Pour un lecteur, le serveur n'envoie ni les fichiers disponibles ni les preuves à ajouter.
+    const readable = Object.fromEntries(Object.entries(shown).filter(([k]) => k !== "available_files")) as PresentationItem;
+    const full = presentation({ can_edit: false, competences: [{ competence: competence(1), items: [readable] }] });
+    const document = Object.fromEntries(Object.entries(full).filter(([k]) => k !== "available_proofs")) as Presentation;
+    mockApi(ppp, document);
+    renderAt("/portfolio-entreprise/e1");
+    expect(await screen.findByRole("heading", { name: "Candidature alternance" })).toBeInTheDocument();
+    expect(screen.getByText("Chloé Martin")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Concevoir une alimentation" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Banc de test" })).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+  });
+});
