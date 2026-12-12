@@ -182,7 +182,8 @@ def test_operateur_devient_directeur(debug):
     assert RoleAssignment.objects.filter(user=presenter, role="director", department__code="GEII").exists()
     # Référent PAÉ du TD3 : celui de Nathan, dont il suit le portfolio entreprise.
     referent = RoleAssignment.objects.get(user=presenter, role="pae_referent")
-    assert referent.scope_type == "group" and Group.objects.get(pk=referent.scope_id).name == "TD3"
+    assert referent.scope_type == "group" and referent.scope_id is not None
+    assert Group.objects.filter(pk=referent.scope_id, name="TD3", semester__number=3).exists()
     api = APIClient()
     api.force_authenticate(presenter)
     followed = api.get("/api/v1/presentations/").json()
