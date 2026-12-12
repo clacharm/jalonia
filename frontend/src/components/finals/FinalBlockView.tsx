@@ -12,7 +12,7 @@ import { useFinalAction } from "./useFinalAction";
 const EDITABLE_TEXT = new Set(["heading", "text", "quote", "criterion"]);
 
 /** Contenu d'un bloc, tel que le lecteur le voit. */
-function Content({ block }: { block: FinalBlock }) {
+export function BlockContent({ block }: { block: FinalBlock }) {
   switch (block.kind) {
     case "heading":
       return <h4 className="font-display text-lg font-semibold">{block.text}</h4>;
@@ -152,7 +152,7 @@ export function FinalBlockView({ final, block, controls }: { final: string; bloc
   const editable = controls && block.kind !== "proof";
   return (
     <li className="space-y-2">
-      {editing ? <EditText final={final} block={block} onDone={() => setEditing(false)} /> : <Content block={block} />}
+      {editing ? <EditText final={final} block={block} onDone={() => setEditing(false)} /> : <BlockContent block={block} />}
       {controls && !editing && (
         <div className="flex flex-wrap gap-3 text-sm">
           {controls.onUp && (

@@ -9,6 +9,7 @@ import type { FinalEvent } from './finalEvent';
 import type { FinalPart } from './finalPart';
 import type { FinalPortfolioStateEnum } from './finalPortfolioStateEnum';
 import type { FinalRequestRef } from './finalRequestRef';
+import type { ReadFromEnum } from './readFromEnum';
 import type { TemplateEnum } from './templateEnum';
 import type { TraceOwner } from './traceOwner';
 
@@ -32,4 +33,11 @@ export interface FinalPortfolio {
   readonly events: readonly FinalEvent[];
   readonly can_edit: boolean;
   readonly can_unlock: boolean;
+  /** snapshot : document remis, lu tel qu'à sa dernière remise ; live : état actuel. */
+  readonly read_from: ReadFromEnum;
+  /**
+     * Date de la remise lue, pour un document remis.
+     * @nullable
+     */
+  readonly snapshot_at: string | null;
 }

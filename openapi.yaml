@@ -4728,11 +4728,16 @@ components:
           items:
             $ref: '#/components/schemas/AvailableProof'
           readOnly: true
+        jury:
+          allOf:
+          - $ref: '#/components/schemas/JuryPart'
+          readOnly: true
       required:
       - available_proofs
       - blocks
       - competence
       - id
+      - jury
       - order
       - outcomes
     FinalPortfolio:
@@ -4799,6 +4804,18 @@ components:
         can_unlock:
           type: boolean
           readOnly: true
+        read_from:
+          allOf:
+          - $ref: '#/components/schemas/ReadFromEnum'
+          description: 'snapshot : document remis, lu tel qu''à sa dernière remise
+            ; live : état actuel.'
+          readOnly: true
+        snapshot_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Date de la remise lue, pour un document remis.
       required:
       - can_edit
       - can_unlock
@@ -4807,7 +4824,9 @@ components:
       - extended_until
       - is_open
       - parts
+      - read_from
       - request
+      - snapshot_at
       - state
       - student
       - submitted_at
@@ -5517,6 +5536,78 @@ components:
       - semesters_created
       - students_created
       - students_updated
+    JuryCriterion:
+      type: object
+      properties:
+        criterion:
+          $ref: '#/components/schemas/JuryCriterionCriterionEnum'
+        block:
+          type: integer
+          nullable: true
+          description: Bloc de la réponse, ou null si elle manque.
+      required:
+      - block
+      - criterion
+    JuryCriterionCriterionEnum:
+      enum:
+      - result
+      - approach
+      - justification
+      - critical
+      - adaptation
+      type: string
+      description: |-
+        * `result` - result
+        * `approach` - approach
+        * `justification` - justification
+        * `critical` - critical
+        * `adaptation` - adaptation
+    JuryOutcome:
+      type: object
+      properties:
+        code:
+          type: string
+        proofs:
+          type: array
+          items:
+            type: integer
+          description: Blocs de preuve qui couvrent l'AC.
+      required:
+      - code
+      - proofs
+    JuryPart:
+      type: object
+      description: 'Vue jury d''une partie : elle désigne les blocs de la partie,
+        sans les copier.'
+      properties:
+        proofs:
+          type: array
+          items:
+            type: integer
+          description: Blocs de preuve, dans l'ordre.
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JuryOutcome'
+        covered:
+          type: integer
+          description: Nombre d'AC couverts par au moins une preuve.
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/JuryCriterion'
+          description: Les 5 critères, dans l'ordre du PN.
+        complements:
+          type: array
+          items:
+            type: integer
+          description: Autres blocs, dans l'ordre.
+      required:
+      - complements
+      - covered
+      - criteria
+      - outcomes
+      - proofs
     LearningOutcome:
       type: object
       properties:
@@ -7591,6 +7682,11 @@ components:
         confirm_regression:
           type: boolean
           default: false
+    ReadFromEnum:
+      enum:
+      - snapshot
+      - live
+      type: string
     Regression:
       type: object
       description: Une régression publiée, telle que la voit le responsable de la

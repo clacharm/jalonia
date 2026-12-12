@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FinalBlock, FinalPart, FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, Me } from "../lib/api/generated/model";
+import type { FinalBlock, FinalPart, FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, JuryPart, Me } from "../lib/api/generated/model";
 import { formatDeadline } from "../lib/finals";
 import { http } from "../lib/http";
 import type { RequestConfig } from "../test/http";
@@ -26,6 +26,20 @@ const director: Me = { ...referent, roles: [{ role: "director", department: "GEI
 const competence = (n: number) => ({ uuid: `c${n}`, number: n, short_name: `C${n}`, name: `Compétence ${n} (intitulé)`, track: null });
 const later = "2027-01-15T22:59:00Z";
 const past = "2026-12-01T22:59:00Z";
+
+const CRITERIA_ORDER = ["result", "approach", "justification", "critical", "adaptation"] as const;
+
+/** Vue jury telle que le serveur la calcule ; vide par défaut. */
+function jury(codes: readonly string[], extra: Partial<JuryPart> = {}): JuryPart {
+  return {
+    proofs: [],
+    outcomes: codes.map((code) => ({ code, proofs: [] })),
+    covered: 0,
+    criteria: CRITERIA_ORDER.map((criterion) => ({ criterion, block: null })),
+    complements: [],
+    ...extra,
+  };
+}
 
 function block(extra: Partial<FinalBlock>): FinalBlock {
   return { id: 0, kind: "text", order: 0, text: "", criterion: "", caption: "", proof: null, trace: null, image: null, ...extra };
@@ -70,12 +84,23 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
           { uuid: "p1", title: "Banc de test validé", state: "validated" },
           { uuid: "p2", title: "Rapport en attente", state: "submitted" },
         ],
+        jury: jury(["AC22.01", "AC22.02"]),
       },
-      { id: 2, competence: competence(4), order: 1, outcomes: [], blocks: [block({ id: 20, kind: "text", text: "Déjà écrit." })], available_proofs: [] },
+      {
+        id: 2,
+        competence: competence(4),
+        order: 1,
+        outcomes: [],
+        blocks: [block({ id: 20, kind: "text", text: "Déjà écrit." })],
+        available_proofs: [],
+        jury: jury([], { complements: [20] }),
+      },
     ],
     events: [],
     can_edit: true,
     can_unlock: false,
+    read_from: "live",
+    snapshot_at: null,
     ...extra,
   };
 }
@@ -287,6 +312,54 @@ describe("PAÉ final", () => {
     expect(within(doc).getByText("Synthèse pas encore rédigée.")).toBeInTheDocument();
     expect(within(doc).getByText("Aucune preuve insérée.")).toBeInTheDocument();
     expect(within(doc).queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("test_vue_jury_d_un_document_remis", async () => {
+    const trace = block({ id: 5, kind: "trace", trace: { ...proofBlock.proof!.traces[0]!, title: "Oscillogramme", body: "Signal propre." } });
+    const answer = block({ id: 6, kind: "criterion", criterion: "result", text: "Ça mesure." });
+    const part: FinalPart = {
+      ...final().parts[0]!,
+      available_proofs: [],
+      blocks: [trace, answer, proofBlock],
+      jury: jury(["AC22.01", "AC22.02"], {
+        proofs: [10],
+        outcomes: [
+          { code: "AC22.01", proofs: [10] },
+          { code: "AC22.02", proofs: [] },
+        ],
+        covered: 1,
+        criteria: CRITERIA_ORDER.map((criterion) => ({ criterion, block: criterion === "result" ? 6 : null })),
+        complements: [5],
+      }),
+    };
+    mockApi(referent, {
+      final: final({ state: "submitted", submitted_at: past, can_edit: false, read_from: "snapshot", snapshot_at: past, parts: [part] }),
+    });
+    renderAt("/pae-final/f1");
+    const doc = await screen.findByRole("article", { name: "PAÉ final de Chloé Martin" });
+    expect(within(doc).getByText(/Document tel que remis le/)).toBeInTheDocument();
+
+    await userEvent.click(within(doc).getByRole("radio", { name: "Vue jury" }));
+    expect(within(doc).getByText("1 AC sur 2 couverts par une preuve.")).toBeInTheDocument();
+    expect(within(doc).getByRole("columnheader", { name: "État à la remise" })).toBeInTheDocument();
+    const covered = within(doc).getByRole("row", { name: /AC22\.01/ });
+    expect(within(covered).getByText("Acquis")).toBeInTheDocument();
+    expect(within(covered).getByText("P1")).toBeInTheDocument();
+    const uncovered = within(doc).getByRole("row", { name: /AC22\.02/ });
+    expect(within(uncovered).getByText("pas encore évalué")).toBeInTheDocument();
+    expect(within(uncovered).getByText("Aucune preuve")).toBeInTheDocument();
+
+    const proofs = within(doc).getByRole("region", { name: "Preuves, Compétence 2 : C2" });
+    expect(within(proofs).getByText("Banc de test validé")).toBeInTheDocument();
+    const synthesis = within(doc).getByRole("region", { name: "Synthèse selon les 5 critères, Compétence 2 : C2" });
+    expect(within(synthesis).getByText("Ça mesure.")).toBeInTheDocument();
+    expect(within(synthesis).getAllByText("Non rédigé.")).toHaveLength(4);
+    const complements = within(doc).getByRole("region", { name: "Compléments, Compétence 2 : C2" });
+    expect(within(complements).getByText("Signal propre.")).toBeInTheDocument();
+    expect(within(doc).queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
+
+    await userEvent.click(within(doc).getByRole("radio", { name: "Trame de l'étudiant" }));
+    expect(within(doc).queryByText("1 AC sur 2 couverts par une preuve.")).not.toBeInTheDocument();
   });
 
   it("test_echeance_passee_et_aucune_demande", async () => {

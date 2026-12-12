@@ -16,6 +16,7 @@ from apps.traces.models import StoredFile, Trace
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
 from .access import can_unlock
+from .jury import CRITERIA, is_block_snapshot, jury_view
 from .models import FinalBlock, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Template
 from .services import enrollment_for
 
@@ -163,6 +164,26 @@ class PartOutcomeSerializer(serializers.Serializer[dict[str, Any]]):
     current = serializers.CharField(allow_blank=True, help_text="Dernier état publié (niveau d'acquisition).")
 
 
+class JuryOutcomeSerializer(serializers.Serializer[dict[str, Any]]):
+    code = serializers.CharField()
+    proofs = serializers.ListField(child=serializers.IntegerField(), help_text="Blocs de preuve qui couvrent l'AC.")
+
+
+class JuryCriterionSerializer(serializers.Serializer[dict[str, Any]]):
+    criterion = serializers.ChoiceField(choices=[(c, c) for c in CRITERIA])
+    block = serializers.IntegerField(allow_null=True, help_text="Bloc de la réponse, ou null si elle manque.")
+
+
+class JuryPartSerializer(serializers.Serializer[dict[str, Any]]):
+    """Vue jury d'une partie : elle désigne les blocs de la partie, sans les copier."""
+
+    proofs = serializers.ListField(child=serializers.IntegerField(), help_text="Blocs de preuve, dans l'ordre.")
+    outcomes = JuryOutcomeSerializer(many=True)
+    covered = serializers.IntegerField(help_text="Nombre d'AC couverts par au moins une preuve.")
+    criteria = JuryCriterionSerializer(many=True, help_text="Les 5 critères, dans l'ordre du PN.")
+    complements = serializers.ListField(child=serializers.IntegerField(), help_text="Autres blocs, dans l'ordre.")
+
+
 class AvailableProofSerializer(serializers.ModelSerializer[Proof]):
     class Meta:
         model = Proof
@@ -177,11 +198,21 @@ class FinalPartSerializer(serializers.ModelSerializer[FinalPart]):
     blocks = FinalBlockSerializer(many=True, read_only=True)
     outcomes = serializers.SerializerMethodField()
     available_proofs = serializers.SerializerMethodField()
+    jury = serializers.SerializerMethodField()
 
     class Meta:
         model = FinalPart
-        fields = ["id", "competence", "order", "outcomes", "blocks", "available_proofs"]
+        fields = ["id", "competence", "order", "outcomes", "blocks", "available_proofs", "jury"]
         read_only_fields = fields
+
+    def to_representation(self, instance: FinalPart) -> dict[str, Any]:
+        data = dict(super().to_representation(instance))
+        data["jury"] = jury_view(data)  # calculée sur ce que la partie montre, comme pour un instantané
+        return data
+
+    @extend_schema_field(JuryPartSerializer)
+    def get_jury(self, part: FinalPart) -> None:
+        return None  # remplacée dans to_representation
 
     @extend_schema_field(PartOutcomeSerializer(many=True))
     def get_outcomes(self, part: FinalPart) -> list[dict[str, Any]]:
@@ -237,6 +268,10 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     events = FinalEventSerializer(many=True, read_only=True)
     can_edit = serializers.SerializerMethodField()
     can_unlock = serializers.SerializerMethodField()
+    read_from = serializers.SerializerMethodField(
+        help_text="snapshot : document remis, lu tel qu'à sa dernière remise ; live : état actuel."
+    )
+    snapshot_at = serializers.SerializerMethodField(help_text="Date de la remise lue, pour un document remis.")
 
     class Meta:
         model = FinalPortfolio
@@ -255,6 +290,8 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
             "events",
             "can_edit",
             "can_unlock",
+            "read_from",
+            "snapshot_at",
         ]
         read_only_fields = fields
 
@@ -262,10 +299,29 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     def _user(self) -> User:
         return cast(User, self.context["request"].user)
 
+    def _submission(self, final: FinalPortfolio) -> FinalEvent | None:
+        """La dernière remise d'un document remis, si son instantané est en blocs."""
+        if final.state != FinalPortfolio.State.SUBMITTED:
+            return None
+        submitted = [e for e in final.events.all() if e.kind == FinalEvent.Kind.SUBMITTED]
+        last = max(submitted, key=lambda e: (e.at, e.pk), default=None)
+        return last if last is not None and is_block_snapshot(last.snapshot) else None
+
     @extend_schema_field(FinalPartSerializer(many=True))
     def get_parts(self, final: FinalPortfolio) -> list[dict[str, Any]]:
+        if (submission := self._submission(final)) is not None:
+            return [{**part, "jury": jury_view(part)} for part in submission.snapshot["parts"]]
         context = {**self.context, "final": final}
         return list(FinalPartSerializer(final.parts.all(), many=True, context=context).data)
+
+    @extend_schema_field(serializers.ChoiceField(choices=[("snapshot", "snapshot"), ("live", "live")]))
+    def get_read_from(self, final: FinalPortfolio) -> str:
+        return "live" if self._submission(final) is None else "snapshot"
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_snapshot_at(self, final: FinalPortfolio) -> Any:
+        submission = self._submission(final)
+        return None if submission is None else serializers.DateTimeField().to_representation(submission.at)
 
     def get_can_edit(self, final: FinalPortfolio) -> bool:
         return final.is_open and bool(self._user.has_perm("finals.change_finalportfolio", final))
