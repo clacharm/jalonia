@@ -85,6 +85,7 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
           { uuid: "p2", title: "Rapport en attente", state: "submitted" },
         ],
         jury: jury(["AC22.01", "AC22.02"]),
+        assessment: null,
       },
       {
         id: 2,
@@ -94,6 +95,7 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
         blocks: [block({ id: 20, kind: "text", text: "Déjà écrit." })],
         available_proofs: [],
         jury: jury([], { complements: [20] }),
+        assessment: null,
       },
     ],
     events: [],
@@ -101,6 +103,8 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
     can_unlock: false,
     read_from: "live",
     snapshot_at: null,
+    can_assess: false,
+    decides: true,
     ...extra,
   };
 }
@@ -136,7 +140,7 @@ const juryA: Jury = {
   name: "Jury A",
   deadline: "2027-01-20",
   members: [],
-  finals: [{ uuid: "f1", student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" }, state: "submitted", submitted_at: past, readable: true }],
+  finals: [{ uuid: "f1", student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" }, state: "submitted", submitted_at: past, readable: true, parts: 2, assessed: 1 }],
   candidates: [colleague],
   can_edit: true,
   created_at: past,
@@ -510,13 +514,57 @@ describe("PAÉ final", () => {
 
   it("test_un_membre_voit_sa_file_du_jury", async () => {
     const member = { ...referent, uuid: "t2", roles: [{ role: "jury_member", department: "GEII", scope_type: "jury", scope_id: "j1" }] } as Me;
-    const pending = { uuid: "f2", student: { uuid: "s2", first_name: "Hugo", last_name: "Petit" }, state: "draft" as const, submitted_at: null, readable: false };
+    const pending = { uuid: "f2", student: { uuid: "s2", first_name: "Hugo", last_name: "Petit" }, state: "draft" as const, submitted_at: null, readable: false, parts: 2, assessed: 0 };
     mockApi(member, { requests: [], juries: [{ ...juryA, can_edit: false, candidates: [], members: [colleague], finals: [...juryA.finals, pending] }] });
     renderAt("/pae-final");
     const queue = await screen.findByRole("region", { name: "Mes jurys" });
     expect(within(queue).getByRole("link", { name: "Chloé Martin" })).toHaveAttribute("href", "/pae-final/f1");
     expect(within(queue).queryByRole("link", { name: "Hugo Petit" })).not.toBeInTheDocument();
     expect(within(queue).getByText("pas encore remis")).toBeInTheDocument();
+    expect(within(queue).getByText(/1\/2 compétences évaluée$/)).toBeInTheDocument();
+  });
+
+  it("test_un_membre_du_jury_evalue_et_publie", async () => {
+    const user = userEvent.setup();
+    const member = { ...referent, uuid: "t2", roles: [{ role: "jury_member", department: "GEII", scope_type: "jury", scope_id: "j1" }] } as Me;
+    const calls = mockApi(member, { final: final({ state: "submitted", submitted_at: past, can_edit: false, can_assess: true, read_from: "snapshot", snapshot_at: past }) });
+    renderAt("/pae-final/f1");
+    const form = await screen.findByRole("form", { name: "Évaluer : C2" });
+    expect(screen.queryByRole("form", { name: "Évaluer : C4" })).toBeInTheDocument(); // une évaluation par compétence
+    const result = within(form).getByRole("group", { name: "Résultat" });
+    await user.selectOptions(within(result).getByLabelText("Niveau"), "acquired");
+    expect(within(result).getByLabelText("Axes d'amélioration, un par ligne (1 attendu(s))")).toBeInTheDocument();
+    await user.type(within(result).getByLabelText(/Axes d'amélioration/), "Chiffrer les marges.");
+    await user.click(within(form).getByRole("radio", { name: "A (acquis)" }));
+    await user.type(within(form).getByLabelText("Texte du jury (appréciation, conseil)"), "Démarche solide.");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer le brouillon" }));
+    const draft = { part: 1, criteria: [{ criterion: "result", level: "acquired", axes: ["Chiffrer les marges."] }], decision: "A", text: "Démarche solide." };
+    expect(posted(calls, "/api/v1/finals/f1/assess/")).toEqual(draft);
+
+    await user.click(within(form).getByRole("button", { name: "Publier" }));
+    await user.click(within(form).getByRole("button", { name: "Confirmer la publication" }));
+    expect(posted(calls, "/api/v1/finals/f1/publish-assessment/")).toEqual({ part: 1 });
+  });
+
+  it("test_l_etudiant_lit_l_evaluation_publiee", async () => {
+    const assessment = {
+      decision: "NA" as const,
+      text: "Reprendre la justification.",
+      criteria: [{ criterion: "justification" as const, level: "nacq" as const, axes: ["Citer les sources.", "Comparer deux solutions."] }],
+      published_at: past,
+      published_by: { uuid: "t2", first_name: "Paul", last_name: "Durand" },
+      updated_at: past,
+    };
+    const base = final({ state: "submitted", submitted_at: past, can_edit: false });
+    mockApi(student, { final: { ...base, parts: [{ ...base.parts[0]!, assessment }, base.parts[1]!] } });
+    renderAt("/pae-final");
+    const section = await screen.findByRole("region", { name: "Évaluation du jury, C2" });
+    expect(within(section).getByText("NA (non acquis)")).toBeInTheDocument();
+    expect(within(section).getByText("Justification : Non acquis")).toBeInTheDocument();
+    expect(within(section).getByText("Comparer deux solutions.")).toBeInTheDocument();
+    expect(within(section).getByText(/par Paul Durand/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Évaluation du jury, C4" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: /Évaluer/ })).not.toBeInTheDocument();
   });
 
   it("test_le_directeur_demande_une_partie_des_competences", async () => {

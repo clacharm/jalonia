@@ -25,13 +25,14 @@ from apps.organization.models import Enrollment, Semester
 from apps.organization.scopes import followed_enrollments
 from apps.pae.pdf import PdfUnavailable
 
-from . import juries, services
+from . import assessment, juries, services
 from .access import can_unlock
 from .export import FORMATS, VIEWS, render_final
 from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest, Jury
 from .serializers import (
     AddBlockSerializer,
     AddImageSerializer,
+    AssessSerializer,
     BlockRefSerializer,
     FinalPortfolioSerializer,
     FinalRequestSerializer,
@@ -42,6 +43,7 @@ from .serializers import (
     JurySerializer,
     JuryUnassignSerializer,
     MoveBlockSerializer,
+    PartRefSerializer,
     SetCriterionSerializer,
     SetTemplateSerializer,
     UnlockSerializer,
@@ -288,6 +290,24 @@ class FinalPortfolioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Sc
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         response["X-Content-Type-Options"] = "nosniff"
         return response
+
+    # Le jury n'est pas l'auteur du PAÉ final : la règle d'écriture du document ne s'applique pas,
+    # can_assess est vérifié par le service (membre du jury, document remis).
+    @extend_schema(request=AssessSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    def assess(self, request: Request, uuid: str | None = None) -> Response:
+        """Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte."""
+        final, data = self._payload(AssessSerializer)
+        assessment.save_draft(final, services.part_of(final, data["part"]), cast(User, request.user), data)
+        return Response(self._data(final))
+
+    @extend_schema(request=PartRefSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="publish-assessment", permission_classes=[IsAuthenticated])
+    def publish_assessment(self, request: Request, uuid: str | None = None) -> Response:
+        """Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus."""
+        final, data = self._payload(PartRefSerializer)
+        assessment.publish(final, services.part_of(final, data["part"]), cast(User, request.user))
+        return Response(self._data(final))
 
     @extend_schema(request=UnlockSerializer, responses=FinalPortfolioSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])

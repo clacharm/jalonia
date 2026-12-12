@@ -13,6 +13,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from apps.pae.models import Level
 from apps.referentials.models import Competence
 
 
@@ -206,3 +207,56 @@ class FinalEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} · {self.final}"
+
+
+class FinalAssessment(models.Model):
+    """Évaluation d'une compétence du PAÉ final par son jury : commune aux membres, publiée une fois."""
+
+    class Decision(models.TextChoices):
+        ACQUIRED = "A", "A (acquis)"
+        NOT_ACQUIRED = "NA", "NA (non acquis)"
+
+    part = models.OneToOneField(FinalPart, on_delete=models.CASCADE, related_name="assessment")
+    jury = models.ForeignKey(Jury, on_delete=models.SET_NULL, null=True, blank=True, related_name="assessments")
+    decision = models.CharField(
+        "décision", max_length=2, choices=Decision.choices, blank=True, help_text="Vide en semestre impair."
+    )
+    text = models.TextField("texte du jury", blank=True, max_length=10000)
+    published_at = models.DateTimeField("publiée le", null=True, blank=True)
+    published_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "évaluation du PAÉ final"
+        verbose_name_plural = "évaluations du PAÉ final"
+
+    def __str__(self) -> str:
+        return f"Évaluation · {self.part}"
+
+    @property
+    def is_published(self) -> bool:
+        return self.published_at is not None
+
+
+class FinalCriterionRating(models.Model):
+    """Un des 5 critères évalué par le jury : niveau et axes d'amélioration."""
+
+    assessment = models.ForeignKey(FinalAssessment, on_delete=models.CASCADE, related_name="criteria")
+    criterion = models.CharField("critère", max_length=15, choices=FinalBlock.Criterion.choices)
+    level = models.CharField("niveau", max_length=12, choices=Level.choices)
+    axes = models.JSONField("axes d'amélioration", default=list, blank=True)
+
+    class Meta:
+        verbose_name = "critère évalué"
+        constraints = [
+            models.UniqueConstraint(fields=["assessment", "criterion"], name="finals_one_rating_per_criterion")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_criterion_display()} · {self.get_level_display()}"

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AvailableProof } from './availableProof';
+import type { FinalAssessment } from './finalAssessment';
 import type { FinalBlock } from './finalBlock';
 import type { FinalCompetence } from './finalCompetence';
 import type { JuryPart } from './juryPart';
@@ -22,4 +23,6 @@ export interface FinalPart {
   readonly blocks: readonly FinalBlock[];
   readonly available_proofs: readonly AvailableProof[];
   readonly jury: JuryPart;
+  /** Évaluation du jury : publiée, ou en brouillon pour les membres du jury ; null sinon. */
+  readonly assessment: FinalAssessment | null;
 }
