@@ -9,7 +9,8 @@
   h1 { font-size: 1.9rem; margin-bottom: .1rem; }
   h2 { font-size: 1.35rem; color: #1b5e4f; border-bottom: 2px solid #1b5e4f; padding-bottom: .2rem; margin-top: 2rem; }
   h3 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
-  h3.soft-skill { color: #1b5e4f; }
+  h3.soft-skill { color: #1b5e4f; margin-bottom: 0; }
+  .soft-skill-description { font-style: italic; color: #475569; margin: .1rem 0 .5rem; }
   h4 { font-size: 1rem; margin: .75rem 0 .25rem; }
   .meta { color: #475569; margin-top: 0; }
   .pre { white-space: pre-line; }
@@ -42,6 +43,7 @@
   <h2>Savoir-être</h2>
   {% for soft_skill in doc.soft_skills %}
   <h3 class="soft-skill">{{ soft_skill.name }}</h3>
+  {% if soft_skill.description %}<p class="soft-skill-description">{{ soft_skill.description }}</p>{% endif %}
   {% for item in soft_skill.items %}{% include "presentation/_item.html" with level="h4" %}{% endfor %}
   {% endfor %}
 </section>

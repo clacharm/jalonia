@@ -1,7 +1,12 @@
 import { useId, useState } from "react";
 
 import { useAction } from "../../hooks/useAction";
-import type { MoveItem, TraceFile, UpdateItem } from "../../lib/api/generated/model";
+import {
+  v1PresentationsCommentCreate,
+  v1PresentationsResolveCommentCreate,
+} from "../../lib/api/generated/endpoints/v1/v1";
+import type { MoveItem, Presentation, PresentationComment, TraceFile, UpdateItem } from "../../lib/api/generated/model";
+import { formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { fileUrl, thumbUrl } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
@@ -143,5 +148,60 @@ export function ItemEditor({
         </button>
       </div>
     </form>
+  );
+}
+
+/** Commentaires de l'équipe sur un élément de preuve ou de savoir-être : l'équipe en ajoute, l'étudiant les marque
+ * traités. Jamais exportés. */
+export function Comments({
+  presentation,
+  item,
+  target,
+}: {
+  presentation: Presentation;
+  item: { id: number; title: string; comments: readonly PresentationComment[] };
+  target: "item" | "soft_skill_item";
+}) {
+  const id = useId();
+  const [text, setText] = useState("");
+  const add = useAction(() => v1PresentationsCommentCreate(presentation.uuid, { [target]: item.id, text }));
+  const resolve = useAction((comment: number) => v1PresentationsResolveCommentCreate(presentation.uuid, { comment }));
+  if (item.comments.length === 0 && !presentation.can_comment) return null;
+  return (
+    <div className="space-y-2 border-l-4 border-trait pl-3" aria-label={`Commentaires : ${item.title}`} role="group">
+      {item.comments.map((c) => (
+        <div key={c.id} className={c.resolved_at ? "text-sm text-slate-500" : "text-sm"}>
+          <p className="whitespace-pre-line">{c.text}</p>
+          <p className="text-xs text-slate-600">
+            {c.author ? `${c.author.first_name} ${c.author.last_name}` : "Auteur supprimé"}, le {formatDeadline(c.created_at)}
+            {c.resolved_at && " · traité"}
+          </p>
+          {presentation.can_edit && !c.resolved_at && (
+            <button type="button" className={BUTTON_SECONDARY} onClick={() => resolve.mutate(c.id)}>
+              Marquer comme traité
+            </button>
+          )}
+        </div>
+      ))}
+      {presentation.can_comment && (
+        <form
+          aria-label={`Commenter : ${item.title}`}
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate(undefined, { onSuccess: () => setText("") });
+          }}
+        >
+          <label className="flex grow flex-col text-sm" htmlFor={`${id}-commentaire`}>
+            Commentaire pour aider à reformuler
+            <textarea id={`${id}-commentaire`} rows={2} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
+          </label>
+          <button type="submit" className={BUTTON_PRIMARY} disabled={!text.trim() || add.isPending}>
+            Commenter
+          </button>
+        </form>
+      )}
+      <ErrorText error={add.error ?? resolve.error} />
+    </div>
   );
 }

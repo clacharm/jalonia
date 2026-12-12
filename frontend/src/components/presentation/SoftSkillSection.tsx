@@ -9,7 +9,7 @@ import {
 } from "../../lib/api/generated/endpoints/v1/v1";
 import type { Presentation, TaggedTrace } from "../../lib/api/generated/model";
 import { BUTTON_PRIMARY, INPUT } from "../../lib/ui";
-import { ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
+import { Comments, ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
 
 const actions = (uuid: string): ItemActions => ({
   update: (data) => v1PresentationsUpdateSoftSkillItemCreate(uuid, data),
@@ -83,21 +83,24 @@ export function SoftSkillSection({ presentation }: { presentation: Presentation 
         <div key={group.soft_skill.uuid} className="space-y-3">
           <h3 className="font-semibold text-vernis">{group.soft_skill.name}</h3>
           {group.soft_skill.description && <p className="text-sm text-slate-600">{group.soft_skill.description}</p>}
-          {group.items.map((item, i) =>
-            edit ? (
-              <ItemEditor
-                key={`${item.id}-${item.title}-${item.text}`}
-                item={item}
-                index={i}
-                count={group.items.length}
-                actions={actions(presentation.uuid)}
-                warning={item.shown ? undefined : "Cette trace ne porte plus ce savoir-être, ou a été supprimée : elle n'est plus montrée."}
-                textLabel="Comment vous l'avez montré, sans nom de SAÉ"
-              />
-            ) : (
-              <ItemView key={item.id} item={item} level={4} />
-            ),
-          )}
+          {group.items.map((item, i) => (
+            <div key={item.id} className="space-y-2">
+              {edit ? (
+                <ItemEditor
+                  key={`${item.id}-${item.title}-${item.text}`}
+                  item={item}
+                  index={i}
+                  count={group.items.length}
+                  actions={actions(presentation.uuid)}
+                  warning={item.shown ? undefined : "Cette trace ne porte plus ce savoir-être, ou a été supprimée : elle n'est plus montrée."}
+                  textLabel="Comment vous l'avez montré, sans nom de SAÉ"
+                />
+              ) : (
+                <ItemView item={item} level={4} />
+              )}
+              <Comments presentation={presentation} item={item} target="soft_skill_item" />
+            </div>
+          ))}
         </div>
       ))}
     </section>

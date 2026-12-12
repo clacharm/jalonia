@@ -136,6 +136,7 @@ def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
         "soft_skills": [
             {
                 "name": group["soft_skill"]["name"],
+                "description": "" if profile else group["soft_skill"]["description"],
                 "items": [_shared_item(item, profile) for item in group["items"] if item["shown"]],
             }
             for group in data["soft_skills"]

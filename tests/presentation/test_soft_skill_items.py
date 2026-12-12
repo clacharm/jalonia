@@ -144,15 +144,20 @@ def test_exports_et_lien_de_partage(client, world, tagged):
 
     html = client.get(f"{url}export/?as=html").content.decode()
     assert "Savoir-être" in html and "Travail en équipe" in html and "Animer une équipe" in html
+    assert "Coopérer." in html  # la description du savoir-être est exportée
     assert "SAÉ 1.01" not in html and "Aucun élément" not in html
     markdown = client.get(f"{url}export/?as=markdown").content.decode()
     assert "## Savoir-être" in markdown and "### Travail en équipe" in markdown and "#### Animer une équipe" in markdown
+    assert "*Coopérer.*" in markdown
 
     token = post(client, f"{url}share/", {"label": "Dupont", "days": 7}).json()["token"]
     client.logout()
     base = f"{SHARED}{token}/"
     shared = client.get(base).json()
-    assert [s["name"] for s in shared["soft_skills"]] == ["Travail en équipe", "Rigueur"]
+    assert [(s["name"], s["description"]) for s in shared["soft_skills"]] == [
+        ("Travail en équipe", "Coopérer."),
+        ("Rigueur", ""),
+    ]
     assert shared["soft_skills"][0]["items"] == [
         {
             "title": "Animer une équipe",
@@ -173,3 +178,28 @@ def test_exports_et_lien_de_partage(client, world, tagged):
     Trace.objects.filter(pk=meeting.pk).update(deleted_at=timezone.now())
     assert client.get(f"{base}files/{shown.stored_file.sha256}").status_code == 404
     assert [s["name"] for s in client.get(base).json()["soft_skills"]] == ["Rigueur"]
+
+
+def test_commentaires_de_l_equipe(client, world, tagged):
+    url, team, _, meeting, _, _ = tagged
+    added = post(client, f"{url}add-soft-skill-item/", {"soft_skill": str(team.uuid), "trace": str(meeting.uuid)})
+    item = added.json()["soft_skills"][0]["items"][0]
+    assert item["comments"] == []
+    assert post(client, f"{url}comment/", {"soft_skill_item": item["id"], "text": "Moi"}).status_code == 403
+
+    ppp = world.promo.staff(Role.PPP_TEACHER, ScopeType.GROUP, world.promo.td1.uuid)
+    client.force_login(ppp)
+    commented = post(client, f"{url}comment/", {"soft_skill_item": item["id"], "text": "Donnez un exemple."})
+    assert commented.status_code == 200, commented.content
+    comment = commented.json()["soft_skills"][0]["items"][0]["comments"][0]
+    assert (comment["text"], comment["author"]["last_name"]) == ("Donnez un exemple.", ppp.last_name)
+    # Exactement une cible ; un élément d'un autre portfolio est refusé.
+    assert post(client, f"{url}comment/", {"text": "x"}).status_code == 400
+    assert post(client, f"{url}comment/", {"item": 1, "soft_skill_item": item["id"], "text": "x"}).status_code == 400
+    assert post(client, f"{url}comment/", {"soft_skill_item": 999999, "text": "x"}).status_code == 400
+
+    client.force_login(world.alice)
+    resolved = post(client, f"{url}resolve-comment/", {"comment": comment["id"]})
+    assert resolved.json()["soft_skills"][0]["items"][0]["comments"][0]["resolved_at"] is not None
+    # Jamais exporté.
+    assert "Donnez un exemple." not in client.get(f"{url}export/?as=html").content.decode()

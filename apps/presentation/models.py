@@ -63,12 +63,16 @@ class PresentationItem(models.Model):
 
 
 class PresentationComment(models.Model):
-    """Commentaire de l'équipe qui suit l'étudiant (référent PAÉ, enseignant de PPP) pour l'aider à reformuler.
+    """Commentaire de l'équipe qui suit l'étudiant (référent PAÉ, enseignant de PPP) pour l'aider à reformuler,
+    sur un élément de preuve ou un élément de savoir-être.
 
     L'étudiant le marque traité. Jamais exporté.
     """
 
-    item = models.ForeignKey(PresentationItem, on_delete=models.CASCADE, related_name="comments")
+    item = models.ForeignKey(PresentationItem, on_delete=models.CASCADE, related_name="comments", null=True, blank=True)
+    soft_skill_item = models.ForeignKey(
+        "PresentationSoftSkillItem", on_delete=models.CASCADE, related_name="comments", null=True, blank=True
+    )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     text = models.TextField("commentaire", max_length=5000)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -77,9 +81,16 @@ class PresentationComment(models.Model):
     class Meta:
         verbose_name = "commentaire du portfolio entreprise"
         ordering = ["created_at", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(item__isnull=False, soft_skill_item__isnull=True)
+                | models.Q(item__isnull=True, soft_skill_item__isnull=False),
+                name="presentation_comment_one_target",
+            )
+        ]
 
     def __str__(self) -> str:
-        return f"{self.author} · {self.item}"
+        return f"{self.author} · {self.item or self.soft_skill_item}"
 
 
 class ShareLink(models.Model):

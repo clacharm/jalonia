@@ -111,6 +111,7 @@ export default function SharedPresentationPage() {
               {shared.data.soft_skills.map((s) => (
                 <div key={s.name} className="space-y-3">
                   <h3 className="font-semibold text-vernis">{s.name}</h3>
+                  {s.description && <p className="text-sm italic text-slate-600">{s.description}</p>}
                   {s.items.map((item, i) => (
                     <article key={i} className="space-y-2">
                       <h4 className="font-semibold">{item.title}</h4>

@@ -88,13 +88,14 @@ class PresentationSoftSkillItemSerializer(serializers.ModelSerializer[Presentati
         help_text="La trace existe et porte encore ce savoir-être : l'élément est montré à un recruteur."
     )
     files = TraceFileSerializer(many=True, read_only=True)
+    comments = PresentationCommentSerializer(many=True, read_only=True)
     available_files = TraceFileSerializer(
         many=True, read_only=True, required=False, help_text="Fichiers de la trace, pour l'étudiant seulement."
     )
 
     class Meta:
         model = PresentationSoftSkillItem
-        fields = ["id", "trace", "shown", "title", "text", "files", "available_files"]
+        fields = ["id", "trace", "shown", "title", "text", "files", "comments", "available_files"]
         read_only_fields = fields
 
     def get_shown(self, item: PresentationSoftSkillItem) -> bool:
@@ -222,7 +223,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
     def get_soft_skills(self, presentation: PresentationPortfolio) -> list[dict[str, Any]]:
         items = sorted(
             presentation.soft_skill_items.select_related("soft_skill").prefetch_related(
-                Prefetch("files", queryset=visible_files())
+                Prefetch("files", queryset=visible_files()), "comments__author"
             ),
             key=lambda it: (it.soft_skill.order, it.soft_skill.name, it.order, it.pk),
         )
@@ -278,8 +279,15 @@ class MoveItemSerializer(ItemRefSerializer):
     position = serializers.IntegerField(min_value=0)
 
 
-class CommentSerializer(ItemRefSerializer):
+class CommentSerializer(serializers.Serializer[dict[str, Any]]):
+    item = serializers.IntegerField(required=False, help_text="Élément de preuve.")
+    soft_skill_item = serializers.IntegerField(required=False, help_text="Ou élément de savoir-être.")
     text = serializers.CharField(max_length=5000)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if ("item" in attrs) == ("soft_skill_item" in attrs):
+            raise serializers.ValidationError("Commentez un élément de preuve ou un élément de savoir-être.")
+        return attrs
 
 
 class CommentRefSerializer(serializers.Serializer[dict[str, Any]]):

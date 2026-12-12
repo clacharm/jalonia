@@ -86,7 +86,11 @@ def presentation_document(data: dict[str, Any], stored: dict[str, StoredFile]) -
         for group in _exported(data)
     ]
     soft_skills = [
-        {"name": group["soft_skill"]["name"], "items": [_item(item, stored) for item in group["items"]]}
+        {
+            "name": group["soft_skill"]["name"],
+            "description": (group["soft_skill"].get("description") or "").strip(),
+            "items": [_item(item, stored) for item in group["items"]],
+        }
         for group in _shown_soft_skills(data)
     ]
     return {
