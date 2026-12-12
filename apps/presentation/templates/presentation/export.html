@@ -9,11 +9,13 @@
   h1 { font-size: 1.9rem; margin-bottom: .1rem; }
   h2 { font-size: 1.35rem; color: #1b5e4f; border-bottom: 2px solid #1b5e4f; padding-bottom: .2rem; margin-top: 2rem; }
   h3 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
+  h3.soft-skill { color: #1b5e4f; }
+  h4 { font-size: 1rem; margin: .75rem 0 .25rem; }
   .meta { color: #475569; margin-top: 0; }
   .pre { white-space: pre-line; }
   .intro { font-size: 1.05rem; }
   article { margin: 1rem 0 1.5rem; break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
+  h2, h3, h4 { break-after: avoid; }
   figure { margin: .75rem 0; break-inside: avoid; }
   figure img { display: block; max-width: 100%; max-height: 10cm; margin: 0 auto; }
   figcaption { text-align: center; font-size: .85rem; color: #475569; }
@@ -30,18 +32,20 @@
 {% for competence in doc.competences %}
 <section>
   <h2>{{ competence.name }}</h2>
-  {% for item in competence.items %}
-  <article>
-    <h3>{{ item.title }}</h3>
-    {% if item.text %}<p class="pre">{{ item.text }}</p>{% endif %}
-    {% for image in item.images %}{% if with_images %}<figure><img src="{{ image.src }}" alt="{{ image.caption }}">{% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}</figure>{% else %}<p class="files">Image : {{ image.caption|default:"sans légende" }}</p>{% endif %}{% endfor %}
-    {% if item.others %}<p class="files">Fichiers joints : {{ item.others|join:", " }}</p>{% endif %}
-  </article>
-  {% endfor %}
+  {% for item in competence.items %}{% include "presentation/_item.html" %}{% endfor %}
 </section>
 {% empty %}
-<p>Aucun élément pour l'instant.</p>
+{% if not doc.soft_skills %}<p>Aucun élément pour l'instant.</p>{% endif %}
 {% endfor %}
+{% if doc.soft_skills %}
+<section>
+  <h2>Savoir-être</h2>
+  {% for soft_skill in doc.soft_skills %}
+  <h3 class="soft-skill">{{ soft_skill.name }}</h3>
+  {% for item in soft_skill.items %}{% include "presentation/_item.html" with level="h4" %}{% endfor %}
+  {% endfor %}
+</section>
+{% endif %}
 <footer><p class="meta">Exporté le {{ doc.exported_on }}.</p></footer>
 </body>
 </html>

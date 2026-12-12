@@ -1,7 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { useAction } from "../../hooks/useAction";
 import {
   v1PresentationsAddItemCreate,
   v1PresentationsCommentCreate,
@@ -12,43 +13,13 @@ import {
   v1PresentationsResolveCommentCreate,
   v1PresentationsUpdateItemCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { Presentation, PresentationItem, TraceFile } from "../../lib/api/generated/model";
+import type { Presentation, PresentationItem } from "../../lib/api/generated/model";
 import { PdfExport } from "../pae/PdfExport";
+import { ErrorText, ItemEditor, ItemView, type ItemActions } from "./PresentationItems";
 import { ShareLinks } from "./ShareLinks";
+import { SoftSkillSection } from "./SoftSkillSection";
 import { formatDeadline } from "../../lib/finals";
-import { apiErrorMessages } from "../../lib/situations";
-import { fileUrl, thumbUrl } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
-
-const isImage = (f: TraceFile) => f.mime.startsWith("image/");
-
-function FileView({ file }: { file: TraceFile }) {
-  const label = file.caption || "Fichier";
-  return isImage(file) ? (
-    <figure className="space-y-1">
-      <img src={thumbUrl(file.sha256)} alt={label} className="max-h-40 rounded border border-trait" />
-      {file.caption && <figcaption className="text-sm text-slate-600">{file.caption}</figcaption>}
-    </figure>
-  ) : (
-    <a href={fileUrl(file.sha256)} className="underline">
-      {label}
-    </a>
-  );
-}
-
-function useAction<T>(fn: (data: T) => Promise<unknown>) {
-  const queryClient = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries() });
-}
-
-function ErrorText({ error }: { error: unknown }) {
-  if (!error) return null;
-  return (
-    <p role="alert" className="text-red-800">
-      {apiErrorMessages(error).join(" ")}
-    </p>
-  );
-}
 
 /** Commentaires de l'équipe sur un élément : l'équipe en ajoute, l'étudiant les marque traités. Jamais exportés. */
 function Comments({ presentation, item }: { presentation: Presentation; item: PresentationItem }) {
@@ -109,91 +80,6 @@ function Exports({ presentation }: { presentation: Presentation }) {
       </a>
       <PdfExport url={base} fallback="portfolio-entreprise.pdf" />
     </p>
-  );
-}
-
-/** Un élément tel que le recruteur le lira : titre, texte, fichiers montrés. */
-function ItemView({ item }: { item: PresentationItem }) {
-  return (
-    <article className="space-y-2">
-      <h3 className="font-semibold">{item.title}</h3>
-      {item.text && <p className="whitespace-pre-line">{item.text}</p>}
-      {item.files.length > 0 && (
-        <div className="flex flex-wrap gap-3">
-          {item.files.map((f) => (
-            <FileView key={f.id} file={f} />
-          ))}
-        </div>
-      )}
-    </article>
-  );
-}
-
-function ItemEditor({ presentation, item, index, count }: { presentation: string; item: PresentationItem; index: number; count: number }) {
-  const id = useId();
-  const [title, setTitle] = useState(item.title);
-  const [text, setText] = useState(item.text);
-  const [files, setFiles] = useState<number[]>(item.files.map((f) => f.id));
-  const save = useAction(() => v1PresentationsUpdateItemCreate(presentation, { item: item.id, title, text, files }));
-  const move = useAction((position: number) => v1PresentationsMoveItemCreate(presentation, { item: item.id, position }));
-  const remove = useAction(() => v1PresentationsRemoveItemCreate(presentation, { item: item.id }));
-  const toggle = (file: number) => setFiles((f) => (f.includes(file) ? f.filter((x) => x !== file) : [...f, file]));
-  return (
-    <form
-      aria-label={`Élément : ${item.title}`}
-      className="space-y-2 rounded-md border border-trait bg-papier p-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate(undefined);
-      }}
-    >
-      {!item.validated && (
-        <p role="note" className="rounded border border-amber-400 bg-amber-50 px-2 py-1 text-sm text-amber-900">
-          Cette preuve n'est plus validée : retirez-la ou attendez sa nouvelle validation.
-        </p>
-      )}
-      <label className="flex flex-col text-sm" htmlFor={`${id}-titre`}>
-        Titre, pour un recruteur
-        <input id={`${id}-titre`} className={INPUT} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
-      </label>
-      <label className="flex flex-col text-sm" htmlFor={`${id}-texte`}>
-        Ce que vous savez faire, sans code d'AC ni nom de SAÉ
-        <textarea id={`${id}-texte`} rows={4} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
-      </label>
-      {(item.available_files ?? []).length > 0 && (
-        <fieldset className="space-y-1">
-          <legend className="text-sm">Fichiers à montrer</legend>
-          <div className="flex flex-wrap gap-3">
-            {(item.available_files ?? []).map((f) => (
-              <label key={f.id} className="flex items-center gap-1.5 text-sm">
-                <input type="checkbox" checked={files.includes(f.id)} onChange={() => toggle(f.id)} />
-                {f.caption || f.sha256.slice(0, 8)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      <ErrorText error={save.error ?? move.error ?? remove.error} />
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" className={BUTTON_PRIMARY} disabled={save.isPending}>
-          Enregistrer
-        </button>
-        {save.isSuccess && !save.isPending && (
-          <span role="status" className="text-sm text-vernis">
-            Enregistré.
-          </span>
-        )}
-        <button type="button" className={BUTTON_SECONDARY} disabled={index === 0} onClick={() => move.mutate(index - 1)}>
-          Monter
-        </button>
-        <button type="button" className={BUTTON_SECONDARY} disabled={index === count - 1} onClick={() => move.mutate(index + 1)}>
-          Descendre
-        </button>
-        <button type="button" className={BUTTON_SECONDARY} onClick={() => remove.mutate(undefined)}>
-          Retirer
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -285,6 +171,12 @@ function AddProof({ presentation }: { presentation: Presentation }) {
   );
 }
 
+const proofActions = (uuid: string): ItemActions => ({
+  update: (data) => v1PresentationsUpdateItemCreate(uuid, data),
+  move: (data) => v1PresentationsMoveItemCreate(uuid, data),
+  remove: (data) => v1PresentationsRemoveItemCreate(uuid, data),
+});
+
 /** Le portfolio entreprise : éditeur pour l'étudiant, lecture pour son référent, son enseignant de PPP, le directeur. */
 export function PresentationDocument({ presentation }: { presentation: Presentation }) {
   const edit = presentation.can_edit;
@@ -313,7 +205,15 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
           {group.items.map((item, i) => (
             <div key={item.id} className="space-y-2">
               {edit ? (
-                <ItemEditor key={`${item.title}-${item.text}`} presentation={presentation.uuid} item={item} index={i} count={group.items.length} />
+                <ItemEditor
+                  key={`${item.title}-${item.text}`}
+                  item={item}
+                  index={i}
+                  count={group.items.length}
+                  actions={proofActions(presentation.uuid)}
+                  warning={item.validated ? undefined : "Cette preuve n'est plus validée : retirez-la ou attendez sa nouvelle validation."}
+                  textLabel="Ce que vous savez faire, sans code d'AC ni nom de SAÉ"
+                />
               ) : (
                 <ItemView item={item} />
               )}
@@ -322,6 +222,7 @@ export function PresentationDocument({ presentation }: { presentation: Presentat
           ))}
         </section>
       ))}
+      <SoftSkillSection presentation={presentation} />
     </div>
   );
 }

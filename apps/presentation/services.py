@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from django.db import transaction
@@ -12,7 +13,7 @@ from apps.core.models import User
 from apps.pae.models import Proof
 from apps.traces.models import TraceFile
 
-from .models import PresentationComment, PresentationItem, PresentationPortfolio
+from .models import PresentationComment, PresentationItem, PresentationPortfolio, PresentationSoftSkillItem
 
 
 def validated_proofs(presentation: PresentationPortfolio) -> Any:
@@ -47,7 +48,7 @@ def _siblings(item: PresentationItem) -> list[PresentationItem]:
     return list(item.portfolio.items.filter(proof__portfolio__competence=competence).order_by("order", "pk"))
 
 
-def _renumber(items: list[PresentationItem]) -> None:
+def renumber(items: Sequence[PresentationItem | PresentationSoftSkillItem]) -> None:
     for i, it in enumerate(items):
         if it.order != i:
             it.order = i
@@ -81,14 +82,14 @@ def update_item(item: PresentationItem, data: dict[str, Any]) -> None:
 def move_item(item: PresentationItem, position: int) -> None:
     items = [it for it in _siblings(item) if it.pk != item.pk]
     items.insert(max(0, min(position, len(items))), item)
-    _renumber(items)
+    renumber(items)
 
 
 @transaction.atomic
 def remove_item(item: PresentationItem) -> None:
     rest = [it for it in _siblings(item) if it.pk != item.pk]
     item.delete()
-    _renumber(rest)
+    renumber(rest)
 
 
 def can_comment(user: User, presentation: PresentationPortfolio) -> bool:

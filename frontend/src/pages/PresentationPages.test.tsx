@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Me, Presentation, PresentationItem } from "../lib/api/generated/model";
+import type { Me, Presentation, PresentationItem, PresentationSoftSkillItem } from "../lib/api/generated/model";
 import { http } from "../lib/http";
 import type { RequestConfig } from "../test/http";
 import { renderAt } from "../test/render";
@@ -36,6 +36,18 @@ const item = (over: Partial<PresentationItem> = {}): PresentationItem => ({
   ...over,
 });
 
+const softItem = (over: Partial<PresentationSoftSkillItem> = {}): PresentationSoftSkillItem => ({
+  id: 7,
+  trace: "t1",
+  shown: true,
+  title: "Réunion du projet",
+  text: "",
+  files: [],
+  available_files: [file(21, "Tableau de l'équipe")],
+  ...over,
+});
+const teamwork = { uuid: "k1", name: "Travail en équipe", description: "Coopérer." };
+
 const presentation = (over: Partial<Presentation> = {}): Presentation => ({
   uuid: "e1",
   student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" },
@@ -43,6 +55,8 @@ const presentation = (over: Partial<Presentation> = {}): Presentation => ({
   intro: "",
   competences: [{ competence: competence(1), items: [item(), item({ id: 2, proof: "p2", title: "Filtre", available_files: [] })] }],
   available_proofs: [{ uuid: "p3", title: "Mesures", competence: "C2" }],
+  soft_skills: [],
+  available_soft_skill_traces: [],
   can_edit: true,
   can_comment: false,
   links: [],
@@ -58,6 +72,7 @@ const sharedDocument = {
   intro: "Alternante en GEII.",
   expires_at: "2027-01-11T10:00:00Z",
   competences: [{ name: "Compétence 1", items: [{ title: "Concevoir une alimentation", text: "Du besoin au prototype.", files: [{ sha256: "sha11", mime: "image/png", caption: "Banc de test" }] }] }],
+  soft_skills: [{ name: "Travail en équipe", items: [{ title: "Animer une équipe", text: "Réunions hebdomadaires.", files: [] }] }],
 };
 
 function mockApi(me: Me, document: Presentation) {
@@ -112,6 +127,56 @@ describe("Portfolio entreprise", () => {
     expect(within(form).getByRole("button", { name: "Monter" })).toBeDisabled();
     await user.click(within(form).getByRole("button", { name: "Descendre" }));
     expect(posted(calls, "/api/v1/presentations/e1/move-item/")).toEqual({ item: 1, position: 1 });
+  });
+
+  it("test_savoir_etre_ajoute_et_reformule", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(
+      student,
+      presentation({
+        soft_skills: [{ soft_skill: teamwork, items: [softItem()] }],
+        available_soft_skill_traces: [{ soft_skill: "k2", soft_skill_name: "Rigueur", trace: "t2", title: "Mesures au banc" }],
+      }),
+    );
+    renderAt("/portfolio-entreprise/e1");
+    const section = await screen.findByRole("region", { name: "Savoir-être" });
+    expect(within(section).getByRole("heading", { name: "Travail en équipe" })).toBeInTheDocument();
+    const add = within(section).getByRole("form", { name: "Ajouter une trace de savoir-être" });
+    await user.selectOptions(within(add).getByLabelText("Trace étiquetée"), "k2|t2");
+    await user.click(within(add).getByRole("button", { name: "Ajouter" }));
+    expect(posted(calls, "/api/v1/presentations/e1/add-soft-skill-item/")).toEqual({ soft_skill: "k2", trace: "t2" });
+
+    const form = within(section).getByRole("form", { name: "Élément : Réunion du projet" });
+    const title = within(form).getByLabelText("Titre, pour un recruteur");
+    await user.clear(title);
+    await user.type(title, "Animer une équipe");
+    await user.type(within(form).getByLabelText(/Comment vous l'avez montré/), "Réunions hebdomadaires.");
+    await user.click(within(form).getByRole("checkbox", { name: "Tableau de l'équipe" }));
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+    expect(posted(calls, "/api/v1/presentations/e1/update-soft-skill-item/")).toEqual({
+      item: 7,
+      title: "Animer une équipe",
+      text: "Réunions hebdomadaires.",
+      files: [21],
+    });
+    await user.click(within(form).getByRole("button", { name: "Retirer" }));
+    expect(posted(calls, "/api/v1/presentations/e1/remove-soft-skill-item/")).toEqual({ item: 7 });
+  });
+
+  it("test_savoir_etre_plus_porte_signale", async () => {
+    mockApi(student, presentation({ competences: [], soft_skills: [{ soft_skill: teamwork, items: [softItem({ shown: false })] }] }));
+    renderAt("/portfolio-entreprise/e1");
+    expect(await screen.findByRole("note")).toHaveTextContent("ne porte plus ce savoir-être");
+  });
+
+  it("test_savoir_etre_lu_par_l_equipe", async () => {
+    const shownItem = softItem({ title: "Animer une équipe", files: [file(21, "Tableau de l'équipe")] });
+    mockApi(ppp, presentation({ can_edit: false, soft_skills: [{ soft_skill: teamwork, items: [shownItem] }] }));
+    renderAt("/portfolio-entreprise/e1");
+    const section = await screen.findByRole("region", { name: "Savoir-être" });
+    expect(within(section).getByRole("heading", { name: "Animer une équipe" })).toBeInTheDocument();
+    expect(within(section).getByRole("img", { name: "Tableau de l'équipe" })).toBeInTheDocument();
+    expect(within(section).queryByRole("form")).not.toBeInTheDocument();
   });
 
   it("test_preuve_plus_validee_signalee", async () => {
@@ -184,6 +249,8 @@ describe("Portfolio entreprise", () => {
     expect(await screen.findByRole("heading", { name: "Candidature alternance" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Banc de test" })).toHaveAttribute("src", `/api/v1/shared/${TOKEN}/files/sha11/thumb/1024`);
     expect(screen.getByRole("link", { name: "Télécharger en PDF" })).toHaveAttribute("href", `/api/v1/shared/${TOKEN}/export/?as=pdf`);
+    expect(screen.getByRole("heading", { name: "Savoir-être" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Animer une équipe" })).toBeInTheDocument();
     expect(calls.some((c) => c.url === "/api/v1/me")).toBe(false); // hors de la coquille : pas de connexion demandée
     expect(screen.queryByRole("navigation", { name: "Navigation principale" })).not.toBeInTheDocument();
   });

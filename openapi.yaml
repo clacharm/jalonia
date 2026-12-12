@@ -2236,6 +2236,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/Presentation'
           description: ''
+  /api/v1/presentations/{uuid}/add-soft-skill-item/:
+    post:
+      operationId: v1_presentations_add_soft_skill_item_create
+      description: Montre une de ses traces étiquetées pour ce savoir-être ; son titre
+        est repris, à reformuler.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoftSkillTraceRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SoftSkillTraceRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SoftSkillTraceRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
   /api/v1/presentations/{uuid}/comment/:
     post:
       operationId: v1_presentations_comment_create
@@ -2275,7 +2311,8 @@ paths:
   /api/v1/presentations/{uuid}/export/:
     get:
       operationId: v1_presentations_export_retrieve
-      description: 'Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire.'
+      description: 'Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire
+        ; savoir-être montrés compris.'
       parameters:
       - in: query
         name: as
@@ -2354,9 +2391,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/Presentation'
           description: ''
+  /api/v1/presentations/{uuid}/move-soft-skill-item/:
+    post:
+      operationId: v1_presentations_move_soft_skill_item_create
+      description: Déplace l'élément dans son savoir-être.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveItem'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
   /api/v1/presentations/{uuid}/remove-item/:
     post:
       operationId: v1_presentations_remove_item_create
+      description: |-
+        Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+        et le directeur des études les lisent.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemRef'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/remove-soft-skill-item/:
+    post:
+      operationId: v1_presentations_remove_soft_skill_item_create
       description: |-
         Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
         et le directeur des études les lisent.
@@ -2502,6 +2611,41 @@ paths:
     post:
       operationId: v1_presentations_update_item_create
       description: Titre et texte reformulés, fichiers de la preuve à montrer.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) portfolio entreprise.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateItem'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/presentations/{uuid}/update-soft-skill-item/:
+    post:
+      operationId: v1_presentations_update_soft_skill_item_create
+      description: Titre et texte reformulés, fichiers de la trace à montrer.
       parameters:
       - in: path
         name: uuid
@@ -8335,6 +8479,19 @@ components:
             $ref: '#/components/schemas/PresentableProof'
           readOnly: true
           description: Preuves validées pas encore utilisées ; pour l'étudiant seulement.
+        soft_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationSoftSkillGroup'
+          readOnly: true
+          description: Traces montrées par savoir-être, ordre de la grille.
+        available_soft_skill_traces:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaggedTrace'
+          readOnly: true
+          description: Traces étiquetées pas encore ajoutées, par savoir-être ; pour
+            l'étudiant seulement.
         can_edit:
           type: boolean
           readOnly: true
@@ -9037,6 +9194,19 @@ components:
             $ref: '#/components/schemas/PresentableProof'
           readOnly: true
           description: Preuves validées pas encore utilisées ; pour l'étudiant seulement.
+        soft_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationSoftSkillGroup'
+          readOnly: true
+          description: Traces montrées par savoir-être, ordre de la grille.
+        available_soft_skill_traces:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaggedTrace'
+          readOnly: true
+          description: Traces étiquetées pas encore ajoutées, par savoir-être ; pour
+            l'étudiant seulement.
         can_edit:
           type: boolean
           readOnly: true
@@ -9060,11 +9230,13 @@ components:
           readOnly: true
       required:
       - available_proofs
+      - available_soft_skill_traces
       - can_comment
       - can_edit
       - competences
       - created_at
       - links
+      - soft_skills
       - student
       - title
       - updated_at
@@ -9159,6 +9331,60 @@ components:
       - text
       - title
       - validated
+    PresentationSoftSkillGroup:
+      type: object
+      properties:
+        soft_skill:
+          $ref: '#/components/schemas/SoftSkillRef'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationSoftSkillItem'
+      required:
+      - items
+      - soft_skill
+    PresentationSoftSkillItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        trace:
+          type: string
+          format: uuid
+          readOnly: true
+        shown:
+          type: boolean
+          readOnly: true
+          description: 'La trace existe et porte encore ce savoir-être : l''élément
+            est montré à un recruteur.'
+        title:
+          type: string
+          readOnly: true
+          title: Titre reformulé
+        text:
+          type: string
+          readOnly: true
+          title: Texte reformulé
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceFile'
+          readOnly: true
+        available_files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceFile'
+          readOnly: true
+          description: Fichiers de la trace, pour l'étudiant seulement.
+      required:
+      - available_files
+      - files
+      - id
+      - shown
+      - text
+      - title
+      - trace
     ProfessionalSituation:
       type: object
       properties:
@@ -10059,12 +10285,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SharedCompetence'
+        soft_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedSoftSkill'
       required:
       - competences
       - expires_at
       - intro
+      - soft_skills
       - student
       - title
+    SharedSoftSkill:
+      type: object
+      properties:
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedItem'
+      required:
+      - items
+      - name
     Situation:
       type: object
       properties:
@@ -10311,6 +10554,18 @@ components:
       - description
       - name
       - uuid
+    SoftSkillTraceRef:
+      type: object
+      properties:
+        soft_skill:
+          type: string
+          format: uuid
+        trace:
+          type: string
+          format: uuid
+      required:
+      - soft_skill
+      - trace
     SourceEnum:
       enum:
       - pn2027
@@ -10540,6 +10795,24 @@ components:
           maxItems: 50
       required:
       - soft_skills
+    TaggedTrace:
+      type: object
+      properties:
+        soft_skill:
+          type: string
+          format: uuid
+        soft_skill_name:
+          type: string
+        trace:
+          type: string
+          format: uuid
+        title:
+          type: string
+      required:
+      - soft_skill
+      - soft_skill_name
+      - title
+      - trace
     Task:
       type: object
       properties:

@@ -8,14 +8,14 @@
 ## {{ competence.name|md }}
 {% for item in competence.items %}
 ### {{ item.title|md }}
-{% if item.text %}
-{{ item.text|md_block }}
-{% endif %}{% for image in item.images %}
-*Image : {{ image.caption|default:"sans légende"|md }}*
-{% endfor %}{% if item.others %}
-*Fichiers joints : {{ item.others|join:", "|md }}*
-{% endif %}{% endfor %}{% empty %}
+{% include "presentation/_item.md" %}{% endfor %}{% empty %}{% if not doc.soft_skills %}
 Aucun élément pour l'instant.
-{% endfor %}
+{% endif %}{% endfor %}{% if doc.soft_skills %}
+## Savoir-être
+{% for soft_skill in doc.soft_skills %}
+### {{ soft_skill.name|md }}
+{% for item in soft_skill.items %}
+#### {{ item.title|md }}
+{% include "presentation/_item.md" %}{% endfor %}{% endfor %}{% endif %}
 *Exporté le {{ doc.exported_on }}.*
 {% endautoescape %}

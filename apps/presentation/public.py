@@ -63,12 +63,18 @@ class SharedCompetenceSerializer(serializers.Serializer[dict[str, Any]]):
     items = SharedItemSerializer(many=True)
 
 
+class SharedSoftSkillSerializer(serializers.Serializer[dict[str, Any]]):
+    name = serializers.CharField()
+    items = SharedItemSerializer(many=True)
+
+
 class SharedPresentationSerializer(serializers.Serializer[dict[str, Any]]):
     title = serializers.CharField()
     student = serializers.CharField(help_text="Prénom et nom.")
     intro = serializers.CharField()
     expires_at = serializers.DateTimeField()
     competences = SharedCompetenceSerializer(many=True)
+    soft_skills = SharedSoftSkillSerializer(many=True)
 
 
 class _SharedView(APIView):

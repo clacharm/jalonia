@@ -7,7 +7,9 @@
  */
 import type { PresentableProof } from './presentableProof';
 import type { PresentationGroup } from './presentationGroup';
+import type { PresentationSoftSkillGroup } from './presentationSoftSkillGroup';
 import type { ShareLink } from './shareLink';
+import type { TaggedTrace } from './taggedTrace';
 import type { TraceOwner } from './traceOwner';
 
 export interface PatchedPresentation {
@@ -21,6 +23,10 @@ export interface PatchedPresentation {
   readonly competences?: readonly PresentationGroup[];
   /** Preuves validées pas encore utilisées ; pour l'étudiant seulement. */
   readonly available_proofs?: readonly PresentableProof[];
+  /** Traces montrées par savoir-être, ordre de la grille. */
+  readonly soft_skills?: readonly PresentationSoftSkillGroup[];
+  /** Traces étiquetées pas encore ajoutées, par savoir-être ; pour l'étudiant seulement. */
+  readonly available_soft_skill_traces?: readonly TaggedTrace[];
   readonly can_edit?: boolean;
   /** Lecteur de l'équipe : peut commenter les éléments. */
   readonly can_comment?: boolean;

@@ -31,6 +31,7 @@ from .serializers import (
     ProofRefSerializer,
     ShareSerializer,
     SoftSkillSerializer,
+    SoftSkillTraceRefSerializer,
     TagSoftSkillsSerializer,
     TraceSoftSkillsSerializer,
     UpdateItemSerializer,
@@ -92,6 +93,37 @@ class PresentationViewSet(ScopedModelViewSet):
         services.remove_item(services.item_of(presentation, data["item"]))
         return Response(self._data(presentation))
 
+    @extend_schema(request=SoftSkillTraceRefSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="add-soft-skill-item")
+    def add_soft_skill_item(self, request: Request, uuid: str | None = None) -> Response:
+        """Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler."""
+        presentation, data = self._payload(SoftSkillTraceRefSerializer)
+        soft_skills.add_item(presentation, data["soft_skill"], data["trace"])
+        return Response(self._data(presentation))
+
+    @extend_schema(request=UpdateItemSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="update-soft-skill-item")
+    def update_soft_skill_item(self, request: Request, uuid: str | None = None) -> Response:
+        """Titre et texte reformulés, fichiers de la trace à montrer."""
+        presentation, data = self._payload(UpdateItemSerializer)
+        soft_skills.update_item(soft_skills.item_of(presentation, data["item"]), data)
+        return Response(self._data(presentation))
+
+    @extend_schema(request=MoveItemSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="move-soft-skill-item")
+    def move_soft_skill_item(self, request: Request, uuid: str | None = None) -> Response:
+        """Déplace l'élément dans son savoir-être."""
+        presentation, data = self._payload(MoveItemSerializer)
+        soft_skills.move_item(soft_skills.item_of(presentation, data["item"]), data["position"])
+        return Response(self._data(presentation))
+
+    @extend_schema(request=ItemRefSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="remove-soft-skill-item")
+    def remove_soft_skill_item(self, request: Request, uuid: str | None = None) -> Response:
+        presentation, data = self._payload(ItemRefSerializer)
+        soft_skills.remove_item(soft_skills.item_of(presentation, data["item"]))
+        return Response(self._data(presentation))
+
     @extend_schema(request=ShareSerializer, responses={201: CreatedShareLinkSerializer})
     @action(detail=True, methods=["post"])
     def share(self, request: Request, uuid: str | None = None) -> Response:
@@ -140,7 +172,7 @@ class PresentationViewSet(ScopedModelViewSet):
     )
     @action(detail=True, methods=["get"])
     def export(self, request: Request, uuid: str | None = None) -> HttpResponse | Response:
-        """Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire."""
+        """Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris."""
         kind = request.query_params.get("as", "html")
         if kind not in FORMATS:
             raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
