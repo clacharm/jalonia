@@ -45,6 +45,7 @@ import type {
   ImportReport,
   Jury,
   JuryAssign,
+  JuryGradeSetting,
   JuryMembers,
   JuryUnassign,
   LevelEdit,
@@ -1333,6 +1334,199 @@ export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1Co
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ConnectorsSyncCreateQueryOptions(uuid,syncRequest,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Note du jury du département : lue par tout rôle du département, réglée par le directeur des études.
+ */
+export const v1DepartmentsJuryGradeRetrieve = (
+    code: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<JuryGradeSetting>(
+      {url: `/api/v1/departments/${code}/jury-grade`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1DepartmentsJuryGradeRetrieveQueryKey = (code: string,) => {
+    return [
+    `/api/v1/departments/${code}/jury-grade`
+    ] as const;
+    }
+
+
+export const getV1DepartmentsJuryGradeRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError = ErrorType<unknown>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1DepartmentsJuryGradeRetrieveQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>> = ({ signal }) => v1DepartmentsJuryGradeRetrieve(code, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1DepartmentsJuryGradeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>>
+export type V1DepartmentsJuryGradeRetrieveQueryError = ErrorType<unknown>
+
+
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1DepartmentsJuryGradeRetrieveQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Note du jury du département : lue par tout rôle du département, réglée par le directeur des études.
+ */
+export const v1DepartmentsJuryGradeUpdate = (
+    code: string,
+    juryGradeSetting: JuryGradeSetting,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<JuryGradeSetting>(
+      {url: `/api/v1/departments/${code}/jury-grade`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: juryGradeSetting, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1DepartmentsJuryGradeUpdateQueryKey = (code: string,
+    juryGradeSetting?: JuryGradeSetting,) => {
+    return [
+    'PUT', `/api/v1/departments/${code}/jury-grade`, juryGradeSetting
+    ] as const;
+    }
+
+
+export const getV1DepartmentsJuryGradeUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError = ErrorType<unknown>>(code: string,
+    juryGradeSetting: JuryGradeSetting, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1DepartmentsJuryGradeUpdateQueryKey(code,juryGradeSetting);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>> = ({ signal }) => v1DepartmentsJuryGradeUpdate(code,juryGradeSetting, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1DepartmentsJuryGradeUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>>
+export type V1DepartmentsJuryGradeUpdateQueryError = ErrorType<unknown>
+
+
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeUpdate<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError = ErrorType<unknown>>(
+ code: string,
+    juryGradeSetting: JuryGradeSetting, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeUpdate<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError = ErrorType<unknown>>(
+ code: string,
+    juryGradeSetting: JuryGradeSetting, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeUpdate<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError = ErrorType<unknown>>(
+ code: string,
+    juryGradeSetting: JuryGradeSetting, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Note du jury du département : lue par tout rôle du département, réglée par le directeur des études. */
+export function useV1DepartmentsJuryGradeUpdate<TData = Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError = ErrorType<unknown>>(
+ code: string,
+    juryGradeSetting: JuryGradeSetting, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsJuryGradeUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1DepartmentsJuryGradeUpdateQueryOptions(code,juryGradeSetting,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

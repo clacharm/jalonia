@@ -28,6 +28,7 @@
   figure { margin: .75rem 0; break-inside: avoid; }
   figure img { display: block; max-width: 100%; max-height: 12cm; margin: 0 auto; }
   figcaption { text-align: center; font-size: .85rem; color: #475569; }
+  .assessment { border: 2px solid #1b5e4f; border-radius: .5rem; padding: .25rem 1rem .75rem; margin-top: 1.5rem; background: #e8f1ee; break-inside: avoid; }
   @media print { body { margin: 0; max-width: none; } a { color: inherit; } .part + .part { break-before: page; } }
 </style>
 </head>
@@ -81,6 +82,7 @@
   {% for b in part.complements %}{% include "finals/_block.html" with number=None %}{% endfor %}
   {% endif %}
 {% endif %}
+{% include "finals/_assessment.html" %}
 </section>
 {% endfor %}
 </body>

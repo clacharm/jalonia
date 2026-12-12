@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
 import { v1FinalsAssessCreate, v1FinalsPublishAssessmentCreate } from "../../lib/api/generated/endpoints/v1/v1";
-import type { AssessmentLevelEnum, FinalAssessment, FinalPart, FinalPortfolio } from "../../lib/api/generated/model";
+import type { AssessmentLevelEnum, FinalAssessment, FinalPart, FinalPortfolio, JuryGradeSetting } from "../../lib/api/generated/model";
 import { LEVEL_LABELS, expectedAxes } from "../../lib/assessment";
 import { CRITERIA, formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
@@ -11,8 +11,26 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
 const DECISIONS: Record<string, string> = { A: "A (acquis)", NA: "NA (non acquis)" };
 const LEVELS = Object.keys(LEVEL_LABELS) as AssessmentLevelEnum[];
 
+function frNumber(value: number): string {
+  return value.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+}
+
+function gradeText(grade: number, rule: JuryGradeSetting | null): string {
+  if (!rule) return frNumber(grade);
+  return `${frNumber(grade)}/${rule.scale ?? 20} (coefficient ${frNumber(rule.coefficient ?? 1)})`;
+}
+
+function Warning({ text }: { text: string }) {
+  if (!text) return null;
+  return (
+    <p role="note" className="rounded border border-amber-400 bg-amber-50 px-2 py-1 text-sm text-amber-900">
+      {text}
+    </p>
+  );
+}
+
 /** L'évaluation publiée, telle que l'étudiant la lit. */
-function Published({ assessment }: { assessment: FinalAssessment }) {
+function Published({ assessment, rule }: { assessment: FinalAssessment; rule: JuryGradeSetting | null }) {
   return (
     <div className="space-y-2">
       {assessment.decision && (
@@ -20,6 +38,12 @@ function Published({ assessment }: { assessment: FinalAssessment }) {
           Décision : <strong>{DECISIONS[assessment.decision as string]}</strong>
         </p>
       )}
+      {assessment.grade != null && (
+        <p>
+          Note : <strong>{gradeText(assessment.grade, rule)}</strong>
+        </p>
+      )}
+      <Warning text={assessment.warning} />
       <dl className="space-y-1 text-sm">
         {CRITERIA.map((c) => {
           const rating = assessment.criteria.find((r) => r.criterion === c.key);
@@ -69,6 +93,8 @@ function AssessmentForm({ final, part, assessment }: { final: FinalPortfolio; pa
   );
   const [decision, setDecision] = useState<string>((assessment?.decision as string) ?? "");
   const [text, setText] = useState(assessment?.text ?? "");
+  const rule = final.grade_rule;
+  const [grade, setGrade] = useState(assessment?.grade == null ? "" : String(assessment.grade));
   const [confirming, setConfirming] = useState(false);
   const payload = () => ({
     part: part.id,
@@ -78,6 +104,7 @@ function AssessmentForm({ final, part, assessment }: { final: FinalPortfolio; pa
       axes: ratings[c.key]!.axes.split("\n").filter((a) => a.trim()),
     })),
     ...(final.decides && { decision: decision as "A" | "NA" | "" }),
+    ...(rule && { grade: grade.trim() === "" ? null : Number(grade.replace(",", ".")) }),
     text,
   });
   const save = useMutation({ mutationFn: () => v1FinalsAssessCreate(final.uuid, payload()), onSuccess: () => queryClient.invalidateQueries() });
@@ -145,6 +172,22 @@ function AssessmentForm({ final, part, assessment }: { final: FinalPortfolio; pa
       ) : (
         <p className="text-sm text-slate-600">Semestre impair : appropriation de la démarche, sans décision A / NA.</p>
       )}
+      {rule && (
+        <label className="flex w-40 flex-col text-sm" htmlFor={`${id}-note`}>
+          Note sur {rule.scale ?? 20}
+          <input
+            id={`${id}-note`}
+            type="number"
+            min={0}
+            max={rule.scale ?? 20}
+            step="0.25"
+            className={INPUT}
+            value={grade}
+            onChange={(e) => setGrade(e.target.value)}
+          />
+        </label>
+      )}
+      {assessment && <Warning text={assessment.warning} />}
       <label className="flex flex-col text-sm" htmlFor={`${id}-texte`}>
         Texte du jury (appréciation, conseil)
         <textarea id={`${id}-texte`} rows={4} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
@@ -191,7 +234,7 @@ export function PartAssessment({ final, part }: { final: FinalPortfolio; part: F
   return (
     <section aria-label={`Évaluation du jury, ${part.competence.short_name}`} className="space-y-2 rounded-md border border-vernis bg-vernis-soft p-4">
       <h4 className="font-semibold">Évaluation du jury{!published && " (brouillon commun du jury)"}</h4>
-      {published && assessment ? <Published assessment={assessment} /> : <AssessmentForm final={final} part={part} assessment={assessment} />}
+      {published && assessment ? <Published assessment={assessment} rule={final.grade_rule} /> : <AssessmentForm final={final} part={part} assessment={assessment} />}
     </section>
   );
 }

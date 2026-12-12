@@ -49,4 +49,4 @@
 *Synthèse pas encore rédigée.*
 {% endif %}{% if part.complements %}
 ### Compléments
-{% for b in part.complements %}{% include "finals/_block.md" with number=None %}{% endfor %}{% endif %}{% endif %}{% endfor %}{% endautoescape %}
+{% for b in part.complements %}{% include "finals/_block.md" with number=None %}{% endfor %}{% endif %}{% endif %}{% include "finals/_assessment.md" %}{% endfor %}{% endautoescape %}

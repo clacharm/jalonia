@@ -11,16 +11,17 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.authz.api import ScopedModelViewSet, ScopedViewSet
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role
-from apps.core.models import User
+from apps.core.models import Department, User
 from apps.organization.models import Enrollment, Semester
 from apps.organization.scopes import followed_enrollments
 from apps.pae.pdf import PdfUnavailable
@@ -28,6 +29,7 @@ from apps.pae.pdf import PdfUnavailable
 from . import assessment, juries, services
 from .access import can_unlock
 from .export import FORMATS, VIEWS, render_final
+from .grading import grade_setting
 from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest, Jury
 from .serializers import (
     AddBlockSerializer,
@@ -39,6 +41,7 @@ from .serializers import (
     FinalRosterEntrySerializer,
     FinalTargetSerializer,
     JuryAssignSerializer,
+    JuryGradeSettingSerializer,
     JuryMembersSerializer,
     JurySerializer,
     JuryUnassignSerializer,
@@ -382,3 +385,31 @@ class JuryViewSet(ScopedModelViewSet):
         payload.is_valid(raise_exception=True)
         juries.unassign(jury, payload.validated_data["final"])
         return self._reply(jury)
+
+
+class JuryGradeView(APIView):
+    """Note du jury du département : lue par tout rôle du département, réglée par le directeur des études."""
+
+    def _department(self, request: Request, code: str, write: bool) -> Department:
+        user = cast(User, request.user)
+        department = Department.objects.filter(code=code).first()
+        roles = RoleAssignment.objects.active().filter(user=user, department=department)
+        if department is None or not roles.exists():
+            raise NotFound()  # hors du département : on ne révèle rien
+        if write and not roles.filter(role=Role.DIRECTOR).exists():
+            raise PermissionDenied("Seul le directeur des études règle la note du jury.")
+        return department
+
+    @extend_schema(responses=JuryGradeSettingSerializer)
+    def get(self, request: Request, code: str) -> Response:
+        department = self._department(request, code, write=False)
+        return Response(JuryGradeSettingSerializer(grade_setting(department)).data)
+
+    @extend_schema(request=JuryGradeSettingSerializer, responses=JuryGradeSettingSerializer)
+    def put(self, request: Request, code: str) -> Response:
+        department = self._department(request, code, write=True)
+        payload = JuryGradeSettingSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        department.settings = {**(department.settings or {}), "jury_grade": dict(payload.validated_data)}
+        department.save(update_fields=["settings"])
+        return Response(JuryGradeSettingSerializer(grade_setting(department)).data)

@@ -222,6 +222,9 @@ class FinalAssessment(models.Model):
         "décision", max_length=2, choices=Decision.choices, blank=True, help_text="Vide en semestre impair."
     )
     text = models.TextField("texte du jury", blank=True, max_length=10000)
+    grade = models.DecimalField(
+        "note", max_digits=6, decimal_places=2, null=True, blank=True, help_text="Si le département l'a activée."
+    )
     published_at = models.DateTimeField("publiée le", null=True, blank=True)
     published_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"

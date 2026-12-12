@@ -22,7 +22,8 @@ from apps.pae.pdf import Asset, html_to_pdf
 from apps.traces.models import StoredFile
 from apps.traces.services.storage import protected_storage
 
-from .models import FinalBlock, Template
+from .grading import number
+from .models import FinalAssessment, FinalBlock, Template
 
 FORMATS = {
     "html": ("finals/export.html", "text/html; charset=utf-8", "html"),
@@ -110,7 +111,31 @@ def _block(block: dict[str, Any], images: _Images) -> dict[str, Any]:
     }
 
 
-def _part(part: dict[str, Any], images: _Images) -> dict[str, Any]:
+def _assessment(assessment: dict[str, Any] | None, rule: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Évaluation publiée du jury, mise à plat ; un brouillon n'est jamais exporté."""
+    if not assessment or not assessment.get("published_at"):
+        return None
+    grade = assessment.get("grade")
+    grade_text = ""
+    if grade is not None:
+        grade_text = number(grade)
+        if rule:
+            grade_text += f"/{rule['scale']} (coefficient {number(rule['coefficient'])})"
+    author = assessment.get("published_by") or {}
+    return {
+        "decision": dict(FinalAssessment.Decision.choices).get(assessment.get("decision") or "", ""),
+        "grade": grade_text,
+        "criteria": [
+            {"label": CRITERION_LABELS[c["criterion"]], "level": Level(c["level"]).label, "axes": c.get("axes") or []}
+            for c in assessment.get("criteria") or []
+        ],
+        "text": assessment.get("text") or "",
+        "published_on": _day(assessment["published_at"]),
+        "published_by": f"{author.get('first_name', '')} {author.get('last_name', '')}".strip(),
+    }
+
+
+def _part(part: dict[str, Any], images: _Images, rule: dict[str, Any] | None = None) -> dict[str, Any]:
     blocks = {b["id"]: _block(b, images) for b in part["blocks"]}
     jury = part["jury"]
     rank = {block_id: n for n, block_id in enumerate(jury["proofs"], start=1)}
@@ -137,6 +162,7 @@ def _part(part: dict[str, Any], images: _Images) -> dict[str, Any]:
         ],
         "complements": [blocks[b] for b in jury["complements"]],
         "answered": sum(1 for c in jury["criteria"] if c["block"]),
+        "assessment": _assessment(part.get("assessment"), rule),
     }
 
 
@@ -157,7 +183,7 @@ def final_document(data: dict[str, Any], view: str, images: _Images) -> dict[str
         "view_label": VIEWS[view],
         "exported_on": timezone.localtime().strftime("%d/%m/%Y"),
         "instructions": data["request"].get("instructions") or "",
-        "parts": [_part(p, images) for p in data["parts"]],
+        "parts": [_part(p, images, data.get("grade_rule")) for p in data["parts"]],
     }
 
 

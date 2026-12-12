@@ -1,0 +1,10 @@
+{% if part.assessment %}{% with a=part.assessment %}
+<section class="assessment">
+  <h3>Évaluation du jury</h3>
+  {% if a.decision %}<p><strong>Décision :</strong> {{ a.decision }}</p>{% endif %}
+  {% if a.grade %}<p><strong>Note :</strong> {{ a.grade }}</p>{% endif %}
+  <dl>{% for c in a.criteria %}<dt>{{ c.label }} : {{ c.level }}</dt>{% if c.axes %}<dd><ul>{% for axis in c.axes %}<li>{{ axis }}</li>{% endfor %}</ul></dd>{% endif %}{% endfor %}</dl>
+  <p class="pre">{{ a.text }}</p>
+  <p class="meta">Publiée le {{ a.published_on }}{% if a.published_by %} par {{ a.published_by }}{% endif %}.</p>
+</section>
+{% endwith %}{% endif %}

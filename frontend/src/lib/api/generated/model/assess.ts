@@ -14,4 +14,6 @@ export interface Assess {
   decision?: typeof AssessDecision[keyof typeof AssessDecision];
   /** @maxLength 10000 */
   text?: string;
+  /** @nullable */
+  grade?: number | null;
 }

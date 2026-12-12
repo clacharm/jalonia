@@ -100,6 +100,7 @@ export * from './juryAssign';
 export * from './juryCriterion';
 export * from './juryCriterionCriterionEnum';
 export * from './juryFinal';
+export * from './juryGradeSetting';
 export * from './juryMembers';
 export * from './juryOutcome';
 export * from './juryPart';
