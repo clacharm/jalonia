@@ -15,6 +15,7 @@ from rest_framework.test import APIClient
 from apps.authz.models import RoleAssignment
 from apps.core.models import Department, User
 from apps.demo.images import breadboard, jpeg
+from apps.finals.models import FinalBlock, FinalPortfolio, FinalRequest
 from apps.logbook.models import Task
 from apps.organization.models import Group
 from apps.pae.models import Assessment, Positioning, Proof
@@ -47,6 +48,8 @@ def counts() -> dict[str, int]:
         "savoir-être": SoftSkill.objects.count(),
         "étiquettes": SoftSkill.traces.through.objects.count(),
         "portfolios entreprise": PresentationPortfolio.objects.count(),
+        "demandes de PAÉ final": FinalRequest.objects.count(),
+        "blocs de PAÉ final": FinalBlock.objects.count(),
     }
 
 
@@ -81,6 +84,8 @@ def test_base_complete_et_rejouable(debug):
         "savoir-être": 4,
         "étiquettes": 8,
         "portfolios entreprise": 1,
+        "demandes de PAÉ final": 1,
+        "blocs de PAÉ final": 3,
     }
     assert counts() == expected
     # Le circuit des preuves : soumises, une validée par l'enseignante de TP, une à retravailler.
@@ -165,6 +170,16 @@ def test_base_complete_et_rejouable(debug):
         ("Communication", [("Défendre un choix technique en revue", 1)]),
     ]
     assert [t["soft_skill_name"] for t in document["available_soft_skill_traces"]] == ["Autonomie"]  # la courbe
+
+    # Le PAÉ final du S3 : échéance à venir, et le brouillon de Nathan dans sa partie « Vérifier ».
+    request = FinalRequest.objects.get()
+    assert request.due_at > timezone.now()
+    assert request.semester.number == 3
+    final = FinalPortfolio.objects.get(request=request)
+    assert final.student.student_number == "99000201"
+    blocks = FinalBlock.objects.filter(part__final=final)
+    assert {b.part.competence.short_name for b in blocks} == {"Vérifier"}
+    assert sorted(b.kind for b in blocks) == ["criterion", "criterion", "proof"]
 
     assert "rien de nouveau" in run()
     assert counts() == expected

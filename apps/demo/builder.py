@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -17,11 +17,13 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role
 from apps.core.models import Department, User
+from apps.finals.models import FinalRequest
 from apps.logbook.models import Task
 from apps.organization.importer import import_students
 from apps.organization.models import FollowedGroup, Group, Semester
@@ -135,6 +137,7 @@ class _Builder:
         for key, names in content.SOFT_SKILL_TAGS:
             self._tag(key, names)
         self._presentation()
+        self._final()
         return self.report
 
     # --- organisation ---------------------------------------------------------------------
@@ -403,6 +406,34 @@ class _Builder:
         tags = {"soft_skills": sorted(current | wanted)}
         self.api.as_user(trace.owner).call("put", f"trace-soft-skills/{trace.pk}/", tags)
         self.report.created["étiquettes de savoir-être"] += len(wanted - current)
+
+    def _final(self) -> None:
+        """Demande de PAÉ final à échéance future, et le brouillon commencé par un étudiant."""
+        f = content.FINAL
+        semester = self.semesters[f.semester]
+        if FinalRequest.objects.filter(semester=semester, title=f.title).exists():
+            return
+        competences = semester.programme.competences.filter(number__in=f.competences)
+        due = datetime.combine(timezone.localdate() + timedelta(weeks=f.weeks), time(23, 59), tzinfo=PARIS)
+        payload = {
+            "semester": str(semester.uuid),
+            "title": f.title,
+            "competences": [str(c.uuid) for c in competences],
+            "due_at": due.isoformat(),
+            "templates": f.templates,
+            "instructions": f.instructions,
+        }
+        made = self.api.as_user(self.staff[content.DIRECTOR]).call("post", "final-requests/", payload, expected=(201,))
+        self.report.created["demandes de PAÉ final"] += 1
+        student = self.students[f.student]
+        api = self.api.as_user(student)
+        final = next(d for d in api.call("get", "finals/").json() if d["request"]["uuid"] == made.json()["uuid"])
+        part = next(p["id"] for p in final["parts"] if p["competence"]["short_name"] == f.competence)
+        proof = Proof.objects.get(portfolio__student=student, title=f.proof)
+        url = f"finals/{final['uuid']}/"
+        api.call("post", f"{url}add-block/", {"part": part, "kind": "proof", "proof": str(proof.pk)})
+        for criterion, text in f.criteria:
+            api.call("post", f"{url}set-criterion/", {"part": part, "criterion": criterion, "text": text})
 
     def _presentation(self) -> None:
         number, title, intro = content.PRESENTATION

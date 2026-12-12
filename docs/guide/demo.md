@@ -84,6 +84,9 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
     section **Savoir-être** (Rigueur, Autonomie, Communication) faite de ses
     traces étiquetées, reformulées elles aussi ; une trace étiquetée
     « Autonomie » reste disponible pour l'ajouter en direct ;
+  - un **PAÉ final du S3** commencé (échéance quatre semaines après le
+    chargement) : dans la partie « Vérifier », la preuve validée et les
+    critères « Résultat » et « Démarche » ;
   - Limite : pas d'historique de BUT1 (les AC de niveau 1 sont « non évalués »).
 - **Lorraine Vidal** (`99000105`, S1) : 4 traces (PDF, photo du tableau,
   oscilloscope) reliées aux AC, aux CE et aux situations professionnelles,
@@ -185,6 +188,16 @@ son image. **Exporter** en PDF, puis **créer un lien de partage** et l'ouvrir
 dans une fenêtre privée : le recruteur lit le portfolio sans compte. Depuis
 une trace, la section « Savoir-être » montre l'étiquetage.
 
+### Acte 8 — Le PAÉ final (Nathan, puis la directrice, 3 min, facultatif)
+
+Compte de Nathan : **PAÉ final → PAÉ final du S3** (échéance quatre semaines
+après le chargement de la démo, trame au choix). La partie « Vérifier » est
+commencée : une preuve validée insérée, les critères « Résultat » et
+« Démarche » rédigés. Basculer en **Vue jury** : les AC couverts par une
+preuve, ceux qui ne le sont pas. Compte `demo.direction` : **PAÉ finaux**, le
+tableau des remises (Nathan « En cours », les autres « Pas commencé »), puis
+créer un jury, y ajouter un membre et lui affecter Nathan.
+
 ## 4. Points à faire remarquer
 
 - Une trace est un matériau : elle ne devient preuve qu'avec une analyse.
@@ -205,8 +218,7 @@ une trace, la section « Savoir-être » montre l'étiquetage.
 ## 5. Ce qui n'est pas encore là (et quand)
 
 ScoDoc et CAS réel (février 2027), capture mobile hors ligne (mars-avril),
-guides de réflexion (Gibbs, 5 Pourquoi…) et banque d'axes (avril-mai), PAÉ
-final, jury et PDF (mai-juin). Voir le plan technique,
+guides de réflexion (Gibbs, 5 Pourquoi…) et banque d'axes (avril-mai). Voir le plan technique,
 `docs/specs/02-plan-technique.md`.
 
 ## 6. Remettre la base à zéro
