@@ -29,3 +29,9 @@ def md(value: object) -> str:
 def md_block(value: object) -> str:
     """Comme ``md``, sur plusieurs lignes : chaque ligne reste un paragraphe du même bloc."""
     return "  \n".join(md(line) for line in str(value or "").splitlines())
+
+
+@register.filter
+def md_quote(value: object) -> str:
+    """Citation Markdown : chaque ligne, rendue inerte, précédée de « > »."""
+    return "\n".join(f"> {md(line)}" for line in str(value or "").splitlines())

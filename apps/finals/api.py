@@ -4,6 +4,7 @@ import uuid
 from typing import Any, cast
 
 from django.db.models import Prefetch, QuerySet
+from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -21,9 +22,11 @@ from apps.authz.roles import Role
 from apps.core.models import User
 from apps.organization.models import Enrollment, Semester
 from apps.organization.scopes import followed_enrollments
+from apps.pae.pdf import PdfUnavailable
 
 from . import services
 from .access import can_unlock
+from .export import FORMATS, VIEWS, render_final
 from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest
 from .serializers import (
     AddBlockSerializer,
@@ -240,6 +243,39 @@ class FinalPortfolioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Sc
         final = self.get_object()
         submit(final, cast(User, request.user))
         return Response(self._data(final))
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html, markdown ou pdf"),
+            OpenApiParameter(
+                "view", str, enum=[*VIEWS], default="template", description="Trame de l'étudiant ou vue jury"
+            ),
+        ],
+        responses={
+            (200, "text/html"): OpenApiTypes.STR,
+            (200, "text/markdown"): OpenApiTypes.STR,
+            (200, "application/pdf"): OpenApiTypes.BINARY,
+            (503, "application/json"): OpenApiTypes.OBJECT,
+        },
+    )
+    @action(detail=True, methods=["get"])
+    def export(self, request: Request, uuid: str | None = None) -> HttpResponse | Response:
+        """Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger."""
+        kind = request.query_params.get("as", "html")
+        view = request.query_params.get("view", "template")
+        if kind not in FORMATS:
+            raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
+        if view not in VIEWS:
+            raise ValidationError({"view": f"Présentation inconnue : choisir parmi {', '.join(VIEWS)}."})
+        data = self._data(self.get_object())
+        try:
+            content, content_type, filename = render_final(data, kind, view)
+        except PdfUnavailable as error:
+            return Response({"detail": str(error)}, status=503)
+        response = HttpResponse(content, content_type=content_type)
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
     @extend_schema(request=UnlockSerializer, responses=FinalPortfolioSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])

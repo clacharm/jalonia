@@ -338,8 +338,12 @@ describe("PAÉ final", () => {
     renderAt("/pae-final/f1");
     const doc = await screen.findByRole("article", { name: "PAÉ final de Chloé Martin" });
     expect(within(doc).getByText(/Document tel que remis le/)).toBeInTheDocument();
+    expect(within(doc).getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/finals/f1/export/?as=html&view=template");
 
     await userEvent.click(within(doc).getByRole("radio", { name: "Vue jury" }));
+    expect(within(doc).getByText("Exporter en vue jury :")).toBeInTheDocument();
+    expect(within(doc).getByRole("link", { name: "texte (Markdown)" })).toHaveAttribute("href", "/api/v1/finals/f1/export/?as=markdown&view=jury");
+    expect(within(doc).getByRole("button", { name: "document PDF" })).toBeInTheDocument();
     expect(within(doc).getByText("1 AC sur 2 couverts par une preuve.")).toBeInTheDocument();
     expect(within(doc).getByRole("columnheader", { name: "État à la remise" })).toBeInTheDocument();
     const covered = within(doc).getByRole("row", { name: /AC22\.01/ });

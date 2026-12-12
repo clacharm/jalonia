@@ -112,6 +112,8 @@ import type {
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
+  V1FinalsExportRetrieve503,
+  V1FinalsExportRetrieveParams,
   V1FinalsListParams,
   V1GridVersionsInEffectRetrieveParams,
   V1GridsListParams,
@@ -3056,6 +3058,107 @@ export function useV1FinalsAddImageCreate<TData = Awaited<ReturnType<typeof v1Fi
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1FinalsAddImageCreateQueryOptions(uuid,addImage,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger.
+ */
+export const v1FinalsExportRetrieve = (
+    uuid: string,
+    params?: V1FinalsExportRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<string | Blob>(
+      {url: `/api/v1/finals/${uuid}/export/`, method: 'GET',
+        params,
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsExportRetrieveQueryKey = (uuid: string,
+    params?: V1FinalsExportRetrieveParams,) => {
+    return [
+    `/api/v1/finals/${uuid}/export/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1FinalsExportRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError = ErrorType<V1FinalsExportRetrieve503>>(uuid: string,
+    params?: V1FinalsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsExportRetrieveQueryKey(uuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>> = ({ signal }) => v1FinalsExportRetrieve(uuid,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsExportRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>>
+export type V1FinalsExportRetrieveQueryError = ErrorType<V1FinalsExportRetrieve503>
+
+
+/** Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger. */
+export function useV1FinalsExportRetrieve<TData = Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError = ErrorType<V1FinalsExportRetrieve503>>(
+ uuid: string,
+    params: undefined |  V1FinalsExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger. */
+export function useV1FinalsExportRetrieve<TData = Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError = ErrorType<V1FinalsExportRetrieve503>>(
+ uuid: string,
+    params?: V1FinalsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger. */
+export function useV1FinalsExportRetrieve<TData = Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError = ErrorType<V1FinalsExportRetrieve503>>(
+ uuid: string,
+    params?: V1FinalsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger. */
+export function useV1FinalsExportRetrieve<TData = Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError = ErrorType<V1FinalsExportRetrieve503>>(
+ uuid: string,
+    params?: V1FinalsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsExportRetrieveQueryOptions(uuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
