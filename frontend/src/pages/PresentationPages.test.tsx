@@ -45,15 +45,28 @@ const presentation = (over: Partial<Presentation> = {}): Presentation => ({
   available_proofs: [{ uuid: "p3", title: "Mesures", competence: "C2" }],
   can_edit: true,
   can_comment: false,
+  links: [],
   created_at: "2026-12-12T10:00:00Z",
   updated_at: "2026-12-12T10:00:00Z",
   ...over,
 });
 
+const TOKEN = "a".repeat(43);
+const sharedDocument = {
+  title: "Candidature alternance",
+  student: "Chloé Martin",
+  intro: "Alternante en GEII.",
+  expires_at: "2027-01-11T10:00:00Z",
+  competences: [{ name: "Compétence 1", items: [{ title: "Concevoir une alimentation", text: "Du besoin au prototype.", files: [{ sha256: "sha11", mime: "image/png", caption: "Banc de test" }] }] }],
+};
+
 function mockApi(me: Me, document: Presentation) {
   const calls: RequestConfig[] = [];
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     calls.push(config);
+    if (config.url === `/api/v1/shared/${TOKEN}/`) return { data: sharedDocument };
+    if (config.url === "/api/v1/presentations/e1/share/")
+      return { data: { uuid: "l1", label: "Dupont", created_at: "", expires_at: "2027-01-11T10:00:00Z", revoked_at: null, views: 0, last_viewed_at: null, active: true, token: TOKEN } };
     if (config.url === "/api/v1/me") return { data: me };
     if (config.url === "/api/v1/presentations/" && config.method?.toUpperCase() === "POST") return { data: { ...document, uuid: "e2" } };
     if (config.url === "/api/v1/presentations/") return { data: [document] };
@@ -145,5 +158,33 @@ describe("Portfolio entreprise", () => {
     expect(within(comments).queryByRole("form")).not.toBeInTheDocument();
     await user.click(within(comments).getByRole("button", { name: "Marquer comme traité" }));
     expect(posted(own, "/api/v1/presentations/e1/resolve-comment/")).toEqual({ comment: 7 });
+  });
+
+  it("test_l_etudiant_partage_et_revoque", async () => {
+    const user = userEvent.setup();
+    const link = { uuid: "l0", label: "Ancien", created_at: "", expires_at: "2027-01-11T10:00:00Z", revoked_at: null, views: 3, last_viewed_at: null, active: true };
+    const calls = mockApi(student, presentation({ links: [link] }));
+    renderAt("/portfolio-entreprise/e1");
+    const form = await screen.findByRole("form", { name: "Créer un lien de partage" });
+    await user.type(within(form).getByLabelText("Pour qui (facultatif)"), "Dupont");
+    await user.selectOptions(within(form).getByLabelText("Valable"), "7");
+    await user.click(within(form).getByRole("button", { name: "Créer le lien" }));
+    expect(posted(calls, "/api/v1/presentations/e1/share/")).toEqual({ label: "Dupont", days: 7 });
+    expect(await screen.findByText(`${window.location.origin}/partage/${TOKEN}`)).toBeInTheDocument();
+    expect(screen.getByText("Copiez ce lien maintenant : il ne sera plus affiché.")).toBeInTheDocument();
+    const row = screen.getByRole("row", { name: /Ancien/ });
+    expect(within(row).getByRole("cell", { name: "3" })).toBeInTheDocument();
+    await user.click(within(row).getByRole("button", { name: "Révoquer" }));
+    expect(posted(calls, "/api/v1/presentations/e1/revoke-link/")).toEqual({ link: "l0" });
+  });
+
+  it("test_page_publique_sans_compte", async () => {
+    const calls = mockApi(student, presentation());
+    renderAt(`/partage/${TOKEN}`);
+    expect(await screen.findByRole("heading", { name: "Candidature alternance" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Banc de test" })).toHaveAttribute("src", `/api/v1/shared/${TOKEN}/files/sha11/thumb/1024`);
+    expect(screen.getByRole("link", { name: "Télécharger en PDF" })).toHaveAttribute("href", `/api/v1/shared/${TOKEN}/export/?as=pdf`);
+    expect(calls.some((c) => c.url === "/api/v1/me")).toBe(false); // hors de la coquille : pas de connexion demandée
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).not.toBeInTheDocument();
   });
 });

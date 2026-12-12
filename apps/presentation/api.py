@@ -16,16 +16,19 @@ from apps.authz.api import ScopedModelViewSet
 from apps.core.models import User
 from apps.pae.pdf import PdfUnavailable
 
-from . import services
+from . import services, sharing
 from .export import FORMATS, render_presentation
 from .models import PresentationPortfolio
 from .serializers import (
     CommentRefSerializer,
     CommentSerializer,
+    CreatedShareLinkSerializer,
     ItemRefSerializer,
+    LinkRefSerializer,
     MoveItemSerializer,
     PresentationSerializer,
     ProofRefSerializer,
+    ShareSerializer,
     UpdateItemSerializer,
 )
 
@@ -40,12 +43,13 @@ class PresentationViewSet(ScopedModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def base_queryset(self) -> QuerySet[Any]:
-        return PresentationPortfolio.objects.select_related("student")
+        return PresentationPortfolio.objects.select_related("student").prefetch_related("links")
 
     def _data(self, presentation: PresentationPortfolio, touch: bool = True) -> dict[str, Any]:
         if touch:
             presentation.save(update_fields=["updated_at"])
-        return dict(PresentationSerializer(presentation, context=self.get_serializer_context()).data)
+        fresh = self.base_queryset().get(pk=presentation.pk)  # sans les relations préchargées avant l'action
+        return dict(PresentationSerializer(fresh, context=self.get_serializer_context()).data)
 
     def _payload(self, serializer_class: type[Any]) -> tuple[PresentationPortfolio, dict[str, Any]]:
         presentation = self.get_object()  # écriture : règle change_presentationportfolio
@@ -83,6 +87,22 @@ class PresentationViewSet(ScopedModelViewSet):
         presentation, data = self._payload(ItemRefSerializer)
         services.remove_item(services.item_of(presentation, data["item"]))
         return Response(self._data(presentation))
+
+    @extend_schema(request=ShareSerializer, responses={201: CreatedShareLinkSerializer})
+    @action(detail=True, methods=["post"])
+    def share(self, request: Request, uuid: str | None = None) -> Response:
+        """Crée un lien de lecture sans compte ; son jeton n'est montré qu'ici, une seule fois."""
+        presentation, data = self._payload(ShareSerializer)
+        link, token = sharing.create_link(presentation, cast(User, request.user), data["label"], data["days"])
+        link.token = token  # type: ignore[attr-defined]
+        return Response(CreatedShareLinkSerializer(link).data, status=201)
+
+    @extend_schema(request=LinkRefSerializer, responses=PresentationSerializer)
+    @action(detail=True, methods=["post"], url_path="revoke-link")
+    def revoke_link(self, request: Request, uuid: str | None = None) -> Response:
+        presentation, data = self._payload(LinkRefSerializer)
+        sharing.revoke_link(presentation, data["link"])
+        return Response(self._data(presentation, touch=False))
 
     # Le lecteur de l'équipe n'écrit pas le portfolio : la règle d'écriture ne s'applique pas,
     # le service vérifie qu'il n'est pas l'étudiant (le périmètre a déjà filtré le portfolio).

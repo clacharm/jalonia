@@ -23,6 +23,10 @@ UNSCOPED_VIEWS_ALLOWED: dict[str, str] = {
     "apps.organization.api.StudentImportView": "ne sert aucun modèle ; réservée au directeur des études du département",
     "apps.organization.api.StudentImportTemplateView": "modèle vide à remplir ; réservé au directeur des études",
     "apps.organization.api.MyGroupsView": "ne sert que les groupes suivis par l'utilisateur connecté lui-même",
+    "apps.presentation.public.SharedPresentationView": "lien de partage : accès par jeton haché (sharing.active_link)",
+    "apps.presentation.public.SharedFileView": "lien de partage : fichiers montrés du portfolio du jeton seulement",
+    "apps.presentation.public.SharedThumbnailView": "lien de partage : vignettes des fichiers montrés seulement",
+    "apps.presentation.public.SharedExportView": "lien de partage : export du portfolio du jeton seulement",
     "apps.finals.api.JuryGradeView": "réglage du département (aucun modèle) ; écriture réservée au directeur des études",
 }
 

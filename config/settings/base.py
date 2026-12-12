@@ -117,6 +117,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    # Débit des vues publiques (lien de partage du portfolio entreprise), par adresse IP.
+    # Derrière Nginx, régler NUM_PROXIES (1) pour que l'adresse du client ne puisse pas être falsifiée.
+    "DEFAULT_THROTTLE_RATES": {"shared": "120/min", "shared_export": "10/min"},
 }
 
 SPECTACULAR_SETTINGS = {

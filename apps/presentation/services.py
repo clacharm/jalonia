@@ -24,9 +24,14 @@ def validated_proofs(presentation: PresentationPortfolio) -> Any:
     )
 
 
+def visible_files() -> Any:
+    """Fichiers d'une trace qui n'est pas supprimée : une trace supprimée ne se montre plus nulle part."""
+    return TraceFile.objects.filter(trace__deleted_at__isnull=True).select_related("stored_file")
+
+
 def proof_files(item: PresentationItem) -> Any:
     """Fichiers des traces de la preuve : seuls ceux-là peuvent être montrés."""
-    return TraceFile.objects.filter(trace__proof_links__proof=item.proof_id).select_related("stored_file")
+    return visible_files().filter(trace__proof_links__proof=item.proof_id)
 
 
 def item_of(presentation: PresentationPortfolio, item_id: int) -> PresentationItem:
