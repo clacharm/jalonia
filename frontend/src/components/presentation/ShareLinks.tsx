@@ -2,8 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
 import { v1PresentationsRevokeLinkCreate, v1PresentationsShareCreate } from "../../lib/api/generated/endpoints/v1/v1";
-import type { CreatedShareLink, Presentation } from "../../lib/api/generated/model";
+import type { CreatedShareLink, Presentation, PresentationTemplateEnum } from "../../lib/api/generated/model";
 import { formatDeadline } from "../../lib/finals";
+import { TEMPLATE_LABELS, TEMPLATES } from "../../lib/presentation";
 import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
 
@@ -15,10 +16,11 @@ export function ShareLinks({ presentation }: { presentation: Presentation }) {
   const queryClient = useQueryClient();
   const [label, setLabel] = useState("");
   const [days, setDays] = useState("30");
+  const [template, setTemplate] = useState<PresentationTemplateEnum>(presentation.template ?? "document");
   const [created, setCreated] = useState<CreatedShareLink | null>(null);
   const [copied, setCopied] = useState(false);
   const share = useMutation({
-    mutationFn: () => v1PresentationsShareCreate(presentation.uuid, { label, days: Number(days) }),
+    mutationFn: () => v1PresentationsShareCreate(presentation.uuid, { label, days: Number(days), template }),
     onSuccess: (link) => {
       setCreated(link);
       setCopied(false);
@@ -39,7 +41,8 @@ export function ShareLinks({ presentation }: { presentation: Presentation }) {
       </h2>
       <p className="max-w-prose text-sm text-slate-700">
         Un lien en lecture seule, sans compte, pour une durée limitée. Il montre vos éléments dont la preuve est validée et les
-        fichiers que vous avez choisis ; jamais les commentaires de l'équipe.
+        fichiers que vous avez choisis, ou seulement leurs titres en profil de compétences ; jamais les commentaires de
+        l'équipe.
       </p>
       <form
         aria-label="Créer un lien de partage"
@@ -59,6 +62,21 @@ export function ShareLinks({ presentation }: { presentation: Presentation }) {
             <option value="7">7 jours</option>
             <option value="30">30 jours</option>
             <option value="90">90 jours</option>
+          </select>
+        </label>
+        <label className="flex flex-col text-sm" htmlFor={`${id}-modele`}>
+          Montre
+          <select
+            id={`${id}-modele`}
+            className={INPUT}
+            value={template}
+            onChange={(e) => setTemplate(e.target.value as PresentationTemplateEnum)}
+          >
+            {TEMPLATES.map((t) => (
+              <option key={t} value={t}>
+                {TEMPLATE_LABELS[t]}
+              </option>
+            ))}
           </select>
         </label>
         <button type="submit" className={BUTTON_PRIMARY} disabled={share.isPending}>
@@ -91,6 +109,7 @@ export function ShareLinks({ presentation }: { presentation: Presentation }) {
           <thead>
             <tr className="text-left">
               <th scope="col">Pour</th>
+              <th scope="col">Montre</th>
               <th scope="col">État</th>
               <th scope="col">Vues</th>
               <th scope="col">
@@ -102,6 +121,7 @@ export function ShareLinks({ presentation }: { presentation: Presentation }) {
             {links.map((link) => (
               <tr key={link.uuid}>
                 <td>{link.label || "Sans libellé"}</td>
+                <td>{TEMPLATE_LABELS[link.template ?? "document"]}</td>
                 <td>
                   {link.revoked_at
                     ? `révoqué le ${formatDeadline(link.revoked_at)}`

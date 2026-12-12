@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil de compétences · {{ doc.student }}</title>
+<style>
+  @page { size: A4; margin: 1.4cm 1.6cm; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 10.5pt; line-height: 1.4; color: #1e293b; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  header { border-bottom: 3px solid #1b5e4f; padding-bottom: .5rem; margin-bottom: .75rem; }
+  h1 { font-size: 1.7rem; margin: 0; }
+  .subtitle { font-size: 1.05rem; color: #1b5e4f; margin: .15rem 0 0; font-weight: 600; }
+  .intro { white-space: pre-line; margin: .5rem 0 0; }
+  h2 { font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: #1b5e4f; margin: 1rem 0 .35rem; }
+  .block { margin: 0 0 .5rem; break-inside: avoid; }
+  h3 { font-size: 1rem; margin: 0 0 .1rem; }
+  ul { margin: 0; padding-left: 1.1rem; }
+  li { margin: .05rem 0; }
+  .meta { color: #64748b; font-size: .8rem; margin-top: 1rem; }
+  @media print { body { margin: 0; max-width: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ doc.student }}</h1>
+  <p class="subtitle">{{ doc.title }}</p>
+  {% if doc.intro %}<p class="intro">{{ doc.intro }}</p>{% endif %}
+</header>
+{% if doc.competences %}
+<h2>Compétences</h2>
+{% for competence in doc.competences %}
+<div class="block">
+  <h3>{{ competence.name }}</h3>
+  <ul>{% for title in competence.titles %}<li>{{ title }}</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+{% endif %}
+{% if doc.soft_skills %}
+<h2>Savoir-être</h2>
+{% for soft_skill in doc.soft_skills %}
+<div class="block">
+  <h3>{{ soft_skill.name }}</h3>
+  <ul>{% for title in soft_skill.titles %}<li>{{ title }}</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+{% endif %}
+{% if not doc.competences and not doc.soft_skills %}<p>Aucun élément pour l'instant.</p>{% endif %}
+<p class="meta">Profil de compétences exporté le {{ doc.exported_on }}.</p>
+</body>
+</html>

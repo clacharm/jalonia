@@ -6,8 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { V1PresentationsExportRetrieveAs } from './v1PresentationsExportRetrieveAs';
+import type { V1PresentationsExportRetrieveTemplate } from './v1PresentationsExportRetrieveTemplate';
 
 export type V1PresentationsExportRetrieveParams = {
   /** Format : html, markdown ou pdf */
   as?: V1PresentationsExportRetrieveAs;
+  /** Modèle : par défaut celui du portfolio */
+  template?: V1PresentationsExportRetrieveTemplate;
 };

@@ -145,6 +145,8 @@ SPECTACULAR_SETTINGS = {
         "RegressionDecisionEnum": "apps.pae.models.RegressionDecision",
         "RegressionVerdictEnum": "apps.pae.models.REGRESSION_VERDICTS",
         "ProofStateEnum": "apps.pae.models.Proof.State",
+        "TemplateEnum": "apps.finals.models.Template",
+        "PresentationTemplateEnum": "apps.presentation.models.Template",
         "ProofEventKindEnum": "apps.pae.models.ProofEvent.Kind",
         "GridModeEnum": "apps.grids.content.MODES",
         "GridBlockEnum": "apps.grids.content.BLOCKS",

@@ -21,6 +21,7 @@ from .models import (
     PresentationSoftSkillItem,
     ShareLink,
     SoftSkill,
+    Template,
 )
 from .services import can_comment, proof_files, validated_proofs, visible_files
 
@@ -125,7 +126,17 @@ class ShareLinkSerializer(serializers.ModelSerializer[ShareLink]):
 
     class Meta:
         model = ShareLink
-        fields = ["uuid", "label", "created_at", "expires_at", "revoked_at", "views", "last_viewed_at", "active"]
+        fields = [
+            "uuid",
+            "label",
+            "template",
+            "created_at",
+            "expires_at",
+            "revoked_at",
+            "views",
+            "last_viewed_at",
+            "active",
+        ]
         read_only_fields = fields
 
 
@@ -158,6 +169,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
             "student",
             "title",
             "intro",
+            "template",
             "competences",
             "available_proofs",
             "soft_skills",
@@ -169,7 +181,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
             "updated_at",
         ]
         read_only_fields = ["uuid", "student", "created_at", "updated_at"]
-        extra_kwargs = {"intro": {"required": False}}
+        extra_kwargs = {"intro": {"required": False}, "template": {"required": False}}
 
     @property
     def _user(self) -> User | None:
@@ -281,6 +293,9 @@ class ShareSerializer(serializers.Serializer[dict[str, Any]]):
             "label": serializers.CharField(max_length=100, allow_blank=True, required=False, default=""),
             "days": serializers.IntegerField(
                 min_value=1, max_value=90, default=30, help_text="Durée de validité, en jours."
+            ),
+            "template": serializers.ChoiceField(
+                choices=Template.choices, required=False, help_text="Modèle montré ; par défaut celui du portfolio."
             ),
         }
 

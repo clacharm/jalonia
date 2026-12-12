@@ -53,6 +53,7 @@ const presentation = (over: Partial<Presentation> = {}): Presentation => ({
   student: { uuid: "s1", first_name: "Chloé", last_name: "Martin" },
   title: "Candidature alternance",
   intro: "",
+  template: "document",
   competences: [{ competence: competence(1), items: [item(), item({ id: 2, proof: "p2", title: "Filtre", available_files: [] })] }],
   available_proofs: [{ uuid: "p3", title: "Mesures", competence: "C2" }],
   soft_skills: [],
@@ -67,6 +68,7 @@ const presentation = (over: Partial<Presentation> = {}): Presentation => ({
 
 const TOKEN = "a".repeat(43);
 const sharedDocument = {
+  template: "document",
   title: "Candidature alternance",
   student: "Chloé Martin",
   intro: "Alternante en GEII.",
@@ -210,7 +212,8 @@ describe("Portfolio entreprise", () => {
     await user.type(within(form).getByLabelText("Commentaire pour aider à reformuler"), "Chiffrez le résultat.");
     await user.click(within(form).getByRole("button", { name: "Commenter" }));
     expect(posted(calls, "/api/v1/presentations/e1/comment/")).toEqual({ item: 1, text: "Chiffrez le résultat." });
-    expect(screen.getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/presentations/e1/export/?as=html");
+    const full = screen.getByRole("group", { name: "Exporter : Portfolio complet" });
+    expect(within(full).getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/presentations/e1/export/?as=html&template=document");
   });
 
   it("test_l_etudiant_marque_un_commentaire_traite", async () => {
@@ -227,20 +230,57 @@ describe("Portfolio entreprise", () => {
 
   it("test_l_etudiant_partage_et_revoque", async () => {
     const user = userEvent.setup();
-    const link = { uuid: "l0", label: "Ancien", created_at: "", expires_at: "2027-01-11T10:00:00Z", revoked_at: null, views: 3, last_viewed_at: null, active: true };
+    const link = { uuid: "l0", label: "Ancien", template: "profile" as const, created_at: "", expires_at: "2027-01-11T10:00:00Z", revoked_at: null, views: 3, last_viewed_at: null, active: true };
     const calls = mockApi(student, presentation({ links: [link] }));
     renderAt("/portfolio-entreprise/e1");
     const form = await screen.findByRole("form", { name: "Créer un lien de partage" });
     await user.type(within(form).getByLabelText("Pour qui (facultatif)"), "Dupont");
     await user.selectOptions(within(form).getByLabelText("Valable"), "7");
+    await user.selectOptions(within(form).getByLabelText("Montre"), "profile");
     await user.click(within(form).getByRole("button", { name: "Créer le lien" }));
-    expect(posted(calls, "/api/v1/presentations/e1/share/")).toEqual({ label: "Dupont", days: 7 });
+    expect(posted(calls, "/api/v1/presentations/e1/share/")).toEqual({ label: "Dupont", days: 7, template: "profile" });
     expect(await screen.findByText(`${window.location.origin}/partage/${TOKEN}`)).toBeInTheDocument();
     expect(screen.getByText("Copiez ce lien maintenant : il ne sera plus affiché.")).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /Ancien/ });
     expect(within(row).getByRole("cell", { name: "3" })).toBeInTheDocument();
+    expect(within(row).getByRole("cell", { name: "Profil de compétences" })).toBeInTheDocument();
     await user.click(within(row).getByRole("button", { name: "Révoquer" }));
     expect(posted(calls, "/api/v1/presentations/e1/revoke-link/")).toEqual({ link: "l0" });
+  });
+
+  it("test_choisir_le_modele_et_exporter", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(student, presentation());
+    renderAt("/portfolio-entreprise/e1");
+    const header = await screen.findByRole("form", { name: "Titre et présentation" });
+    await user.selectOptions(within(header).getByLabelText(/Modèle/), "profile");
+    expect(within(header).getByText(/tient sur une page/)).toBeInTheDocument();
+    await user.click(within(header).getByRole("button", { name: "Enregistrer" }));
+    const patched = calls.find((c) => c.url === "/api/v1/presentations/e1/" && c.method?.toUpperCase() === "PATCH");
+    expect(patched?.data).toEqual({ title: "Candidature alternance", intro: "", template: "profile" });
+    const profile = screen.getByRole("group", { name: "Exporter : Profil de compétences" });
+    expect(within(profile).getByRole("link", { name: "page web (HTML)" })).toHaveAttribute(
+      "href",
+      "/api/v1/presentations/e1/export/?as=html&template=profile",
+    );
+  });
+
+  it("test_page_publique_en_profil", async () => {
+    vi.spyOn(http, "request").mockImplementation(async () => ({
+      data: {
+        ...sharedDocument,
+        template: "profile",
+        competences: [{ name: "Compétence 1", items: [{ title: "Concevoir une alimentation", text: "", files: [] }] }],
+        soft_skills: [{ name: "Rigueur", items: [{ title: "Tracer ses mesures", text: "", files: [] }] }],
+      },
+    }));
+    renderAt(`/partage/${TOKEN}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Chloé Martin" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Compétences" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("Concevoir une alimentation")).toBeInTheDocument();
+    expect(screen.getByText("Tracer ses mesures")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
   it("test_page_publique_sans_compte", async () => {

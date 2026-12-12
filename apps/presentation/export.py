@@ -18,10 +18,17 @@ from apps.pae.pdf import Asset, html_to_pdf
 from apps.traces.models import StoredFile
 from apps.traces.services.storage import protected_storage
 
+from .models import Template
+
 FORMATS = {
-    "html": ("presentation/export.html", "text/html; charset=utf-8", "html"),
-    "markdown": ("presentation/export.md", "text/markdown; charset=utf-8", "md"),
-    "pdf": ("presentation/export.html", "application/pdf", "pdf"),
+    "html": ("html", "text/html; charset=utf-8", "html"),
+    "markdown": ("md", "text/markdown; charset=utf-8", "md"),
+    "pdf": ("html", "application/pdf", "pdf"),
+}
+# Gabarit et début du nom de fichier par modèle de sortie (spécification G8).
+TEMPLATES = {
+    Template.DOCUMENT: ("presentation/export", "portfolio-entreprise"),
+    Template.PROFILE: ("presentation/profile", "profil-de-competences"),
 }
 
 
@@ -92,18 +99,47 @@ def presentation_document(data: dict[str, Any], stored: dict[str, StoredFile]) -
     }
 
 
-def render_presentation(data: dict[str, Any], kind: str) -> tuple[str | bytes, str, str]:
+def profile_document(data: dict[str, Any]) -> dict[str, Any]:
+    """Profil de compétences : par compétence puis par savoir-être, les titres seuls ; ni texte, ni fichier."""
+    student = data["student"]
+    return {
+        "title": data["title"],
+        "student": f"{student['first_name']} {student['last_name']}".strip(),
+        "intro": (data.get("intro") or "").strip(),
+        "competences": [
+            {
+                "name": group["competence"]["name"] or group["competence"]["short_name"],
+                "titles": [item["title"] for item in group["items"]],
+            }
+            for group in _exported(data)
+        ],
+        "soft_skills": [
+            {"name": group["soft_skill"]["name"], "titles": [item["title"] for item in group["items"]]}
+            for group in _shown_soft_skills(data)
+        ],
+        "exported_on": timezone.localdate().strftime("%d/%m/%Y"),
+    }
+
+
+def render_presentation(
+    data: dict[str, Any], kind: str, template: str = Template.DOCUMENT
+) -> tuple[str | bytes, str, str]:
     """(contenu, type MIME, nom de fichier). Lève ``PdfUnavailable`` si le PDF ne peut pas être produit."""
-    template, content_type, extension = FORMATS[kind]
-    groups = [*_exported(data), *_shown_soft_skills(data)]
-    shas = {f["sha256"] for g in groups for i in g["items"] for f in i["files"] if _image(f)}
-    stored = {s.sha256: s for s in StoredFile.objects.filter(sha256__in=shas)}
-    document = presentation_document(data, stored)
+    suffix, content_type, extension = FORMATS[kind]
+    base, prefix = TEMPLATES[Template(template)]
     pdf = kind == "pdf"
-    content = str(render_to_string(template, {"doc": document, "with_images": pdf}))
+    stored: dict[str, StoredFile] = {}
+    if template == Template.PROFILE:
+        document = profile_document(data)
+    else:
+        groups = [*_exported(data), *_shown_soft_skills(data)]
+        shas = {f["sha256"] for g in groups for i in g["items"] for f in i["files"] if _image(f)}
+        stored = {s.sha256: s for s in StoredFile.objects.filter(sha256__in=shas)}
+        document = presentation_document(data, stored)
+    content = str(render_to_string(f"{base}.{suffix}", {"doc": document, "with_images": pdf}))
     if kind == "markdown":
         content = re.sub(r"\n{3,}", "\n\n", content).strip() + "\n"
-    filename = f"{slugify(f'portfolio-entreprise-{document["student"]}') or 'portfolio-entreprise'}.{extension}"
+    filename = f"{slugify(f'{prefix}-{document["student"]}') or prefix}.{extension}"
     if pdf:
         return html_to_pdf(content, _assets(stored)), content_type, filename
     return content, content_type, filename
