@@ -1,5 +1,6 @@
 import { NewRequest } from "../components/finals/NewRequest";
 import { FinalDocument } from "../components/finals/FinalDocument";
+import { JuryGradeSettings } from "../components/finals/JuryGradeSettings";
 import { MyJuries } from "../components/finals/MyJuries";
 import { RequestRoster } from "../components/finals/RequestRoster";
 import { useMe } from "../hooks/useMe";
@@ -20,7 +21,8 @@ function StudentFinals() {
   );
 }
 
-function StaffFinals({ director, me }: { director: boolean; me: string }) {
+function StaffFinals({ directorOf, me }: { directorOf: string[]; me: string }) {
+  const director = directorOf.length > 0;
   const requests = useV1FinalRequestsList();
   return (
     <div className="space-y-6">
@@ -33,6 +35,9 @@ function StaffFinals({ director, me }: { director: boolean; me: string }) {
         <RequestRoster key={r.uuid} request={r} />
       ))}
       {director && <NewRequest />}
+      {directorOf.map((code) => (
+        <JuryGradeSettings key={code} code={code} />
+      ))}
     </div>
   );
 }
@@ -53,7 +58,7 @@ export default function FinalsPage() {
           ? "Un document global, avec une partie par compétence demandée. Rédigez chaque partie, puis remettez votre PAÉ final avant l'échéance."
           : "Le directeur des études demande le PAÉ final d'un semestre et constitue les jurys. Vous suivez les remises, et vous pouvez débloquer un étudiant en retard ; membre d'un jury, vous lisez les PAÉ finaux qui lui sont affectés."}
       </p>
-      {student ? <StudentFinals /> : <StaffFinals director={directorOf.length > 0} me={me.uuid} />}
+      {student ? <StudentFinals /> : <StaffFinals directorOf={directorOf} me={me.uuid} />}
     </section>
   );
 }

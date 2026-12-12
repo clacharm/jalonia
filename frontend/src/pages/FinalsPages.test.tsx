@@ -105,6 +105,7 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
     snapshot_at: null,
     can_assess: false,
     decides: true,
+    grade_rule: null,
     ...extra,
   };
 }
@@ -186,6 +187,8 @@ function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalReques
     if (config.url === "/api/v1/final-requests/" && !post) return { data: state.requests ?? [request] };
     if (config.url === "/api/v1/juries/" && !post) return { data: state.juries ?? [] };
     if (config.url?.startsWith("/api/v1/juries/")) return { data: juryA };
+    if (config.url === "/api/v1/departments/GEII/jury-grade")
+      return { data: config.method?.toUpperCase() === "PUT" ? config.data : { enabled: false, scale: 20, coefficient: 1, minimum: null } };
     if (config.url === "/api/v1/final-requests/r1/roster/") return { data: roster };
     if (config.url === "/api/v1/final-requests/targets/") return { data: me === director ? targets : [] };
     return { data: state.final ?? {} };
@@ -194,6 +197,7 @@ function mockApi(me: Me, state: { final?: FinalPortfolio; requests?: FinalReques
 }
 
 const patched = (calls: RequestConfig[], url: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === "PATCH")?.data;
+const sent = (calls: RequestConfig[], url: string, method: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === method)?.data;
 const posted = (calls: RequestConfig[], url: string) => calls.find((c) => c.url === url && c.method?.toUpperCase() === "POST")?.data;
 
 beforeEach(() => vi.restoreAllMocks());
@@ -546,6 +550,38 @@ describe("PAÉ final", () => {
     expect(posted(calls, "/api/v1/finals/f1/publish-assessment/")).toEqual({ part: 1 });
   });
 
+  it("test_le_directeur_regle_la_note_du_jury", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(director);
+    renderAt("/pae-final");
+    const form = await screen.findByRole("form", { name: "Note du jury, GEII" });
+    expect(within(form).queryByLabelText("Coefficient")).not.toBeInTheDocument();
+    await user.click(within(form).getByRole("checkbox", { name: "Le jury rend une note (semestres pairs)" }));
+    await user.clear(within(form).getByLabelText("Coefficient"));
+    await user.type(within(form).getByLabelText("Coefficient"), "2");
+    await user.type(within(form).getByLabelText("Note minimale (facultative)"), "10");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+    expect(sent(calls, "/api/v1/departments/GEII/jury-grade", "PUT")).toEqual({ enabled: true, scale: 20, coefficient: 2, minimum: 10 });
+  });
+
+  it("test_le_jury_note_et_voit_l_avertissement", async () => {
+    const user = userEvent.setup();
+    const member = { ...referent, uuid: "t2", roles: [{ role: "jury_member", department: "GEII", scope_type: "jury", scope_id: "j1" }] } as Me;
+    const rule = { enabled: true, scale: 20, coefficient: 2, minimum: 10 };
+    const draft = { decision: "A" as const, grade: 8, warning: "Note et décision incohérentes : décision A avec une note inférieure à 10/20.", text: "", criteria: [], published_at: null, published_by: null, updated_at: past };
+    const base = final({ state: "submitted", submitted_at: past, can_edit: false, can_assess: true, grade_rule: rule });
+    const calls = mockApi(member, { final: { ...base, parts: [{ ...base.parts[0]!, assessment: draft }, base.parts[1]!] } });
+    renderAt("/pae-final/f1");
+    const form = await screen.findByRole("form", { name: "Évaluer : C2" });
+    expect(within(form).getByRole("note")).toHaveTextContent("décision A avec une note inférieure à 10/20");
+    const grade = within(form).getByLabelText("Note sur 20");
+    expect(grade).toHaveValue(8);
+    await user.clear(grade);
+    await user.type(grade, "12.5");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer le brouillon" }));
+    expect(posted(calls, "/api/v1/finals/f1/assess/")).toMatchObject({ part: 1, decision: "A", grade: 12.5 });
+  });
+
   it("test_l_etudiant_lit_l_evaluation_publiee", async () => {
     const assessment = {
       decision: "NA" as const,
@@ -554,6 +590,8 @@ describe("PAÉ final", () => {
       published_at: past,
       published_by: { uuid: "t2", first_name: "Paul", last_name: "Durand" },
       updated_at: past,
+      grade: 8.5,
+      warning: "",
     };
     const base = final({ state: "submitted", submitted_at: past, can_edit: false });
     mockApi(student, { final: { ...base, parts: [{ ...base.parts[0]!, assessment }, base.parts[1]!] } });
@@ -563,6 +601,7 @@ describe("PAÉ final", () => {
     expect(within(section).getByText("Justification : Non acquis")).toBeInTheDocument();
     expect(within(section).getByText("Comparer deux solutions.")).toBeInTheDocument();
     expect(within(section).getByText(/par Paul Durand/)).toBeInTheDocument();
+    expect(within(section).getByText("8,5")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Évaluation du jury, C4" })).not.toBeInTheDocument();
     expect(screen.queryByRole("form", { name: /Évaluer/ })).not.toBeInTheDocument();
   });

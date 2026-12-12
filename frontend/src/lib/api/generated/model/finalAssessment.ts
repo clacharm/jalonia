@@ -17,6 +17,10 @@ export interface FinalAssessment {
      * * `NA` - NA (non acquis)
      */
   readonly decision: FinalDecisionEnum;
+  /** @nullable */
+  readonly grade: number | null;
+  /** Note et décision incohérentes au regard de la note minimale. */
+  readonly warning: string;
   readonly text: string;
   readonly criteria: readonly FinalCriterionRating[];
   /** @nullable */

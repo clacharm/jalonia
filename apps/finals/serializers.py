@@ -18,6 +18,7 @@ from apps.traces.models import StoredFile, Trace
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
 from .access import can_unlock
+from .grading import incoherence
 from .jury import CRITERIA, is_block_snapshot, jury_view
 from .models import (
     FinalAssessment,
@@ -221,6 +222,20 @@ class AvailableProofSerializer(serializers.ModelSerializer[Proof]):
         read_only_fields = fields
 
 
+class JuryGradeSettingSerializer(serializers.Serializer[dict[str, Any]]):
+    """Note du jury dans le département : activée, barème (note maximale), coefficient, note minimale."""
+
+    enabled = serializers.BooleanField()
+    scale = serializers.IntegerField(min_value=1, max_value=1000, default=20)
+    coefficient = serializers.FloatField(min_value=0, max_value=100, default=1)
+    minimum = serializers.FloatField(min_value=0, allow_null=True, required=False, default=None)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs.get("minimum") is not None and attrs["minimum"] > attrs["scale"]:
+            raise serializers.ValidationError({"minimum": "La note minimale dépasse le barème."})
+        return attrs
+
+
 class FinalCriterionRatingSerializer(serializers.ModelSerializer[FinalCriterionRating]):
     class Meta:
         model = FinalCriterionRating
@@ -231,11 +246,18 @@ class FinalCriterionRatingSerializer(serializers.ModelSerializer[FinalCriterionR
 class FinalAssessmentSerializer(serializers.ModelSerializer[FinalAssessment]):
     criteria = serializers.SerializerMethodField()
     published_by = TraceOwnerSerializer(read_only=True, allow_null=True)
+    grade = serializers.FloatField(read_only=True, allow_null=True)
+    warning = serializers.SerializerMethodField(
+        help_text="Note et décision incohérentes au regard de la note minimale."
+    )
 
     class Meta:
         model = FinalAssessment
-        fields = ["decision", "text", "criteria", "published_at", "published_by", "updated_at"]
+        fields = ["decision", "grade", "warning", "text", "criteria", "published_at", "published_by", "updated_at"]
         read_only_fields = fields
+
+    def get_warning(self, assessment: FinalAssessment) -> str:
+        return incoherence(self.context.get("grade_rule"), assessment.decision, assessment.grade)
 
     @extend_schema_field(FinalCriterionRatingSerializer(many=True))
     def get_criteria(self, assessment: FinalAssessment) -> list[dict[str, Any]]:
@@ -335,6 +357,7 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     snapshot_at = serializers.SerializerMethodField(help_text="Date de la remise lue, pour un document remis.")
     can_assess = serializers.SerializerMethodField(help_text="Membre du jury de ce PAÉ final remis.")
     decides = serializers.SerializerMethodField(help_text="Semestre pair : le jury rend une décision A / NA.")
+    grade_rule = serializers.SerializerMethodField(help_text="Réglage de la note, si elle s'applique ; sinon null.")
 
     class Meta:
         model = FinalPortfolio
@@ -357,6 +380,7 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
             "snapshot_at",
             "can_assess",
             "decides",
+            "grade_rule",
         ]
         read_only_fields = fields
 
@@ -389,7 +413,21 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
         found = FinalAssessment.objects.filter(part__final=final).select_related("published_by")
         if not is_jury_member(self._user, final):
             found = found.filter(published_at__isnull=False)
-        return {a.part_id: dict(FinalAssessmentSerializer(a).data) for a in found.prefetch_related("criteria")}
+        context = {"grade_rule": self._grade_rule(final)}
+        return {
+            a.part_id: dict(FinalAssessmentSerializer(a, context=context).data)
+            for a in found.prefetch_related("criteria")
+        }
+
+    def _grade_rule(self, final: FinalPortfolio) -> dict[str, Any] | None:
+        from .assessment import grade_rule
+
+        return grade_rule(final)
+
+    @extend_schema_field(JuryGradeSettingSerializer(allow_null=True))
+    def get_grade_rule(self, final: FinalPortfolio) -> dict[str, Any] | None:
+        rule = self._grade_rule(final)
+        return None if rule is None else dict(JuryGradeSettingSerializer(rule).data)
 
     def get_can_assess(self, final: FinalPortfolio) -> bool:
         from .assessment import can_assess
@@ -604,6 +642,7 @@ class AssessSerializer(serializers.Serializer[dict[str, Any]]):
     criteria = CriterionRatingInputSerializer(many=True, required=False)
     decision = serializers.ChoiceField(choices=FinalAssessment.Decision.choices, allow_blank=True, required=False)
     text = serializers.CharField(allow_blank=True, required=False, max_length=10000, trim_whitespace=False)
+    grade = serializers.FloatField(allow_null=True, required=False)
 
 
 class PartRefSerializer(serializers.Serializer[dict[str, Any]]):

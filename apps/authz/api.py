@@ -23,6 +23,7 @@ UNSCOPED_VIEWS_ALLOWED: dict[str, str] = {
     "apps.organization.api.StudentImportView": "ne sert aucun modèle ; réservée au directeur des études du département",
     "apps.organization.api.StudentImportTemplateView": "modèle vide à remplir ; réservé au directeur des études",
     "apps.organization.api.MyGroupsView": "ne sert que les groupes suivis par l'utilisateur connecté lui-même",
+    "apps.finals.api.JuryGradeView": "réglage du département (aucun modèle) ; écriture réservée au directeur des études",
 }
 
 

@@ -9,6 +9,7 @@ import type { FinalEvent } from './finalEvent';
 import type { FinalPart } from './finalPart';
 import type { FinalPortfolioStateEnum } from './finalPortfolioStateEnum';
 import type { FinalRequestRef } from './finalRequestRef';
+import type { JuryGradeSetting } from './juryGradeSetting';
 import type { ReadFromEnum } from './readFromEnum';
 import type { TemplateEnum } from './templateEnum';
 import type { TraceOwner } from './traceOwner';
@@ -44,4 +45,6 @@ export interface FinalPortfolio {
   readonly can_assess: boolean;
   /** Semestre pair : le jury rend une décision A / NA. */
   readonly decides: boolean;
+  /** Réglage de la note, si elle s'applique ; sinon null. */
+  readonly grade_rule: JuryGradeSetting | null;
 }

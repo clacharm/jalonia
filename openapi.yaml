@@ -335,6 +335,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/SyncRun'
           description: ''
+  /api/v1/departments/{code}/jury-grade:
+    get:
+      operationId: v1_departments_jury_grade_retrieve
+      description: 'Note du jury du département : lue par tout rôle du département,
+        réglée par le directeur des études.'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JuryGradeSetting'
+          description: ''
+    put:
+      operationId: v1_departments_jury_grade_update
+      description: 'Note du jury du département : lue par tout rôle du département,
+        réglée par le directeur des études.'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JuryGradeSetting'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JuryGradeSetting'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JuryGradeSetting'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JuryGradeSetting'
+          description: ''
   /api/v1/departments/{code}/student-imports:
     post:
       operationId: v1_departments_student_imports_create
@@ -4013,6 +4068,10 @@ components:
         text:
           type: string
           maxLength: 10000
+        grade:
+          type: number
+          format: double
+          nullable: true
       required:
       - part
     Assessed:
@@ -4992,6 +5051,15 @@ components:
 
             * `A` - A (acquis)
             * `NA` - NA (non acquis)
+        grade:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        warning:
+          type: string
+          readOnly: true
+          description: Note et décision incohérentes au regard de la note minimale.
         text:
           type: string
           readOnly: true
@@ -5019,10 +5087,12 @@ components:
       required:
       - criteria
       - decision
+      - grade
       - published_at
       - published_by
       - text
       - updated_at
+      - warning
     FinalBlock:
       type: object
       properties:
@@ -5338,6 +5408,12 @@ components:
           type: boolean
           readOnly: true
           description: 'Semestre pair : le jury rend une décision A / NA.'
+        grade_rule:
+          allOf:
+          - $ref: '#/components/schemas/JuryGradeSetting'
+          nullable: true
+          readOnly: true
+          description: Réglage de la note, si elle s'applique ; sinon null.
       required:
       - can_assess
       - can_edit
@@ -5346,6 +5422,7 @@ components:
       - decides
       - events
       - extended_until
+      - grade_rule
       - is_open
       - parts
       - read_from
@@ -6211,6 +6288,31 @@ components:
       - student
       - submitted_at
       - uuid
+    JuryGradeSetting:
+      type: object
+      description: 'Note du jury dans le département : activée, barème (note maximale),
+        coefficient, note minimale.'
+      properties:
+        enabled:
+          type: boolean
+        scale:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 20
+        coefficient:
+          type: number
+          format: double
+          maximum: 100
+          minimum: 0
+          default: 1.0
+        minimum:
+          type: number
+          format: double
+          minimum: 0
+          nullable: true
+      required:
+      - enabled
     JuryMembers:
       type: object
       properties:
