@@ -101,3 +101,28 @@ class ShareLink(models.Model):
         from django.utils import timezone
 
         return self.revoked_at is None and self.expires_at > timezone.now()
+
+
+class SoftSkill(models.Model):
+    """Savoir-être de la grille complémentaire du département (spécification G9).
+
+    L'étudiant en étiquette ses traces ; ils ne servent qu'au portfolio entreprise, jamais à l'évaluation des AC.
+    """
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    department = models.ForeignKey("core.Department", on_delete=models.CASCADE, related_name="soft_skills")
+    name = models.CharField("nom", max_length=100)
+    description = models.TextField("description", blank=True, max_length=1000)
+    order = models.PositiveSmallIntegerField("ordre", default=0)
+    archived_at = models.DateTimeField("archivé le", null=True, blank=True)
+    traces = models.ManyToManyField("traces.Trace", blank=True, related_name="soft_skills", verbose_name="traces")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "savoir-être"
+        verbose_name_plural = "savoir-être"
+        ordering = ["order", "name"]
+        constraints = [models.UniqueConstraint(fields=["department", "name"], name="presentation_soft_skill_name")]
+
+    def __str__(self) -> str:
+        return f"{self.name} · {self.department}"

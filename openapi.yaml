@@ -3939,6 +3939,124 @@ paths:
               schema:
                 $ref: '#/components/schemas/Teachers'
           description: ''
+  /api/v1/soft-skills/:
+    get:
+      operationId: v1_soft_skills_list
+      description: |-
+        Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+        Pas de suppression : on archive.
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: Inclure les savoir-être archivés
+      - in: query
+        name: department
+        schema:
+          type: string
+        description: Code du département
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SoftSkill'
+          description: ''
+    post:
+      operationId: v1_soft_skills_create
+      description: |-
+        Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+        Pas de suppression : on archive.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoftSkill'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SoftSkill'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SoftSkill'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftSkill'
+          description: ''
+  /api/v1/soft-skills/{uuid}/:
+    get:
+      operationId: v1_soft_skills_retrieve
+      description: |-
+        Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+        Pas de suppression : on archive.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) savoir-être.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftSkill'
+          description: ''
+    patch:
+      operationId: v1_soft_skills_partial_update
+      description: |-
+        Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+        Pas de suppression : on archive.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) savoir-être.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSoftSkill'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSoftSkill'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSoftSkill'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftSkill'
+          description: ''
   /api/v1/sync-runs/:
     get:
       operationId: v1_sync_runs_list
@@ -4420,6 +4538,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TeamOverview'
+          description: ''
+  /api/v1/trace-soft-skills/{uuid}/:
+    get:
+      operationId: v1_trace_soft_skills_retrieve
+      description: 'Savoir-être d''une trace : lus par qui lit la trace, posés par
+        son propriétaire (règle ``change_trace``).'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) trace.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceSoftSkills'
+          description: ''
+    put:
+      operationId: v1_trace_soft_skills_update
+      description: 'Savoir-être d''une trace : lus par qui lit la trace, posés par
+        son propriétaire (règle ``change_trace``).'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) trace.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagSoftSkills'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TagSoftSkills'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TagSoftSkills'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceSoftSkills'
           description: ''
   /api/v1/traces/:
     get:
@@ -8324,6 +8501,37 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+    PatchedSoftSkill:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 1000
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre
+        archived:
+          type: boolean
+          writeOnly: true
+          description: Archiver ou désarchiver.
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Archivé le
     PatchedTask:
       type: object
       properties:
@@ -10049,6 +10257,60 @@ components:
       - title
       - url
       - uuid
+    SoftSkill:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 1000
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre
+        archived:
+          type: boolean
+          writeOnly: true
+          description: Archiver ou désarchiver.
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Archivé le
+      required:
+      - archived_at
+      - department
+      - name
+      - uuid
+    SoftSkillRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+        description:
+          type: string
+          readOnly: true
+      required:
+      - description
+      - name
+      - uuid
     SourceEnum:
       enum:
       - pn2027
@@ -10267,6 +10529,17 @@ components:
       - title
       - track
       - year
+    TagSoftSkills:
+      type: object
+      properties:
+        soft_skills:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+      required:
+      - soft_skills
     Task:
       type: object
       properties:
@@ -10884,6 +11157,23 @@ components:
       - code
       - text
       - uuid
+    TraceSoftSkills:
+      type: object
+      properties:
+        soft_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SoftSkillRef'
+          readOnly: true
+        available:
+          type: array
+          items:
+            $ref: '#/components/schemas/SoftSkillRef'
+          readOnly: true
+          description: Savoir-être proposés pour cette trace.
+      required:
+      - available
+      - soft_skills
     TraceUse:
       type: object
       description: Un usage de la trace comme preuve.

@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { UseAsProof } from "../components/pae/UseAsProof";
+import { TraceSoftSkills } from "../components/presentation/TraceSoftSkills";
 import { ContextForm } from "../components/traces/ContextForm";
 import { TraceLinks } from "../components/traces/TraceLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -167,6 +168,8 @@ export default function TracePage() {
       </section>
 
       <TraceLinks key={`liens-${t.uuid}`} trace={t} />
+
+      <TraceSoftSkills trace={t.uuid} editable={t.can_edit} />
 
       {(t.can_edit || t.uses.length > 0) && <UseAsProof trace={t} />}
 
