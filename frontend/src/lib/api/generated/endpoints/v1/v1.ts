@@ -23,6 +23,7 @@ import type {
 import type {
   AddBlock,
   AddImage,
+  Assess,
   Assessment,
   AssessmentWrite,
   BlockRef,
@@ -61,6 +62,7 @@ import type {
   PaginatedSituationList,
   PaginatedSyncRunList,
   PaginatedTraceList,
+  PartRef,
   PatchedAssessmentWrite,
   PatchedCompetenceEdit,
   PatchedComponentEdit,
@@ -3076,6 +3078,107 @@ export function useV1FinalsAddImageCreate<TData = Awaited<ReturnType<typeof v1Fi
 
 
 /**
+ * Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte.
+ */
+export const v1FinalsAssessCreate = (
+    uuid: string,
+    assess: Assess,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/assess/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: assess, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsAssessCreateQueryKey = (uuid: string,
+    assess?: Assess,) => {
+    return [
+    'POST', `/api/v1/finals/${uuid}/assess/`, assess
+    ] as const;
+    }
+
+
+export const getV1FinalsAssessCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    assess: Assess, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsAssessCreateQueryKey(uuid,assess);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsAssessCreate>>> = ({ signal }) => v1FinalsAssessCreate(uuid,assess, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsAssessCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsAssessCreate>>>
+export type V1FinalsAssessCreateQueryError = ErrorType<unknown>
+
+
+/** Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte. */
+export function useV1FinalsAssessCreate<TData = Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    assess: Assess, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsAssessCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsAssessCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte. */
+export function useV1FinalsAssessCreate<TData = Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    assess: Assess, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsAssessCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsAssessCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte. */
+export function useV1FinalsAssessCreate<TData = Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    assess: Assess, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Brouillon commun du jury pour une compétence : critères (niveau, axes), décision, texte. */
+export function useV1FinalsAssessCreate<TData = Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    assess: Assess, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsAssessCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsAssessCreateQueryOptions(uuid,assess,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Le PAÉ final tel que l'écran le montre (instantané s'il est remis), en document à télécharger.
  */
 export const v1FinalsExportRetrieve = (
@@ -3266,6 +3369,107 @@ export function useV1FinalsMoveBlockCreate<TData = Awaited<ReturnType<typeof v1F
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1FinalsMoveBlockCreateQueryOptions(uuid,moveBlock,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus.
+ */
+export const v1FinalsPublishAssessmentCreate = (
+    uuid: string,
+    partRef: PartRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/publish-assessment/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: partRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsPublishAssessmentCreateQueryKey = (uuid: string,
+    partRef?: PartRef,) => {
+    return [
+    'POST', `/api/v1/finals/${uuid}/publish-assessment/`, partRef
+    ] as const;
+    }
+
+
+export const getV1FinalsPublishAssessmentCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    partRef: PartRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsPublishAssessmentCreateQueryKey(uuid,partRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>> = ({ signal }) => v1FinalsPublishAssessmentCreate(uuid,partRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsPublishAssessmentCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>>
+export type V1FinalsPublishAssessmentCreateQueryError = ErrorType<unknown>
+
+
+/** Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus. */
+export function useV1FinalsPublishAssessmentCreate<TData = Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    partRef: PartRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus. */
+export function useV1FinalsPublishAssessmentCreate<TData = Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    partRef: PartRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus. */
+export function useV1FinalsPublishAssessmentCreate<TData = Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    partRef: PartRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publie l'évaluation d'une compétence : l'étudiant la voit ; elle ne se modifie plus. */
+export function useV1FinalsPublishAssessmentCreate<TData = Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    partRef: PartRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsPublishAssessmentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsPublishAssessmentCreateQueryOptions(uuid,partRef,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

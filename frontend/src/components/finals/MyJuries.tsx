@@ -34,7 +34,9 @@ export function MyJuries({ me }: { me: string }) {
                     fullName(f.student)
                   )}{" "}
                   <span className="text-slate-600">
-                    {f.readable && f.submitted_at ? `remis le ${new Date(f.submitted_at).toLocaleDateString("fr-FR")}` : "pas encore remis"}
+                    {f.readable && f.submitted_at
+                      ? `remis le ${new Date(f.submitted_at).toLocaleDateString("fr-FR")}, ${f.assessed}/${f.parts} compétence${f.parts > 1 ? "s" : ""} évaluée${f.assessed > 1 ? "s" : ""}`
+                      : "pas encore remis"}
                   </span>
                 </li>
               ))}

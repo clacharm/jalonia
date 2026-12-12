@@ -10,7 +10,7 @@ from rest_framework import serializers
 from apps.core.models import User
 from apps.core.serializers import UploadField
 from apps.organization.models import Semester
-from apps.pae.models import Proof
+from apps.pae.models import Level, Proof
 from apps.pae.serializers import ProofAnalysisSerializer
 from apps.pae.services import open_level, outcome_progress
 from apps.referentials.models import Competence, LearningOutcome
@@ -19,7 +19,17 @@ from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
 from .access import can_unlock
 from .jury import CRITERIA, is_block_snapshot, jury_view
-from .models import FinalBlock, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Jury, Template
+from .models import (
+    FinalAssessment,
+    FinalBlock,
+    FinalCriterionRating,
+    FinalEvent,
+    FinalPart,
+    FinalPortfolio,
+    FinalRequest,
+    Jury,
+    Template,
+)
 from .services import enrollment_for
 
 
@@ -211,6 +221,30 @@ class AvailableProofSerializer(serializers.ModelSerializer[Proof]):
         read_only_fields = fields
 
 
+class FinalCriterionRatingSerializer(serializers.ModelSerializer[FinalCriterionRating]):
+    class Meta:
+        model = FinalCriterionRating
+        fields = ["criterion", "level", "axes"]
+        read_only_fields = fields
+
+
+class FinalAssessmentSerializer(serializers.ModelSerializer[FinalAssessment]):
+    criteria = serializers.SerializerMethodField()
+    published_by = TraceOwnerSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = FinalAssessment
+        fields = ["decision", "text", "criteria", "published_at", "published_by", "updated_at"]
+        read_only_fields = fields
+
+    @extend_schema_field(FinalCriterionRatingSerializer(many=True))
+    def get_criteria(self, assessment: FinalAssessment) -> list[dict[str, Any]]:
+        """Dans l'ordre du PN."""
+        order = {c: i for i, c in enumerate(CRITERIA)}
+        ratings = sorted(assessment.criteria.all(), key=lambda r: order[r.criterion])
+        return list(FinalCriterionRatingSerializer(ratings, many=True).data)
+
+
 class FinalPartSerializer(serializers.ModelSerializer[FinalPart]):
     """Une partie : sa compétence, ses AC (niveau ouvert), ses blocs ; pour l'étudiant, ses preuves à insérer."""
 
@@ -219,10 +253,13 @@ class FinalPartSerializer(serializers.ModelSerializer[FinalPart]):
     outcomes = serializers.SerializerMethodField()
     available_proofs = serializers.SerializerMethodField()
     jury = serializers.SerializerMethodField()
+    assessment = serializers.SerializerMethodField(
+        help_text="Évaluation du jury : publiée, ou en brouillon pour les membres du jury ; null sinon."
+    )
 
     class Meta:
         model = FinalPart
-        fields = ["id", "competence", "order", "outcomes", "blocks", "available_proofs", "jury"]
+        fields = ["id", "competence", "order", "outcomes", "blocks", "available_proofs", "jury", "assessment"]
         read_only_fields = fields
 
     def to_representation(self, instance: FinalPart) -> dict[str, Any]:
@@ -233,6 +270,10 @@ class FinalPartSerializer(serializers.ModelSerializer[FinalPart]):
     @extend_schema_field(JuryPartSerializer)
     def get_jury(self, part: FinalPart) -> None:
         return None  # remplacée dans to_representation
+
+    @extend_schema_field(FinalAssessmentSerializer(allow_null=True))
+    def get_assessment(self, part: FinalPart) -> None:
+        return None  # posée par FinalPortfolioSerializer, qui sait qui lit
 
     @extend_schema_field(PartOutcomeSerializer(many=True))
     def get_outcomes(self, part: FinalPart) -> list[dict[str, Any]]:
@@ -292,6 +333,8 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
         help_text="snapshot : document remis, lu tel qu'à sa dernière remise ; live : état actuel."
     )
     snapshot_at = serializers.SerializerMethodField(help_text="Date de la remise lue, pour un document remis.")
+    can_assess = serializers.SerializerMethodField(help_text="Membre du jury de ce PAÉ final remis.")
+    decides = serializers.SerializerMethodField(help_text="Semestre pair : le jury rend une décision A / NA.")
 
     class Meta:
         model = FinalPortfolio
@@ -312,6 +355,8 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
             "can_unlock",
             "read_from",
             "snapshot_at",
+            "can_assess",
+            "decides",
         ]
         read_only_fields = fields
 
@@ -330,9 +375,31 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     @extend_schema_field(FinalPartSerializer(many=True))
     def get_parts(self, final: FinalPortfolio) -> list[dict[str, Any]]:
         if (submission := self._submission(final)) is not None:
-            return [{**part, "jury": jury_view(part)} for part in submission.snapshot["parts"]]
-        context = {**self.context, "final": final}
-        return list(FinalPartSerializer(final.parts.all(), many=True, context=context).data)
+            parts = [{**part, "jury": jury_view(part)} for part in submission.snapshot["parts"]]
+        else:
+            context = {**self.context, "final": final}
+            parts = list(FinalPartSerializer(final.parts.all(), many=True, context=context).data)
+        assessments = self._assessments(final)
+        return [{**part, "assessment": assessments.get(part["id"])} for part in parts]
+
+    def _assessments(self, final: FinalPortfolio) -> dict[int, dict[str, Any]]:
+        """Évaluations par partie : publiées pour tous les lecteurs, en brouillon pour les membres du jury."""
+        from .assessment import is_jury_member
+
+        found = FinalAssessment.objects.filter(part__final=final).select_related("published_by")
+        if not is_jury_member(self._user, final):
+            found = found.filter(published_at__isnull=False)
+        return {a.part_id: dict(FinalAssessmentSerializer(a).data) for a in found.prefetch_related("criteria")}
+
+    def get_can_assess(self, final: FinalPortfolio) -> bool:
+        from .assessment import can_assess
+
+        return can_assess(self._user, final)
+
+    def get_decides(self, final: FinalPortfolio) -> bool:
+        from .assessment import decides
+
+        return decides(final)
 
     @extend_schema_field(serializers.ChoiceField(choices=[("snapshot", "snapshot"), ("live", "live")]))
     def get_read_from(self, final: FinalPortfolio) -> str:
@@ -410,11 +477,19 @@ class JuryFinalSerializer(serializers.ModelSerializer[FinalPortfolio]):
 
     student = TraceOwnerSerializer(read_only=True)
     readable = serializers.SerializerMethodField(help_text="Remis : le jury peut le lire.")
+    parts = serializers.SerializerMethodField(help_text="Nombre de compétences du document.")
+    assessed = serializers.SerializerMethodField(help_text="Nombre de compétences dont l'évaluation est publiée.")
 
     class Meta:
         model = FinalPortfolio
-        fields = ["uuid", "student", "state", "submitted_at", "readable"]
+        fields = ["uuid", "student", "state", "submitted_at", "readable", "parts", "assessed"]
         read_only_fields = fields
+
+    def get_parts(self, final: FinalPortfolio) -> int:
+        return final.parts.count()
+
+    def get_assessed(self, final: FinalPortfolio) -> int:
+        return FinalAssessment.objects.filter(part__final=final, published_at__isnull=False).count()
 
     def get_readable(self, final: FinalPortfolio) -> bool:
         return final.state == FinalPortfolio.State.SUBMITTED
@@ -514,3 +589,22 @@ class FinalTargetSerializer(serializers.Serializer[dict[str, Any]]):
     semester = serializers.UUIDField()
     name = serializers.CharField()
     competences = FinalCompetenceSerializer(many=True)
+
+
+class CriterionRatingInputSerializer(serializers.Serializer[dict[str, Any]]):
+    criterion = serializers.ChoiceField(choices=FinalBlock.Criterion.choices)
+    level = serializers.ChoiceField(choices=Level.choices)
+    axes = serializers.ListField(
+        child=serializers.CharField(max_length=500, allow_blank=True), max_length=5, required=False, default=list
+    )
+
+
+class AssessSerializer(serializers.Serializer[dict[str, Any]]):
+    part = serializers.IntegerField()
+    criteria = CriterionRatingInputSerializer(many=True, required=False)
+    decision = serializers.ChoiceField(choices=FinalAssessment.Decision.choices, allow_blank=True, required=False)
+    text = serializers.CharField(allow_blank=True, required=False, max_length=10000, trim_whitespace=False)
+
+
+class PartRefSerializer(serializers.Serializer[dict[str, Any]]):
+    part = serializers.IntegerField()

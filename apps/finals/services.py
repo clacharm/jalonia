@@ -83,6 +83,7 @@ def snapshot(final: FinalPortfolio) -> dict[str, Any]:
     parts = FinalPartSerializer(final.parts.all(), many=True, context={"final": final}).data
     for part in parts:
         part.pop("jury", None)  # recalculée à la lecture (apps/finals/jury.py)
+        part.pop("assessment", None)  # l'évaluation du jury vit à part
     return {"template": final.template, "parts": json.loads(json.dumps(parts, cls=DjangoJSONEncoder))}
 
 

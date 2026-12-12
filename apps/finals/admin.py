@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Jury
+from .models import FinalAssessment, FinalCriterionRating, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Jury
 
 
 @admin.register(FinalRequest)
@@ -34,3 +34,15 @@ class JuryAdmin(admin.ModelAdmin[Jury]):
 
     list_display = ["name", "request", "deadline"]
     list_filter = ["department"]
+
+
+class FinalCriterionRatingInline(admin.TabularInline[FinalCriterionRating, FinalAssessment]):
+    model = FinalCriterionRating
+    extra = 0
+
+
+@admin.register(FinalAssessment)
+class FinalAssessmentAdmin(admin.ModelAdmin[FinalAssessment]):
+    list_display = ["part", "jury", "decision", "published_at"]
+    list_filter = ["decision"]
+    inlines = [FinalCriterionRatingInline]

@@ -820,6 +820,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/FinalPortfolio'
           description: ''
+  /api/v1/finals/{uuid}/assess/:
+    post:
+      operationId: v1_finals_assess_create
+      description: 'Brouillon commun du jury pour une compétence : critères (niveau,
+        axes), décision, texte.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assess'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
   /api/v1/finals/{uuid}/export/:
     get:
       operationId: v1_finals_export_retrieve
@@ -902,6 +938,42 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/MoveBlock'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/finals/{uuid}/publish-assessment/:
+    post:
+      operationId: v1_finals_publish_assessment_create
+      description: 'Publie l''évaluation d''une compétence : l''étudiant la voit ;
+        elle ne se modifie plus.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartRef'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartRef'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartRef'
         required: true
       security:
       - cookieAuth: []
@@ -3925,6 +3997,24 @@ components:
       required:
       - file
       - part
+    Assess:
+      type: object
+      properties:
+        part:
+          type: integer
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionRatingInput'
+        decision:
+          oneOf:
+          - $ref: '#/components/schemas/FinalDecisionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        text:
+          type: string
+          maxLength: 10000
+      required:
+      - part
     Assessed:
       type: object
       description: 'Une évaluation publiée d''un AC : niveau, date, lieu.'
@@ -4598,6 +4688,22 @@ components:
           maxLength: 5000
       required:
       - criterion
+    CriterionRatingInput:
+      type: object
+      properties:
+        criterion:
+          $ref: '#/components/schemas/FinalCriterionEnum'
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+        axes:
+          type: array
+          items:
+            type: string
+            maxLength: 500
+          maxItems: 5
+      required:
+      - criterion
+      - level
     DepartmentSummary:
       type: object
       properties:
@@ -4873,6 +4979,50 @@ components:
       required:
       - level
       - outcome
+    FinalAssessment:
+      type: object
+      properties:
+        decision:
+          allOf:
+          - $ref: '#/components/schemas/FinalDecisionEnum'
+          readOnly: true
+          title: Décision
+          description: |-
+            Vide en semestre impair.
+
+            * `A` - A (acquis)
+            * `NA` - NA (non acquis)
+        text:
+          type: string
+          readOnly: true
+          title: Texte du jury
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalCriterionRating'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+        published_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - criteria
+      - decision
+      - published_at
+      - published_by
+      - text
+      - updated_at
     FinalBlock:
       type: object
       properties:
@@ -4986,6 +5136,34 @@ components:
         * `justification` - Justification
         * `critical` - Retour critique
         * `adaptation` - Capacité d'adaptation
+    FinalCriterionRating:
+      type: object
+      properties:
+        criterion:
+          allOf:
+          - $ref: '#/components/schemas/FinalCriterionEnum'
+          readOnly: true
+          title: Critère
+        level:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          readOnly: true
+          title: Niveau
+        axes:
+          readOnly: true
+          title: Axes d'amélioration
+      required:
+      - axes
+      - criterion
+      - level
+    FinalDecisionEnum:
+      enum:
+      - A
+      - NA
+      type: string
+      description: |-
+        * `A` - A (acquis)
+        * `NA` - NA (non acquis)
     FinalEvent:
       type: object
       properties:
@@ -5060,7 +5238,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/JuryPart'
           readOnly: true
+        assessment:
+          allOf:
+          - $ref: '#/components/schemas/FinalAssessment'
+          nullable: true
+          readOnly: true
+          description: 'Évaluation du jury : publiée, ou en brouillon pour les membres
+            du jury ; null sinon.'
       required:
+      - assessment
       - available_proofs
       - blocks
       - competence
@@ -5144,10 +5330,20 @@ components:
           nullable: true
           readOnly: true
           description: Date de la remise lue, pour un document remis.
+        can_assess:
+          type: boolean
+          readOnly: true
+          description: Membre du jury de ce PAÉ final remis.
+        decides:
+          type: boolean
+          readOnly: true
+          description: 'Semestre pair : le jury rend une décision A / NA.'
       required:
+      - can_assess
       - can_edit
       - can_unlock
       - deadline
+      - decides
       - events
       - extended_until
       - is_open
@@ -5999,7 +6195,17 @@ components:
           type: boolean
           readOnly: true
           description: 'Remis : le jury peut le lire.'
+        parts:
+          type: integer
+          readOnly: true
+          description: Nombre de compétences du document.
+        assessed:
+          type: integer
+          readOnly: true
+          description: Nombre de compétences dont l'évaluation est publiée.
       required:
+      - assessed
+      - parts
       - readable
       - state
       - student
@@ -6737,6 +6943,13 @@ components:
       - level
       - text
       - uuid
+    PartRef:
+      type: object
+      properties:
+        part:
+          type: integer
+      required:
+      - part
     PatchedAssessmentWrite:
       type: object
       description: Création et modification d'un brouillon. Les listes fournies remplacent

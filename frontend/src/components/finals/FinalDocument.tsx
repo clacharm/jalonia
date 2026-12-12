@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 
 import { v1FinalsSetTemplateCreate, v1FinalsSubmitCreate, v1FinalsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
 import type { FinalPortfolio, TemplateEnum } from "../../lib/api/generated/model";
@@ -9,6 +9,7 @@ import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "../../lib/ui";
 import { FinalPartView } from "./FinalPartView";
 import { JuryPartView } from "./JuryPartView";
+import { PartAssessment } from "./PartAssessment";
 import { UnlockForm } from "./UnlockForm";
 import { useFinalAction } from "./useFinalAction";
 
@@ -171,11 +172,16 @@ export function FinalDocument({ final, showStudent = false }: { final: FinalPort
       )}
       <PresentationSwitch value={presentation} onChange={setPresentation} />
       <Exports final={final} presentation={presentation} />
-      {presentation === "jury"
-        ? final.parts.map((part) => <JuryPartView key={part.id} part={part} atSubmission={final.read_from === "snapshot"} />)
-        : final.parts.map((part) => (
-            <FinalPartView key={part.id} final={final.uuid} part={part} template={final.template} editable={final.can_edit} />
-          ))}
+      {final.parts.map((part) => (
+        <Fragment key={part.id}>
+          {presentation === "jury" ? (
+            <JuryPartView part={part} atSubmission={final.read_from === "snapshot"} />
+          ) : (
+            <FinalPartView final={final.uuid} part={part} template={final.template} editable={final.can_edit} />
+          )}
+          <PartAssessment final={final} part={part} />
+        </Fragment>
+      ))}
       {final.can_edit && <Submit final={final} />}
       {final.can_unlock &&
         (unlocking ? (

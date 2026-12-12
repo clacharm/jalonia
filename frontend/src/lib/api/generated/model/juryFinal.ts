@@ -19,4 +19,8 @@ export interface JuryFinal {
   readonly submitted_at: string | null;
   /** Remis : le jury peut le lire. */
   readonly readable: boolean;
+  /** Nombre de compétences du document. */
+  readonly parts: number;
+  /** Nombre de compétences dont l'évaluation est publiée. */
+  readonly assessed: number;
 }

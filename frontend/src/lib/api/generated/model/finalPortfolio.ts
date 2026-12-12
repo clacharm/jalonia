@@ -40,4 +40,8 @@ export interface FinalPortfolio {
      * @nullable
      */
   readonly snapshot_at: string | null;
+  /** Membre du jury de ce PAÉ final remis. */
+  readonly can_assess: boolean;
+  /** Semestre pair : le jury rend une décision A / NA. */
+  readonly decides: boolean;
 }
