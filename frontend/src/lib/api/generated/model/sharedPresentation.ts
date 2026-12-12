@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SharedCompetence } from './sharedCompetence';
+import type { SharedSoftSkill } from './sharedSoftSkill';
 
 export interface SharedPresentation {
   title: string;
@@ -14,4 +15,5 @@ export interface SharedPresentation {
   intro: string;
   expires_at: string;
   competences: SharedCompetence[];
+  soft_skills: SharedSoftSkill[];
 }

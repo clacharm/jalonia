@@ -12,7 +12,7 @@ import secrets
 from datetime import timedelta
 from typing import Any
 
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import Http404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -21,7 +21,8 @@ from apps.core.models import User
 from apps.pae.models import Proof
 from apps.traces.models import StoredFile
 
-from .models import PresentationPortfolio, ShareLink
+from . import soft_skills
+from .models import PresentationPortfolio, PresentationSoftSkillItem, ShareLink
 
 MAX_DAYS = 90
 DEFAULT_DAYS = 30
@@ -72,18 +73,37 @@ def count_view(link: ShareLink) -> None:
 
 
 def shown_file(link: ShareLink, sha: str) -> StoredFile:
-    """Un fichier montré par un élément dont la preuve est validée, d'une trace non supprimée ; 404 sinon.
+    """Un fichier montré, d'une trace non supprimée, par un élément dont la preuve est validée ou par un
+    savoir-être que la trace porte encore ; 404 sinon.
 
-    Toutes les conditions dans un seul ``filter`` : elles portent sur la même ligne de jointure."""
-    stored = StoredFile.objects.filter(
-        sha256=sha,
-        trace_files__presentation_items__portfolio=link.portfolio_id,
-        trace_files__presentation_items__proof__state=Proof.State.VALIDATED,
-        trace_files__trace__deleted_at__isnull=True,
-    ).first()
+    Chaque branche dans une seule condition : elles portent sur la même ligne de jointure."""
+    shown_soft_skills = soft_skills.shown(PresentationSoftSkillItem.objects.filter(portfolio=link.portfolio_id))
+    stored = (
+        StoredFile.objects.filter(sha256=sha)
+        .filter(
+            Q(
+                trace_files__presentation_items__portfolio=link.portfolio_id,
+                trace_files__presentation_items__proof__state=Proof.State.VALIDATED,
+                trace_files__trace__deleted_at__isnull=True,
+            )
+            | Q(
+                trace_files__presentation_soft_skill_items__in=shown_soft_skills,
+                trace_files__trace__deleted_at__isnull=True,
+            )
+        )
+        .first()
+    )
     if stored is None:
         raise Http404
     return stored
+
+
+def _shared_item(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "title": item["title"],
+        "text": item["text"],
+        "files": [{k: f[k] for k in ("sha256", "mime", "caption")} for f in item["files"]],
+    }
 
 
 def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
@@ -97,17 +117,17 @@ def public_document(data: dict[str, Any], link: ShareLink) -> dict[str, Any]:
         "competences": [
             {
                 "name": group["competence"]["name"] or group["competence"]["short_name"],
-                "items": [
-                    {
-                        "title": item["title"],
-                        "text": item["text"],
-                        "files": [{k: f[k] for k in ("sha256", "mime", "caption")} for f in item["files"]],
-                    }
-                    for item in group["items"]
-                    if item["validated"]
-                ],
+                "items": [_shared_item(item) for item in group["items"] if item["validated"]],
             }
             for group in data["competences"]
             if any(item["validated"] for item in group["items"])
+        ],
+        "soft_skills": [
+            {
+                "name": group["soft_skill"]["name"],
+                "items": [_shared_item(item) for item in group["items"] if item["shown"]],
+            }
+            for group in data["soft_skills"]
+            if any(item["shown"] for item in group["items"])
         ],
     }

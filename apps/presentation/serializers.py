@@ -13,7 +13,15 @@ from apps.finals.serializers import FinalCompetenceSerializer
 from apps.pae.models import Proof
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
-from .models import PresentationComment, PresentationItem, PresentationPortfolio, ShareLink, SoftSkill
+from . import soft_skills
+from .models import (
+    PresentationComment,
+    PresentationItem,
+    PresentationPortfolio,
+    PresentationSoftSkillItem,
+    ShareLink,
+    SoftSkill,
+)
 from .services import can_comment, proof_files, validated_proofs, visible_files
 
 
@@ -66,6 +74,52 @@ class PresentableProofSerializer(serializers.ModelSerializer[Proof]):
         read_only_fields = fields
 
 
+class SoftSkillRefSerializer(serializers.ModelSerializer[SoftSkill]):
+    class Meta:
+        model = SoftSkill
+        fields = ["uuid", "name", "description"]
+        read_only_fields = fields
+
+
+class PresentationSoftSkillItemSerializer(serializers.ModelSerializer[PresentationSoftSkillItem]):
+    trace = serializers.UUIDField(source="trace_id", read_only=True)
+    shown = serializers.SerializerMethodField(
+        help_text="La trace existe et porte encore ce savoir-être : l'élément est montré à un recruteur."
+    )
+    files = TraceFileSerializer(many=True, read_only=True)
+    available_files = TraceFileSerializer(
+        many=True, read_only=True, required=False, help_text="Fichiers de la trace, pour l'étudiant seulement."
+    )
+
+    class Meta:
+        model = PresentationSoftSkillItem
+        fields = ["id", "trace", "shown", "title", "text", "files", "available_files"]
+        read_only_fields = fields
+
+    def get_shown(self, item: PresentationSoftSkillItem) -> bool:
+        return item.pk in self.context.get("shown", set())
+
+    def to_representation(self, item: PresentationSoftSkillItem) -> dict[str, Any]:
+        data = super().to_representation(item)
+        if self.context.get("owner"):
+            data["available_files"] = TraceFileSerializer(visible_files().filter(trace=item.trace_id), many=True).data
+        else:
+            data.pop("available_files", None)
+        return data
+
+
+class PresentationSoftSkillGroupSerializer(serializers.Serializer[dict[str, Any]]):
+    soft_skill = SoftSkillRefSerializer()
+    items = PresentationSoftSkillItemSerializer(many=True)
+
+
+class TaggedTraceSerializer(serializers.Serializer[Any]):
+    soft_skill = serializers.UUIDField(source="softskill_id")
+    soft_skill_name = serializers.CharField(source="softskill.name")
+    trace = serializers.UUIDField(source="trace_id")
+    title = serializers.CharField(source="trace.title")
+
+
 class ShareLinkSerializer(serializers.ModelSerializer[ShareLink]):
     active = serializers.BooleanField(source="is_active", read_only=True)
 
@@ -89,6 +143,10 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
     available_proofs = serializers.SerializerMethodField(
         help_text="Preuves validées pas encore utilisées ; pour l'étudiant seulement."
     )
+    soft_skills = serializers.SerializerMethodField(help_text="Traces montrées par savoir-être, ordre de la grille.")
+    available_soft_skill_traces = serializers.SerializerMethodField(
+        help_text="Traces étiquetées pas encore ajoutées, par savoir-être ; pour l'étudiant seulement."
+    )
     can_edit = serializers.SerializerMethodField()
     can_comment = serializers.SerializerMethodField(help_text="Lecteur de l'équipe : peut commenter les éléments.")
     links = ShareLinkSerializer(many=True, read_only=True, help_text="Liens de partage ; pour l'étudiant seulement.")
@@ -102,6 +160,8 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
             "intro",
             "competences",
             "available_proofs",
+            "soft_skills",
+            "available_soft_skill_traces",
             "can_edit",
             "can_comment",
             "links",
@@ -146,10 +206,35 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
         used = presentation.items.values("proof")
         return list(PresentableProofSerializer(validated_proofs(presentation).exclude(pk__in=used), many=True).data)
 
+    @extend_schema_field(PresentationSoftSkillGroupSerializer(many=True))
+    def get_soft_skills(self, presentation: PresentationPortfolio) -> list[dict[str, Any]]:
+        items = sorted(
+            presentation.soft_skill_items.select_related("soft_skill").prefetch_related(
+                Prefetch("files", queryset=visible_files())
+            ),
+            key=lambda it: (it.soft_skill.order, it.soft_skill.name, it.order, it.pk),
+        )
+        shown = set(soft_skills.shown(presentation.soft_skill_items.all()).values_list("pk", flat=True))
+        context = {"owner": self.get_can_edit(presentation), "shown": shown}
+        return [
+            {
+                "soft_skill": SoftSkillRefSerializer(soft_skill).data,
+                "items": PresentationSoftSkillItemSerializer(list(group), many=True, context=context).data,
+            }
+            for soft_skill, group in groupby(items, key=lambda it: it.soft_skill)
+        ]
+
+    @extend_schema_field(TaggedTraceSerializer(many=True))
+    def get_available_soft_skill_traces(self, presentation: PresentationPortfolio) -> list[dict[str, Any]]:
+        used = set(presentation.soft_skill_items.values_list("soft_skill_id", "trace_id"))
+        tags = [t for t in soft_skills.tagged_traces(presentation) if (t.softskill_id, t.trace_id) not in used]
+        return list(TaggedTraceSerializer(tags, many=True).data)
+
     def to_representation(self, presentation: PresentationPortfolio) -> dict[str, Any]:
         data = super().to_representation(presentation)
         if not data["can_edit"]:
             data.pop("available_proofs", None)
+            data.pop("available_soft_skill_traces", None)
             data.pop("links", None)
         return data
 
@@ -160,6 +245,11 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
 
 class ProofRefSerializer(serializers.Serializer[dict[str, Any]]):
     proof = serializers.UUIDField()
+
+
+class SoftSkillTraceRefSerializer(serializers.Serializer[dict[str, Any]]):
+    soft_skill = serializers.UUIDField()
+    trace = serializers.UUIDField()
 
 
 class ItemRefSerializer(serializers.Serializer[dict[str, Any]]):
@@ -216,13 +306,6 @@ class SoftSkillSerializer(serializers.ModelSerializer[SoftSkill]):
             current = self.instance.archived_at if self.instance else None
             attrs["archived_at"] = (current or timezone.now()) if archived else None
         return attrs
-
-
-class SoftSkillRefSerializer(serializers.ModelSerializer[SoftSkill]):
-    class Meta:
-        model = SoftSkill
-        fields = ["uuid", "name", "description"]
-        read_only_fields = fields
 
 
 class TraceSoftSkillsSerializer(serializers.Serializer[dict[str, Any]]):

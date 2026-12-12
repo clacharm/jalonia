@@ -64,6 +64,23 @@ export default function SharedPresentationPage() {
               ))}
             </section>
           ))}
+          {shared.data.soft_skills.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="border-b-2 border-vernis font-display text-xl font-semibold text-vernis">Savoir-être</h2>
+              {shared.data.soft_skills.map((s) => (
+                <div key={s.name} className="space-y-3">
+                  <h3 className="font-semibold text-vernis">{s.name}</h3>
+                  {s.items.map((item, i) => (
+                    <article key={i} className="space-y-2">
+                      <h4 className="font-semibold">{item.title}</h4>
+                      {item.text && <p className="whitespace-pre-line">{item.text}</p>}
+                      {item.files.length > 0 && <div className="flex flex-wrap gap-3">{item.files.map(file)}</div>}
+                    </article>
+                  ))}
+                </div>
+              ))}
+            </section>
+          )}
           <footer className="text-sm text-slate-600">
             Portfolio partagé depuis Praxeo · lien valable jusqu'au {formatDeadline(shared.data.expires_at)}.
           </footer>

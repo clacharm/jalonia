@@ -1,0 +1,6 @@
+<article>
+    {% if level == "h4" %}<h4>{{ item.title }}</h4>{% else %}<h3>{{ item.title }}</h3>{% endif %}
+    {% if item.text %}<p class="pre">{{ item.text }}</p>{% endif %}
+    {% for image in item.images %}{% if with_images %}<figure><img src="{{ image.src }}" alt="{{ image.caption }}">{% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}</figure>{% else %}<p class="files">Image : {{ image.caption|default:"sans légende" }}</p>{% endif %}{% endfor %}
+    {% if item.others %}<p class="files">Fichiers joints : {{ item.others|join:", " }}</p>{% endif %}
+  </article>

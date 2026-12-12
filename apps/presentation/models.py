@@ -126,3 +126,32 @@ class SoftSkill(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} · {self.department}"
+
+
+class PresentationSoftSkillItem(models.Model):
+    """Une trace étiquetée d'un savoir-être, reformulée pour un recruteur (spécification G9).
+
+    Montrée seulement tant que la trace n'est pas supprimée et porte encore ce savoir-être."""
+
+    portfolio = models.ForeignKey(PresentationPortfolio, on_delete=models.CASCADE, related_name="soft_skill_items")
+    soft_skill = models.ForeignKey(SoftSkill, on_delete=models.CASCADE, related_name="presentation_items")
+    trace = models.ForeignKey("traces.Trace", on_delete=models.CASCADE, related_name="presentation_soft_skill_items")
+    title = models.CharField("titre reformulé", max_length=200)
+    text = models.TextField("texte reformulé", blank=True, max_length=10000)
+    files = models.ManyToManyField(
+        TraceFile, blank=True, related_name="presentation_soft_skill_items", verbose_name="fichiers"
+    )
+    order = models.PositiveSmallIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "savoir-être du portfolio entreprise"
+        verbose_name_plural = "savoir-être du portfolio entreprise"
+        ordering = ["order", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["portfolio", "soft_skill", "trace"], name="presentation_one_soft_skill_item_per_trace"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.title

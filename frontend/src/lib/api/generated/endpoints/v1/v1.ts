@@ -110,6 +110,7 @@ import type {
   SharedPresentation,
   Situation,
   SoftSkill,
+  SoftSkillTraceRef,
   StudentImportRequest,
   SyncRequest,
   SyncRun,
@@ -7776,6 +7777,107 @@ export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeo
 
 
 /**
+ * Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler.
+ */
+export const v1PresentationsAddSoftSkillItemCreate = (
+    uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/add-soft-skill-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: softSkillTraceRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsAddSoftSkillItemCreateQueryKey = (uuid: string,
+    softSkillTraceRef?: SoftSkillTraceRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/add-soft-skill-item/`, softSkillTraceRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsAddSoftSkillItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsAddSoftSkillItemCreateQueryKey(uuid,softSkillTraceRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>> = ({ signal }) => v1PresentationsAddSoftSkillItemCreate(uuid,softSkillTraceRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsAddSoftSkillItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>>
+export type V1PresentationsAddSoftSkillItemCreateQueryError = ErrorType<unknown>
+
+
+/** Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler. */
+export function useV1PresentationsAddSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler. */
+export function useV1PresentationsAddSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler. */
+export function useV1PresentationsAddSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Montre une de ses traces étiquetées pour ce savoir-être ; son titre est repris, à reformuler. */
+export function useV1PresentationsAddSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    softSkillTraceRef: SoftSkillTraceRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsAddSoftSkillItemCreateQueryOptions(uuid,softSkillTraceRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler.
  */
 export const v1PresentationsCommentCreate = (
@@ -7877,7 +7979,7 @@ export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeo
 
 
 /**
- * Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire.
+ * Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris.
  */
 export const v1PresentationsExportRetrieve = (
     uuid: string,
@@ -7928,7 +8030,7 @@ export type V1PresentationsExportRetrieveQueryResult = NonNullable<Awaited<Retur
 export type V1PresentationsExportRetrieveQueryError = ErrorType<V1PresentationsExportRetrieve503>
 
 
-/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris. */
 export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
  uuid: string,
     params: undefined |  V1PresentationsExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>> & Pick<
@@ -7940,7 +8042,7 @@ export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris. */
 export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
  uuid: string,
     params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>> & Pick<
@@ -7952,13 +8054,13 @@ export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris. */
 export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
  uuid: string,
     params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire ; savoir-être montrés compris. */
 export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
  uuid: string,
     params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
@@ -8079,6 +8181,107 @@ export function useV1PresentationsMoveItemCreate<TData = Awaited<ReturnType<type
 
 
 /**
+ * Déplace l'élément dans son savoir-être.
+ */
+export const v1PresentationsMoveSoftSkillItemCreate = (
+    uuid: string,
+    moveItem: MoveItem,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/move-soft-skill-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: moveItem, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsMoveSoftSkillItemCreateQueryKey = (uuid: string,
+    moveItem?: MoveItem,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/move-soft-skill-item/`, moveItem
+    ] as const;
+    }
+
+
+export const getV1PresentationsMoveSoftSkillItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsMoveSoftSkillItemCreateQueryKey(uuid,moveItem);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>> = ({ signal }) => v1PresentationsMoveSoftSkillItemCreate(uuid,moveItem, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsMoveSoftSkillItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>>
+export type V1PresentationsMoveSoftSkillItemCreateQueryError = ErrorType<unknown>
+
+
+/** Déplace l'élément dans son savoir-être. */
+export function useV1PresentationsMoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans son savoir-être. */
+export function useV1PresentationsMoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans son savoir-être. */
+export function useV1PresentationsMoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans son savoir-être. */
+export function useV1PresentationsMoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsMoveSoftSkillItemCreateQueryOptions(uuid,moveItem,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
  * et le directeur des études les lisent.
  */
@@ -8181,6 +8384,120 @@ export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PresentationsRemoveItemCreateQueryOptions(uuid,itemRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsRemoveSoftSkillItemCreate = (
+    uuid: string,
+    itemRef: ItemRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/remove-soft-skill-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsRemoveSoftSkillItemCreateQueryKey = (uuid: string,
+    itemRef?: ItemRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/remove-soft-skill-item/`, itemRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsRemoveSoftSkillItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsRemoveSoftSkillItemCreateQueryKey(uuid,itemRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>> = ({ signal }) => v1PresentationsRemoveSoftSkillItemCreate(uuid,itemRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsRemoveSoftSkillItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>>
+export type V1PresentationsRemoveSoftSkillItemCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsRemoveSoftSkillItemCreateQueryOptions(uuid,itemRef,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -8598,6 +8915,107 @@ export function useV1PresentationsUpdateItemCreate<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PresentationsUpdateItemCreateQueryOptions(uuid,updateItem,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Titre et texte reformulés, fichiers de la trace à montrer.
+ */
+export const v1PresentationsUpdateSoftSkillItemCreate = (
+    uuid: string,
+    updateItem: UpdateItem,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/update-soft-skill-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: updateItem, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsUpdateSoftSkillItemCreateQueryKey = (uuid: string,
+    updateItem?: UpdateItem,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/update-soft-skill-item/`, updateItem
+    ] as const;
+    }
+
+
+export const getV1PresentationsUpdateSoftSkillItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsUpdateSoftSkillItemCreateQueryKey(uuid,updateItem);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>> = ({ signal }) => v1PresentationsUpdateSoftSkillItemCreate(uuid,updateItem, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsUpdateSoftSkillItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>>
+export type V1PresentationsUpdateSoftSkillItemCreateQueryError = ErrorType<unknown>
+
+
+/** Titre et texte reformulés, fichiers de la trace à montrer. */
+export function useV1PresentationsUpdateSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la trace à montrer. */
+export function useV1PresentationsUpdateSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la trace à montrer. */
+export function useV1PresentationsUpdateSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la trace à montrer. */
+export function useV1PresentationsUpdateSoftSkillItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateSoftSkillItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsUpdateSoftSkillItemCreateQueryOptions(uuid,updateItem,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

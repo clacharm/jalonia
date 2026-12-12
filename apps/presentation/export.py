@@ -1,7 +1,8 @@
 """Export du portfolio entreprise : document autonome en HTML, Markdown ou PDF, pour un recruteur.
 
 La matière est celle que sérialise ``PresentationSerializer`` ; on n'exporte que ce qu'un recruteur doit lire :
-ni code d'AC, ni SAÉ, ni commentaire de l'équipe, ni élément dont la preuve n'est plus validée.
+ni code d'AC, ni SAÉ, ni commentaire de l'équipe, ni élément dont la preuve n'est plus validée,
+ni trace qui ne porte plus le savoir-être sous lequel elle est montrée.
 """
 
 from __future__ import annotations
@@ -34,6 +35,16 @@ def _exported(data: dict[str, Any]) -> list[dict[str, Any]]:
     return groups
 
 
+def _shown_soft_skills(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Savoir-être et leurs éléments montrés (trace existante, étiquette toujours posée)."""
+    groups = []
+    for group in data.get("soft_skills", []):
+        items = [item for item in group["items"] if item["shown"]]
+        if items:
+            groups.append({"soft_skill": group["soft_skill"], "items": items})
+    return groups
+
+
 def _image(file: dict[str, Any]) -> bool:
     return str(file["mime"]).startswith("image/")
 
@@ -47,27 +58,36 @@ def _assets(stored: dict[str, StoredFile]) -> list[Asset]:
     return assets
 
 
+def _item(item: dict[str, Any], stored: dict[str, StoredFile]) -> dict[str, Any]:
+    files = item["files"]
+    images = [
+        {"src": f"{f['sha256']}.{stored[f['sha256']].extension}", "caption": f["caption"]}
+        for f in files
+        if _image(f) and f["sha256"] in stored
+    ]
+    others = [f["caption"] or "fichier joint" for f in files if not _image(f)]
+    return {"title": item["title"], "text": item["text"].strip(), "images": images, "others": others}
+
+
 def presentation_document(data: dict[str, Any], stored: dict[str, StoredFile]) -> dict[str, Any]:
     student = data["student"]
-    competences = []
-    for group in _exported(data):
-        competence = group["competence"]
-        items = []
-        for item in group["items"]:
-            files = item["files"]
-            images = [
-                {"src": f"{f['sha256']}.{stored[f['sha256']].extension}", "caption": f["caption"]}
-                for f in files
-                if _image(f) and f["sha256"] in stored
-            ]
-            others = [f["caption"] or "fichier joint" for f in files if not _image(f)]
-            items.append({"title": item["title"], "text": item["text"].strip(), "images": images, "others": others})
-        competences.append({"name": competence["name"] or competence["short_name"], "items": items})
+    competences = [
+        {
+            "name": group["competence"]["name"] or group["competence"]["short_name"],
+            "items": [_item(item, stored) for item in group["items"]],
+        }
+        for group in _exported(data)
+    ]
+    soft_skills = [
+        {"name": group["soft_skill"]["name"], "items": [_item(item, stored) for item in group["items"]]}
+        for group in _shown_soft_skills(data)
+    ]
     return {
         "title": data["title"],
         "student": f"{student['first_name']} {student['last_name']}".strip(),
         "intro": (data.get("intro") or "").strip(),
         "competences": competences,
+        "soft_skills": soft_skills,
         "exported_on": timezone.localdate().strftime("%d/%m/%Y"),
     }
 
@@ -75,7 +95,8 @@ def presentation_document(data: dict[str, Any], stored: dict[str, StoredFile]) -
 def render_presentation(data: dict[str, Any], kind: str) -> tuple[str | bytes, str, str]:
     """(contenu, type MIME, nom de fichier). Lève ``PdfUnavailable`` si le PDF ne peut pas être produit."""
     template, content_type, extension = FORMATS[kind]
-    shas = {f["sha256"] for g in _exported(data) for i in g["items"] for f in i["files"] if _image(f)}
+    groups = [*_exported(data), *_shown_soft_skills(data)]
+    shas = {f["sha256"] for g in groups for i in g["items"] for f in i["files"] if _image(f)}
     stored = {s.sha256: s for s in StoredFile.objects.filter(sha256__in=shas)}
     document = presentation_document(data, stored)
     pdf = kind == "pdf"

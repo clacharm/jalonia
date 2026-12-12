@@ -23,6 +23,9 @@ def scope_presentations(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
 
 
 def presentation_file_referent(user: User, stored: StoredFile) -> bool:
-    """Fichiers montrés dans un portfolio entreprise : lisibles par qui le lit (pas les autres fichiers de la preuve)."""
-    shown = PresentationPortfolio.objects.filter(items__files__stored_file=stored)
+    """Fichiers montrés dans un portfolio entreprise : lisibles par qui le lit (pas les autres fichiers de la preuve
+    ni de la trace)."""
+    shown = PresentationPortfolio.objects.filter(
+        Q(items__files__stored_file=stored) | Q(soft_skill_items__files__stored_file=stored)
+    )
     return bool(scope_presentations(user, shown).exists())
