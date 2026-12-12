@@ -1,11 +1,13 @@
 from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from .api import PresentationViewSet
+from .api import PresentationViewSet, SoftSkillViewSet, TraceSoftSkillViewSet
 from .public import SharedExportView, SharedFileView, SharedPresentationView, SharedThumbnailView
 
 router = SimpleRouter()
 router.register("presentations", PresentationViewSet, basename="presentation")
+router.register("soft-skills", SoftSkillViewSet, basename="soft-skill")
+router.register("trace-soft-skills", TraceSoftSkillViewSet, basename="trace-soft-skill")
 
 urlpatterns = [
     path("shared/<str:token>/", SharedPresentationView.as_view(), name="shared-presentation"),

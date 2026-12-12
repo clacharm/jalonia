@@ -4,15 +4,16 @@ from itertools import groupby
 from typing import Any
 
 from django.db.models import Prefetch
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.core.models import User
+from apps.core.models import Department, User
 from apps.finals.serializers import FinalCompetenceSerializer
 from apps.pae.models import Proof
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
-from .models import PresentationComment, PresentationItem, PresentationPortfolio, ShareLink
+from .models import PresentationComment, PresentationItem, PresentationPortfolio, ShareLink, SoftSkill
 from .services import can_comment, proof_files, validated_proofs, visible_files
 
 
@@ -196,3 +197,38 @@ class ShareSerializer(serializers.Serializer[dict[str, Any]]):
 
 class LinkRefSerializer(serializers.Serializer[dict[str, Any]]):
     link = serializers.UUIDField()
+
+
+class SoftSkillSerializer(serializers.ModelSerializer[SoftSkill]):
+    department = serializers.SlugRelatedField[Department](slug_field="code", queryset=Department.objects.all())
+    archived = serializers.BooleanField(write_only=True, required=False, help_text="Archiver ou désarchiver.")
+
+    class Meta:
+        model = SoftSkill
+        fields = ["uuid", "department", "name", "description", "order", "archived", "archived_at"]
+        read_only_fields = ["uuid", "archived_at"]
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if self.instance is not None and "department" in attrs and attrs["department"] != self.instance.department:
+            raise serializers.ValidationError({"department": "Un savoir-être ne change pas de département."})
+        if "archived" in attrs:
+            archived = attrs.pop("archived")
+            current = self.instance.archived_at if self.instance else None
+            attrs["archived_at"] = (current or timezone.now()) if archived else None
+        return attrs
+
+
+class SoftSkillRefSerializer(serializers.ModelSerializer[SoftSkill]):
+    class Meta:
+        model = SoftSkill
+        fields = ["uuid", "name", "description"]
+        read_only_fields = fields
+
+
+class TraceSoftSkillsSerializer(serializers.Serializer[dict[str, Any]]):
+    soft_skills = SoftSkillRefSerializer(many=True, read_only=True)
+    available = SoftSkillRefSerializer(many=True, read_only=True, help_text="Savoir-être proposés pour cette trace.")
+
+
+class TagSoftSkillsSerializer(serializers.Serializer[dict[str, Any]]):
+    soft_skills = serializers.ListField(child=serializers.UUIDField(), max_length=50)

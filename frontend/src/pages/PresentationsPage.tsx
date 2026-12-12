@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { SoftSkillGrid } from "../components/presentation/SoftSkillGrid";
 import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useV1PresentationsList, v1PresentationsCreate } from "../lib/api/generated/endpoints/v1/v1";
@@ -47,7 +48,7 @@ function NewPresentation() {
 
 /** Portfolios entreprise : l'étudiant compose les siens à partir de ses preuves validées ; l'équipe qui le suit les lit. */
 export default function PresentationsPage() {
-  const { me } = useMe();
+  const { me, directorOf } = useMe();
   const student = Boolean(me?.is_student);
   const list = useV1PresentationsList();
   usePageTitle(student ? "Mon portfolio entreprise" : "Portfolios entreprise");
@@ -76,6 +77,9 @@ export default function PresentationsPage() {
         </ul>
       )}
       {student && <NewPresentation />}
+      {directorOf.map((code) => (
+        <SoftSkillGrid key={code} code={code} />
+      ))}
     </section>
   );
 }

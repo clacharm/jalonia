@@ -83,6 +83,7 @@ import type {
   PatchedProfessionalSituationEdit,
   PatchedProofUpdate,
   PatchedSituation,
+  PatchedSoftSkill,
   PatchedTask,
   PatchedTeam,
   PatchedTraceUpdate,
@@ -108,9 +109,11 @@ import type {
   Share,
   SharedPresentation,
   Situation,
+  SoftSkill,
   StudentImportRequest,
   SyncRequest,
   SyncRun,
+  TagSoftSkills,
   Task,
   TaskMove,
   Teachers,
@@ -122,6 +125,7 @@ import type {
   Trace,
   TraceCreate,
   TraceOwner,
+  TraceSoftSkills,
   TrackEdit,
   Unlock,
   UnlockStudent,
@@ -151,6 +155,7 @@ import type {
   V1SharedExportRetrieve503,
   V1SharedExportRetrieveParams,
   V1SituationsListParams,
+  V1SoftSkillsListParams,
   V1SyncRunsListParams,
   V1TasksListParams,
   V1TeamsListParams,
@@ -13481,6 +13486,438 @@ export function useV1SituationsTeachersUpdate<TData = Awaited<ReturnType<typeof 
 
 
 /**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export const v1SoftSkillsList = (
+    params?: V1SoftSkillsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SoftSkill[]>(
+      {url: `/api/v1/soft-skills/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SoftSkillsListQueryKey = (params?: V1SoftSkillsListParams,) => {
+    return [
+    `/api/v1/soft-skills/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1SoftSkillsListQueryOptions = <TData = Awaited<ReturnType<typeof v1SoftSkillsList>>, TError = ErrorType<unknown>>(params?: V1SoftSkillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SoftSkillsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SoftSkillsList>>> = ({ signal }) => v1SoftSkillsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SoftSkillsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1SoftSkillsList>>>
+export type V1SoftSkillsListQueryError = ErrorType<unknown>
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsList<TData = Awaited<ReturnType<typeof v1SoftSkillsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1SoftSkillsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsList<TData = Awaited<ReturnType<typeof v1SoftSkillsList>>, TError = ErrorType<unknown>>(
+ params?: V1SoftSkillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsList<TData = Awaited<ReturnType<typeof v1SoftSkillsList>>, TError = ErrorType<unknown>>(
+ params?: V1SoftSkillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsList<TData = Awaited<ReturnType<typeof v1SoftSkillsList>>, TError = ErrorType<unknown>>(
+ params?: V1SoftSkillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SoftSkillsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export const v1SoftSkillsCreate = (
+    softSkill: NonReadonly<SoftSkill>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SoftSkill>(
+      {url: `/api/v1/soft-skills/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: softSkill, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SoftSkillsCreateQueryKey = (softSkill?: NonReadonly<SoftSkill>,) => {
+    return [
+    'POST', `/api/v1/soft-skills/`, softSkill
+    ] as const;
+    }
+
+
+export const getV1SoftSkillsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError = ErrorType<unknown>>(softSkill: NonReadonly<SoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SoftSkillsCreateQueryKey(softSkill);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SoftSkillsCreate>>> = ({ signal }) => v1SoftSkillsCreate(softSkill, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SoftSkillsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SoftSkillsCreate>>>
+export type V1SoftSkillsCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsCreate<TData = Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError = ErrorType<unknown>>(
+ softSkill: NonReadonly<SoftSkill>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsCreate<TData = Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError = ErrorType<unknown>>(
+ softSkill: NonReadonly<SoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsCreate<TData = Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError = ErrorType<unknown>>(
+ softSkill: NonReadonly<SoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsCreate<TData = Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError = ErrorType<unknown>>(
+ softSkill: NonReadonly<SoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SoftSkillsCreateQueryOptions(softSkill,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export const v1SoftSkillsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SoftSkill>(
+      {url: `/api/v1/soft-skills/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SoftSkillsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/soft-skills/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1SoftSkillsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SoftSkillsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>> = ({ signal }) => v1SoftSkillsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SoftSkillsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>>
+export type V1SoftSkillsRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SoftSkillsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export const v1SoftSkillsPartialUpdate = (
+    uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SoftSkill>(
+      {url: `/api/v1/soft-skills/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedSoftSkill, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SoftSkillsPartialUpdateQueryKey = (uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>,) => {
+    return [
+    'PATCH', `/api/v1/soft-skills/${uuid}/`, patchedSoftSkill
+    ] as const;
+    }
+
+
+export const getV1SoftSkillsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SoftSkillsPartialUpdateQueryKey(uuid,patchedSoftSkill);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>> = ({ signal }) => v1SoftSkillsPartialUpdate(uuid,patchedSoftSkill, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SoftSkillsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>>
+export type V1SoftSkillsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsPartialUpdate<TData = Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSoftSkill: undefined |  NonReadonly<PatchedSoftSkill>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsPartialUpdate<TData = Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsPartialUpdate<TData = Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+ * Pas de suppression : on archive.
+ */
+export function useV1SoftSkillsPartialUpdate<TData = Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSoftSkill?: NonReadonly<PatchedSoftSkill>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SoftSkillsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SoftSkillsPartialUpdateQueryOptions(uuid,patchedSoftSkill,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Historique des synchronisations (lecture seule).
  */
 export const v1SyncRunsList = (
@@ -15106,6 +15543,199 @@ export function useV1TeamsOverviewRetrieve<TData = Awaited<ReturnType<typeof v1T
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1TeamsOverviewRetrieveQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``).
+ */
+export const v1TraceSoftSkillsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TraceSoftSkills>(
+      {url: `/api/v1/trace-soft-skills/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TraceSoftSkillsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/trace-soft-skills/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TraceSoftSkillsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TraceSoftSkillsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>> = ({ signal }) => v1TraceSoftSkillsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TraceSoftSkillsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>>
+export type V1TraceSoftSkillsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsRetrieve<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TraceSoftSkillsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``).
+ */
+export const v1TraceSoftSkillsUpdate = (
+    uuid: string,
+    tagSoftSkills: TagSoftSkills,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TraceSoftSkills>(
+      {url: `/api/v1/trace-soft-skills/${uuid}/`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: tagSoftSkills, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TraceSoftSkillsUpdateQueryKey = (uuid: string,
+    tagSoftSkills?: TagSoftSkills,) => {
+    return [
+    'PUT', `/api/v1/trace-soft-skills/${uuid}/`, tagSoftSkills
+    ] as const;
+    }
+
+
+export const getV1TraceSoftSkillsUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    tagSoftSkills: TagSoftSkills, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TraceSoftSkillsUpdateQueryKey(uuid,tagSoftSkills);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>> = ({ signal }) => v1TraceSoftSkillsUpdate(uuid,tagSoftSkills, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TraceSoftSkillsUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>>
+export type V1TraceSoftSkillsUpdateQueryError = ErrorType<unknown>
+
+
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsUpdate<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    tagSoftSkills: TagSoftSkills, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsUpdate<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    tagSoftSkills: TagSoftSkills, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsUpdate<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    tagSoftSkills: TagSoftSkills, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``). */
+export function useV1TraceSoftSkillsUpdate<TData = Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    tagSoftSkills: TagSoftSkills, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TraceSoftSkillsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TraceSoftSkillsUpdateQueryOptions(uuid,tagSoftSkills,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

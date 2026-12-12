@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import PresentationItem, PresentationPortfolio
+from .models import PresentationItem, PresentationPortfolio, SoftSkill
 
 
 class PresentationItemInline(admin.TabularInline[PresentationItem, PresentationPortfolio]):
@@ -15,3 +15,10 @@ class PresentationPortfolioAdmin(admin.ModelAdmin[PresentationPortfolio]):
     list_display = ["title", "student", "updated_at"]
     search_fields = ["title", "student__last_name"]
     inlines = [PresentationItemInline]
+
+
+@admin.register(SoftSkill)
+class SoftSkillAdmin(admin.ModelAdmin[SoftSkill]):
+    list_display = ["name", "department", "order", "archived_at"]
+    list_filter = ["department"]
+    exclude = ["traces"]

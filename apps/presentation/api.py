@@ -12,13 +12,14 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.authz.api import ScopedModelViewSet
+from apps.authz.api import ScopedModelViewSet, ScopedViewSet
 from apps.core.models import User
 from apps.pae.pdf import PdfUnavailable
+from apps.traces.models import Trace
 
-from . import services, sharing
+from . import services, sharing, soft_skills
 from .export import FORMATS, render_presentation
-from .models import PresentationPortfolio
+from .models import PresentationPortfolio, SoftSkill
 from .serializers import (
     CommentRefSerializer,
     CommentSerializer,
@@ -29,6 +30,9 @@ from .serializers import (
     PresentationSerializer,
     ProofRefSerializer,
     ShareSerializer,
+    SoftSkillSerializer,
+    TagSoftSkillsSerializer,
+    TraceSoftSkillsSerializer,
     UpdateItemSerializer,
 )
 
@@ -149,3 +153,57 @@ class PresentationViewSet(ScopedModelViewSet):
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         response["X-Content-Type-Options"] = "nosniff"
         return response
+
+
+class SoftSkillViewSet(ScopedModelViewSet):
+    """Grille de savoir-être du département : tenue par le directeur des études, lue par le département.
+    Pas de suppression : on archive."""
+
+    lookup_field = "uuid"
+    serializer_class = SoftSkillSerializer
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("department", str, description="Code du département"),
+            OpenApiParameter("archived", bool, description="Inclure les savoir-être archivés"),
+        ]
+    )
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().list(request, *args, **kwargs)
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = SoftSkill.objects.select_related("department")
+        params = self.request.query_params
+        if code := params.get("department"):
+            qs = qs.filter(department__code=code)
+        if self.action == "list" and params.get("archived") != "true":
+            qs = qs.filter(archived_at__isnull=True)
+        return qs.order_by("department__code", "order", "name")
+
+
+class TraceSoftSkillViewSet(ScopedViewSet):
+    """Savoir-être d'une trace : lus par qui lit la trace, posés par son propriétaire (règle ``change_trace``)."""
+
+    lookup_field = "uuid"
+    serializer_class = TraceSoftSkillsSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        return Trace.objects.select_related("situation").prefetch_related("soft_skills")
+
+    def _data(self, trace: Trace) -> dict[str, Any]:
+        tagged = trace.soft_skills.order_by("order", "name")
+        data = {"soft_skills": tagged, "available": soft_skills.available_for(trace)}
+        return dict(TraceSoftSkillsSerializer(data).data)
+
+    def retrieve(self, request: Request, uuid: str | None = None) -> Response:
+        return Response(self._data(self.get_object()))
+
+    @extend_schema(request=TagSoftSkillsSerializer, responses=TraceSoftSkillsSerializer)
+    def update(self, request: Request, uuid: str | None = None) -> Response:
+        trace = self.get_object()  # PUT : règle traces.change_trace (propriétaire)
+        payload = TagSoftSkillsSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        soft_skills.tag(trace, payload.validated_data["soft_skills"])
+        return Response(self._data(trace))
