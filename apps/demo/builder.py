@@ -186,6 +186,9 @@ class _Builder:
             user.is_superuser = user.is_staff = True
             user.save(update_fields=["is_superuser", "is_staff"])
         self._role(user, Role.DIRECTOR, "", None)
+        number, name = content.OPERATOR_REFERENT_GROUP
+        group = Group.objects.get(semester=self.semesters[number], name=name)
+        self._role(user, Role.PAE_REFERENT, "group", group.pk)
 
     # --- situations -----------------------------------------------------------------------
     def _situations(self) -> None:

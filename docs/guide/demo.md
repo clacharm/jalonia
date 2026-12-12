@@ -21,8 +21,10 @@ cd frontend && npm ci && npm run dev             # terminal 3 → http://localho
 
 `demo_data` ne fonctionne qu'en développement (`DEBUG`) et peut être relancée
 sans risque : elle complète ce qui manque et ne crée aucun doublon.
-`--operateur` fait de votre compte un super-utilisateur et le directeur des
-études du GEII, ce qui ouvre « Changer de compte (dév.) ».
+`--operateur` fait de votre compte un super-utilisateur, le directeur des
+études du GEII (ce qui ouvre « Changer de compte (dév.) ») et le **référent
+PAÉ du TD3**, le groupe de Nathan Lambert : vous suivez son PAÉ et son
+portfolio entreprise, que vous pouvez commenter.
 
 Connexion : http://localhost:5175/admin/ avec votre compte, puis revenir sur
 http://localhost:5175/. Ouvrir à l'avance un second onglet sur
@@ -176,7 +178,8 @@ l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente
 ### Acte 7 — Le portfolio entreprise (Nathan, 3 min, facultatif)
 
 Compte de Nathan Lambert : **Portfolio entreprise → Candidature en alternance**.
-Montrer la preuve reformulée sans code d'AC ni nom de SAÉ, puis la section
+Montrer la preuve reformulée sans code d'AC ni nom de SAÉ (puis, avec votre
+propre compte, référent PAÉ de Nathan, la commenter), puis la section
 **Savoir-être** : ajouter la courbe sous « Autonomie », la reformuler, cocher
 son image. **Exporter** en PDF, puis **créer un lien de partage** et l'ouvrir
 dans une fenêtre privée : le recruteur lit le portfolio sans compte. Depuis

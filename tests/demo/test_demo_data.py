@@ -16,6 +16,7 @@ from apps.authz.models import RoleAssignment
 from apps.core.models import Department, User
 from apps.demo.images import breadboard, jpeg
 from apps.logbook.models import Task
+from apps.organization.models import Group
 from apps.pae.models import Assessment, Positioning, Proof
 from apps.presentation.models import PresentationPortfolio, SoftSkill
 from apps.referentials.models import ProfessionalSituation
@@ -179,6 +180,14 @@ def test_operateur_devient_directeur(debug):
     presenter.refresh_from_db()
     assert presenter.is_superuser and presenter.is_staff
     assert RoleAssignment.objects.filter(user=presenter, role="director", department__code="GEII").exists()
+    # Référent PAÉ du TD3 : celui de Nathan, dont il suit le portfolio entreprise.
+    referent = RoleAssignment.objects.get(user=presenter, role="pae_referent")
+    assert referent.scope_type == "group" and referent.scope_id is not None
+    assert Group.objects.filter(pk=referent.scope_id, name="TD3", semester__number=3).exists()
+    api = APIClient()
+    api.force_authenticate(presenter)
+    followed = api.get("/api/v1/presentations/").json()
+    assert [(p["student"]["last_name"], p["can_comment"]) for p in followed] == [("Lambert", True)]
     assert "rien de nouveau" in run("--operateur", "presentateur")
 
 
