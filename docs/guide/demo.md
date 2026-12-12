@@ -47,6 +47,10 @@ http://localhost:5175/auth/dev/ pour changer de compte vite.
 Les comptes d'équipe n'ont pas de mot de passe : on les rejoint par
 « Changer de compte (dév.) ».
 
+La directrice a défini la **grille de savoir-être** du département (travail en
+équipe, rigueur, autonomie, communication) : page **Portfolios entreprise**.
+Nathan, Franck et Lorraine en ont étiqueté des traces.
+
 L'administrateur a ajouté trois **situations professionnelles locales** (SP1.1,
 SP2.1, SP4.1) : elles portent le badge « ajout local » dans le référentiel et
 sont reliées à des traces.
@@ -73,6 +77,11 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
   - AC22.01, acquis en octobre puis redescendu en décembre : **régression
     annulée** par le responsable de « Vérifier », le niveau acquis reste ;
   - 3 positionnements, dont un écart avec l'évaluation (AC21.02).
+  - un **portfolio entreprise**, « Candidature en alternance : technicien
+    d'essais » : la preuve validée, reformulée pour un recruteur, puis une
+    section **Savoir-être** (Rigueur, Autonomie, Communication) faite de ses
+    traces étiquetées, reformulées elles aussi ; une trace étiquetée
+    « Autonomie » reste disponible pour l'ajouter en direct ;
   - Limite : pas d'historique de BUT1 (les AC de niveau 1 sont « non évalués »).
 - **Lorraine Vidal** (`99000105`, S1) : 4 traces (PDF, photo du tableau,
   oscilloscope) reliées aux AC, aux CE et aux situations professionnelles,
@@ -164,6 +173,15 @@ collègue rend l'évaluation commune.
 Compte `demo.referent` : **Étudiants → Sophie Lebon** : ses traces, son PAÉ,
 l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente.
 
+### Acte 7 — Le portfolio entreprise (Nathan, 3 min, facultatif)
+
+Compte de Nathan Lambert : **Portfolio entreprise → Candidature en alternance**.
+Montrer la preuve reformulée sans code d'AC ni nom de SAÉ, puis la section
+**Savoir-être** : ajouter la courbe sous « Autonomie », la reformuler, cocher
+son image. **Exporter** en PDF, puis **créer un lien de partage** et l'ouvrir
+dans une fenêtre privée : le recruteur lit le portfolio sans compte. Depuis
+une trace, la section « Savoir-être » montre l'étiquetage.
+
 ## 4. Points à faire remarquer
 
 - Une trace est un matériau : elle ne devient preuve qu'avec une analyse.
@@ -178,6 +196,8 @@ l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente
   demande une confirmation et un commentaire, puis le responsable de la
   compétence la maintient ou l'annule.
 - Chacun ne voit que son périmètre (SAÉ, compétence, groupe, département).
+- Les savoir-être ne servent qu'au portfolio entreprise : ils n'apparaissent
+  dans aucune évaluation.
 
 ## 5. Ce qui n'est pas encore là (et quand)
 

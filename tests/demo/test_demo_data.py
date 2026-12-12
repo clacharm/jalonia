@@ -17,6 +17,7 @@ from apps.core.models import Department, User
 from apps.demo.images import breadboard, jpeg
 from apps.logbook.models import Task
 from apps.pae.models import Assessment, Positioning, Proof
+from apps.presentation.models import PresentationPortfolio, SoftSkill
 from apps.referentials.models import ProfessionalSituation
 from apps.situations.models import Situation
 from apps.traces.models import Trace
@@ -42,6 +43,9 @@ def counts() -> dict[str, int]:
         "évaluations": Assessment.objects.count(),
         "publiées": Assessment.objects.filter(published_at__isnull=False).count(),
         "tâches": Task.objects.count(),
+        "savoir-être": SoftSkill.objects.count(),
+        "étiquettes": SoftSkill.traces.through.objects.count(),
+        "portfolios entreprise": PresentationPortfolio.objects.count(),
     }
 
 
@@ -73,6 +77,9 @@ def test_base_complete_et_rejouable(debug):
         "évaluations": 8,
         "publiées": 7,
         "tâches": 7,
+        "savoir-être": 4,
+        "étiquettes": 8,
+        "portfolios entreprise": 1,
     }
     assert counts() == expected
     # Le circuit des preuves : soumises, une validée par l'enseignante de TP, une à retravailler.
@@ -133,6 +140,30 @@ def test_base_complete_et_rejouable(debug):
         "2026-11-27",
         "2026-12-04",
     ]
+
+    # Le portfolio entreprise de Nathan : la preuve validée, puis trois savoir-être de la grille.
+    api = APIClient()
+    api.force_authenticate(nathan_of())
+    document = api.get("/api/v1/presentations/").json()[0]
+    assert [i["title"] for g in document["competences"] for i in g["items"]] == [
+        "Valider un système de mesure, du plan de tests à la mise en service"
+    ]
+    assert len(document["competences"][0]["items"][0]["files"]) == 2
+    shown = [
+        (g["soft_skill"]["name"], [(i["title"], len(i["files"])) for i in g["items"]]) for g in document["soft_skills"]
+    ]
+    assert shown == [
+        (
+            "Rigueur",
+            [
+                ("Mener une validation sur 24 heures", 1),
+                ("Écrire un plan de tests qui couvre tout le cahier des charges", 0),
+            ],
+        ),
+        ("Autonomie", [("Diagnostiquer seul une erreur de version", 1)]),
+        ("Communication", [("Défendre un choix technique en revue", 1)]),
+    ]
+    assert [t["soft_skill_name"] for t in document["available_soft_skill_traces"]] == ["Autonomie"]  # la courbe
 
     assert "rien de nouveau" in run()
     assert counts() == expected

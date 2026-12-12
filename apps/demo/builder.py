@@ -25,7 +25,8 @@ from apps.core.models import Department, User
 from apps.logbook.models import Task
 from apps.organization.importer import import_students
 from apps.organization.models import FollowedGroup, Group, Semester
-from apps.pae.models import Assessment, OutcomeAssessment, Positioning
+from apps.pae.models import Assessment, OutcomeAssessment, Positioning, Proof
+from apps.presentation.models import PresentationPortfolio, SoftSkill
 from apps.referentials.loader import load_referential
 from apps.referentials.models import Competence, EssentialComponent, LearningOutcome, ProfessionalSituation, Programme
 from apps.situations.models import Situation
@@ -130,6 +131,10 @@ class _Builder:
             self._positioning(*positioning)
         for assessment in content.ASSESSMENTS:
             self._assessment(assessment)
+        self._soft_skills()
+        for key, names in content.SOFT_SKILL_TAGS:
+            self._tag(key, names)
+        self._presentation()
         return self.report
 
     # --- organisation ---------------------------------------------------------------------
@@ -374,3 +379,48 @@ class _Builder:
                 judge.call("post", f"regressions/{line.pk}/decide/", {"decision": verdict, "note": note})
                 self.report.created["régressions tranchées"] += 1
         self.report.created["évaluations publiées" if a.publish else "brouillons d'évaluation"] += 1
+
+    # --- portfolio entreprise et savoir-être ------------------------------------------------
+    def _soft_skills(self) -> None:
+        api = self.api.as_user(self.staff[content.DIRECTOR])
+        for order, (name, description) in enumerate(content.SOFT_SKILLS):
+            if SoftSkill.objects.filter(department=self.department, name=name).exists():
+                continue
+            payload = {"department": self.department.code, "name": name, "description": description, "order": order}
+            api.call("post", "soft-skills/", payload, expected=(201,))
+            self.report.created["savoir-être"] += 1
+        self.soft_skills = {s.name: s for s in SoftSkill.objects.filter(department=self.department)}
+
+    def _tag(self, key: str, names: tuple[str, ...]) -> None:
+        trace = self.traces[key]
+        current = {str(pk) for pk in trace.soft_skills.values_list("pk", flat=True)}
+        wanted = {str(self.soft_skills[name].pk) for name in names}
+        if wanted <= current:
+            return
+        tags = {"soft_skills": sorted(current | wanted)}
+        self.api.as_user(trace.owner).call("put", f"trace-soft-skills/{trace.pk}/", tags)
+        self.report.created["étiquettes de savoir-être"] += len(wanted - current)
+
+    def _presentation(self) -> None:
+        number, title, intro = content.PRESENTATION
+        student = self.students[number]
+        if PresentationPortfolio.objects.filter(student=student, title=title).exists():
+            return
+        api = self.api.as_user(student)
+        url = f"presentations/{api.call('post', 'presentations/', {'title': title, 'intro': intro}, expected=(201,)).json()['uuid']}/"
+        for item in content.SHOWCASE:
+            if item.soft_skill:
+                skill, trace = str(self.soft_skills[item.soft_skill].pk), str(self.traces[item.source].pk)
+                document = api.call("post", f"{url}add-soft-skill-item/", {"soft_skill": skill, "trace": trace}).json()
+                group = next(g for g in document["soft_skills"] if g["soft_skill"]["uuid"] == skill)
+                added = next(i for i in group["items"] if i["trace"] == trace)
+                action = "update-soft-skill-item"
+            else:
+                proof = str(Proof.objects.get(portfolio__student=student, title=item.source).pk)
+                document = api.call("post", f"{url}add-item/", {"proof": proof}).json()
+                added = next(i for g in document["competences"] for i in g["items"] if i["proof"] == proof)
+                action = "update-item"
+            files = [f["id"] for f in added["available_files"]] if item.show_files else []
+            payload = {"item": added["id"], "title": item.title, "text": item.text, "files": files}
+            api.call("post", f"{url}{action}/", payload)
+        self.report.created["portfolios entreprise"] += 1
