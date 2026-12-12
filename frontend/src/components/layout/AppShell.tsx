@@ -21,7 +21,7 @@ function Mark() {
 
 /** Coquille de l'application : lien d'évitement, en-tête, contenu principal. */
 export function AppShell() {
-  const { me, hasRole, followsRegressions, writesGrids } = useMe();
+  const { me, hasRole, followsPresentations, followsRegressions, writesGrids } = useMe();
   return (
     <div className="min-h-screen">
       <a
@@ -99,6 +99,13 @@ export function AppShell() {
                 <li>
                   <NavLink to="/pae-final" className={NAV_LINK}>
                     PAÉ finaux
+                  </NavLink>
+                </li>
+              )}
+              {followsPresentations && (
+                <li>
+                  <NavLink to="/portfolio-entreprise" className={NAV_LINK}>
+                    Portfolios entreprise
                   </NavLink>
                 </li>
               )}

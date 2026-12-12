@@ -5,6 +5,7 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { PresentationComment } from './presentationComment';
 import type { TraceFile } from './traceFile';
 
 export interface PresentationItem {
@@ -15,6 +16,7 @@ export interface PresentationItem {
   readonly title: string;
   readonly text: string;
   readonly files: readonly TraceFile[];
+  readonly comments: readonly PresentationComment[];
   /** Fichiers de la preuve, pour l'étudiant seulement. */
   readonly available_files: readonly TraceFile[];
 }

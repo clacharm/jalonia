@@ -11,21 +11,31 @@ from apps.finals.serializers import FinalCompetenceSerializer
 from apps.pae.models import Proof
 from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
-from .models import PresentationItem, PresentationPortfolio
-from .services import proof_files, validated_proofs
+from .models import PresentationComment, PresentationItem, PresentationPortfolio
+from .services import can_comment, proof_files, validated_proofs
+
+
+class PresentationCommentSerializer(serializers.ModelSerializer[PresentationComment]):
+    author = TraceOwnerSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = PresentationComment
+        fields = ["id", "author", "text", "created_at", "resolved_at"]
+        read_only_fields = fields
 
 
 class PresentationItemSerializer(serializers.ModelSerializer[PresentationItem]):
     proof = serializers.UUIDField(source="proof_id", read_only=True)
     validated = serializers.SerializerMethodField(help_text="La preuve est toujours validée.")
     files = TraceFileSerializer(many=True, read_only=True)
+    comments = PresentationCommentSerializer(many=True, read_only=True)
     available_files = TraceFileSerializer(
         many=True, read_only=True, required=False, help_text="Fichiers de la preuve, pour l'étudiant seulement."
     )
 
     class Meta:
         model = PresentationItem
-        fields = ["id", "proof", "validated", "title", "text", "files", "available_files"]
+        fields = ["id", "proof", "validated", "title", "text", "files", "comments", "available_files"]
         read_only_fields = fields
 
     def get_validated(self, item: PresentationItem) -> bool:
@@ -61,6 +71,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
         help_text="Preuves validées pas encore utilisées ; pour l'étudiant seulement."
     )
     can_edit = serializers.SerializerMethodField()
+    can_comment = serializers.SerializerMethodField(help_text="Lecteur de l'équipe : peut commenter les éléments.")
 
     class Meta:
         model = PresentationPortfolio
@@ -72,6 +83,7 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
             "competences",
             "available_proofs",
             "can_edit",
+            "can_comment",
             "created_at",
             "updated_at",
         ]
@@ -87,11 +99,15 @@ class PresentationSerializer(serializers.ModelSerializer[PresentationPortfolio])
         user = self._user
         return user is not None and bool(user.has_perm("presentation.change_presentationportfolio", presentation))
 
+    def get_can_comment(self, presentation: PresentationPortfolio) -> bool:
+        user = self._user
+        return user is not None and can_comment(user, presentation)
+
     @extend_schema_field(PresentationGroupSerializer(many=True))
     def get_competences(self, presentation: PresentationPortfolio) -> list[dict[str, Any]]:
         items = sorted(
             presentation.items.select_related("proof__portfolio__competence__track").prefetch_related(
-                "files__stored_file"
+                "files__stored_file", "comments__author"
             ),
             key=lambda it: (it.proof.portfolio.competence.number, it.order, it.pk),
         )
@@ -136,3 +152,11 @@ class UpdateItemSerializer(ItemRefSerializer):
 
 class MoveItemSerializer(ItemRefSerializer):
     position = serializers.IntegerField(min_value=0)
+
+
+class CommentSerializer(ItemRefSerializer):
+    text = serializers.CharField(max_length=5000)
+
+
+class CommentRefSerializer(serializers.Serializer[dict[str, Any]]):
+    comment = serializers.IntegerField()

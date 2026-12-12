@@ -21,6 +21,8 @@ export interface PatchedPresentation {
   /** Preuves validées pas encore utilisées ; pour l'étudiant seulement. */
   readonly available_proofs?: readonly PresentableProof[];
   readonly can_edit?: boolean;
+  /** Lecteur de l'équipe : peut commenter les éléments. */
+  readonly can_comment?: boolean;
   readonly created_at?: string;
   readonly updated_at?: string;
 }

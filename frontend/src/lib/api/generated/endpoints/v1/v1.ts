@@ -27,6 +27,8 @@ import type {
   Assessment,
   AssessmentWrite,
   BlockRef,
+  Comment,
+  CommentRef,
   CompetenceEdit,
   ComponentEdit,
   Connector,
@@ -136,6 +138,8 @@ import type {
   V1PortfoliosExportRetrieveParams,
   V1PortfoliosListParams,
   V1PositioningsListParams,
+  V1PresentationsExportRetrieve503,
+  V1PresentationsExportRetrieveParams,
   V1ProgrammesListParams,
   V1ProofsListParams,
   V1RegressionsListParams,
@@ -7761,6 +7765,208 @@ export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeo
 
 
 /**
+ * Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler.
+ */
+export const v1PresentationsCommentCreate = (
+    uuid: string,
+    comment: Comment,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/comment/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: comment, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsCommentCreateQueryKey = (uuid: string,
+    comment?: Comment,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/comment/`, comment
+    ] as const;
+    }
+
+
+export const getV1PresentationsCommentCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsCommentCreateQueryKey(uuid,comment);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>> = ({ signal }) => v1PresentationsCommentCreate(uuid,comment, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsCommentCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>>
+export type V1PresentationsCommentCreateQueryError = ErrorType<unknown>
+
+
+/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    comment: Comment, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsCommentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsCommentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsCommentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsCommentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Commentaire de l'équipe sur un élément, pour aider l'étudiant à reformuler. */
+export function useV1PresentationsCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    comment: Comment, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsCommentCreateQueryOptions(uuid,comment,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire.
+ */
+export const v1PresentationsExportRetrieve = (
+    uuid: string,
+    params?: V1PresentationsExportRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<string | Blob>(
+      {url: `/api/v1/presentations/${uuid}/export/`, method: 'GET',
+        params,
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsExportRetrieveQueryKey = (uuid: string,
+    params?: V1PresentationsExportRetrieveParams,) => {
+    return [
+    `/api/v1/presentations/${uuid}/export/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1PresentationsExportRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(uuid: string,
+    params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsExportRetrieveQueryKey(uuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>> = ({ signal }) => v1PresentationsExportRetrieve(uuid,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsExportRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>>
+export type V1PresentationsExportRetrieveQueryError = ErrorType<V1PresentationsExportRetrieve503>
+
+
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
+ uuid: string,
+    params: undefined |  V1PresentationsExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
+ uuid: string,
+    params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
+ uuid: string,
+    params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le portfolio entreprise pour un recruteur : sans AC, SAÉ ni commentaire. */
+export function useV1PresentationsExportRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError = ErrorType<V1PresentationsExportRetrieve503>>(
+ uuid: string,
+    params?: V1PresentationsExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsExportRetrieveQueryOptions(uuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Déplace l'élément dans sa compétence.
  */
 export const v1PresentationsMoveItemCreate = (
@@ -7964,6 +8170,107 @@ export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PresentationsRemoveItemCreateQueryOptions(uuid,itemRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'étudiant marque un commentaire comme traité.
+ */
+export const v1PresentationsResolveCommentCreate = (
+    uuid: string,
+    commentRef: CommentRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/resolve-comment/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: commentRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsResolveCommentCreateQueryKey = (uuid: string,
+    commentRef?: CommentRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/resolve-comment/`, commentRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsResolveCommentCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    commentRef: CommentRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsResolveCommentCreateQueryKey(uuid,commentRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>> = ({ signal }) => v1PresentationsResolveCommentCreate(uuid,commentRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsResolveCommentCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>>
+export type V1PresentationsResolveCommentCreateQueryError = ErrorType<unknown>
+
+
+/** L'étudiant marque un commentaire comme traité. */
+export function useV1PresentationsResolveCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    commentRef: CommentRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant marque un commentaire comme traité. */
+export function useV1PresentationsResolveCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    commentRef: CommentRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant marque un commentaire comme traité. */
+export function useV1PresentationsResolveCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    commentRef: CommentRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant marque un commentaire comme traité. */
+export function useV1PresentationsResolveCommentCreate<TData = Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    commentRef: CommentRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsResolveCommentCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsResolveCommentCreateQueryOptions(uuid,commentRef,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

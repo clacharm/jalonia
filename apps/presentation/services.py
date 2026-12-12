@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
+from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.core.models import User
 from apps.pae.models import Proof
 from apps.traces.models import TraceFile
 
-from .models import PresentationItem, PresentationPortfolio
+from .models import PresentationComment, PresentationItem, PresentationPortfolio
 
 
 def validated_proofs(presentation: PresentationPortfolio) -> Any:
@@ -82,3 +84,23 @@ def remove_item(item: PresentationItem) -> None:
     rest = [it for it in _siblings(item) if it.pk != item.pk]
     item.delete()
     _renumber(rest)
+
+
+def can_comment(user: User, presentation: PresentationPortfolio) -> bool:
+    """Un lecteur de l'équipe (le portfolio est déjà dans son périmètre), pas l'étudiant lui-même."""
+    return presentation.student_id != user.pk and not user.is_student
+
+
+def add_comment(presentation: PresentationPortfolio, item: PresentationItem, user: User, text: str) -> None:
+    if not can_comment(user, presentation):
+        raise PermissionDenied("Les commentaires viennent de l'équipe qui suit l'étudiant.")
+    PresentationComment.objects.create(item=item, author=user, text=text.strip())
+
+
+def resolve_comment(presentation: PresentationPortfolio, comment_id: int) -> None:
+    comment = PresentationComment.objects.filter(item__portfolio=presentation, pk=comment_id).first()
+    if comment is None:
+        raise ValidationError({"comment": ["Ce commentaire n'appartient pas à ce portfolio entreprise."]})
+    if comment.resolved_at is None:
+        comment.resolved_at = timezone.now()
+        comment.save(update_fields=["resolved_at"])
