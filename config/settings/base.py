@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.grids",
     "apps.teams",
     "apps.finals",
+    "apps.presentation",
     "apps.integrations",
     "apps.demo",
     "django_tasks_db",

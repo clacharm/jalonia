@@ -43,6 +43,7 @@ import type {
   GridVersion,
   Health,
   ImportReport,
+  ItemRef,
   Jury,
   JuryAssign,
   JuryGradeSetting,
@@ -51,6 +52,7 @@ import type {
   LevelEdit,
   Me,
   MoveBlock,
+  MoveItem,
   OutcomeEdit,
   PaginatedAssessmentList,
   PaginatedEnrollmentList,
@@ -73,6 +75,7 @@ import type {
   PatchedJury,
   PatchedLevelEdit,
   PatchedOutcomeEdit,
+  PatchedPresentation,
   PatchedProfessionalSituationEdit,
   PatchedProofUpdate,
   PatchedSituation,
@@ -82,11 +85,13 @@ import type {
   PatchedTrackEdit,
   PortfolioDetail,
   Positioning,
+  Presentation,
   ProfessionalSituationEdit,
   Programme,
   Proof,
   ProofCreate,
   ProofHistoryEntry,
+  ProofRef,
   Publish,
   Regression,
   RegressionDecision,
@@ -115,6 +120,7 @@ import type {
   Unlock,
   UnlockStudent,
   UpdateBlock,
+  UpdateItem,
   V1AssessmentsAssessorsListParams,
   V1AssessmentsFilmRetrieveParams,
   V1AssessmentsListParams,
@@ -7106,6 +7112,959 @@ export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1Po
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PositioningsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsList = (
+
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation[]>(
+      {url: `/api/v1/presentations/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsListQueryKey = () => {
+    return [
+    `/api/v1/presentations/`
+    ] as const;
+    }
+
+
+export const getV1PresentationsListQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsList>>> = ({ signal }) => v1PresentationsList(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsList>>>
+export type V1PresentationsListQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsList<TData = Awaited<ReturnType<typeof v1PresentationsList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsList<TData = Awaited<ReturnType<typeof v1PresentationsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsList<TData = Awaited<ReturnType<typeof v1PresentationsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsList<TData = Awaited<ReturnType<typeof v1PresentationsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsCreate = (
+    presentation: NonReadonly<Presentation>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: presentation, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsCreateQueryKey = (presentation?: NonReadonly<Presentation>,) => {
+    return [
+    'POST', `/api/v1/presentations/`, presentation
+    ] as const;
+    }
+
+
+export const getV1PresentationsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsCreate>>, TError = ErrorType<unknown>>(presentation: NonReadonly<Presentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsCreateQueryKey(presentation);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsCreate>>> = ({ signal }) => v1PresentationsCreate(presentation, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsCreate>>>
+export type V1PresentationsCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsCreate<TData = Awaited<ReturnType<typeof v1PresentationsCreate>>, TError = ErrorType<unknown>>(
+ presentation: NonReadonly<Presentation>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsCreate<TData = Awaited<ReturnType<typeof v1PresentationsCreate>>, TError = ErrorType<unknown>>(
+ presentation: NonReadonly<Presentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsCreate<TData = Awaited<ReturnType<typeof v1PresentationsCreate>>, TError = ErrorType<unknown>>(
+ presentation: NonReadonly<Presentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsCreate<TData = Awaited<ReturnType<typeof v1PresentationsCreate>>, TError = ErrorType<unknown>>(
+ presentation: NonReadonly<Presentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsCreateQueryOptions(presentation,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/presentations/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1PresentationsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsRetrieve>>> = ({ signal }) => v1PresentationsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsRetrieve>>>
+export type V1PresentationsRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRetrieve<TData = Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsPartialUpdate = (
+    uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedPresentation, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsPartialUpdateQueryKey = (uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>,) => {
+    return [
+    'PATCH', `/api/v1/presentations/${uuid}/`, patchedPresentation
+    ] as const;
+    }
+
+
+export const getV1PresentationsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsPartialUpdateQueryKey(uuid,patchedPresentation);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>> = ({ signal }) => v1PresentationsPartialUpdate(uuid,patchedPresentation, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>>
+export type V1PresentationsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsPartialUpdate<TData = Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedPresentation: undefined |  NonReadonly<PatchedPresentation>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsPartialUpdate<TData = Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsPartialUpdate<TData = Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsPartialUpdate<TData = Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedPresentation?: NonReadonly<PatchedPresentation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsPartialUpdateQueryOptions(uuid,patchedPresentation,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/presentations/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/presentations/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1PresentationsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsDestroy>>> = ({ signal }) => v1PresentationsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsDestroy>>>
+export type V1PresentationsDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsDestroy<TData = Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsDestroy<TData = Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsDestroy<TData = Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsDestroy<TData = Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Ajoute une preuve validée ; son titre est repris, à reformuler pour un recruteur.
+ */
+export const v1PresentationsAddItemCreate = (
+    uuid: string,
+    proofRef: ProofRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/add-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: proofRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsAddItemCreateQueryKey = (uuid: string,
+    proofRef?: ProofRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/add-item/`, proofRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsAddItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    proofRef: ProofRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsAddItemCreateQueryKey(uuid,proofRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>> = ({ signal }) => v1PresentationsAddItemCreate(uuid,proofRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsAddItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>>
+export type V1PresentationsAddItemCreateQueryError = ErrorType<unknown>
+
+
+/** Ajoute une preuve validée ; son titre est repris, à reformuler pour un recruteur. */
+export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    proofRef: ProofRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Ajoute une preuve validée ; son titre est repris, à reformuler pour un recruteur. */
+export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    proofRef: ProofRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Ajoute une preuve validée ; son titre est repris, à reformuler pour un recruteur. */
+export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    proofRef: ProofRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Ajoute une preuve validée ; son titre est repris, à reformuler pour un recruteur. */
+export function useV1PresentationsAddItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    proofRef: ProofRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsAddItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsAddItemCreateQueryOptions(uuid,proofRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Déplace l'élément dans sa compétence.
+ */
+export const v1PresentationsMoveItemCreate = (
+    uuid: string,
+    moveItem: MoveItem,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/move-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: moveItem, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsMoveItemCreateQueryKey = (uuid: string,
+    moveItem?: MoveItem,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/move-item/`, moveItem
+    ] as const;
+    }
+
+
+export const getV1PresentationsMoveItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsMoveItemCreateQueryKey(uuid,moveItem);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>> = ({ signal }) => v1PresentationsMoveItemCreate(uuid,moveItem, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsMoveItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>>
+export type V1PresentationsMoveItemCreateQueryError = ErrorType<unknown>
+
+
+/** Déplace l'élément dans sa compétence. */
+export function useV1PresentationsMoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans sa compétence. */
+export function useV1PresentationsMoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans sa compétence. */
+export function useV1PresentationsMoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Déplace l'élément dans sa compétence. */
+export function useV1PresentationsMoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    moveItem: MoveItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsMoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsMoveItemCreateQueryOptions(uuid,moveItem,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export const v1PresentationsRemoveItemCreate = (
+    uuid: string,
+    itemRef: ItemRef,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/remove-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemRef, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsRemoveItemCreateQueryKey = (uuid: string,
+    itemRef?: ItemRef,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/remove-item/`, itemRef
+    ] as const;
+    }
+
+
+export const getV1PresentationsRemoveItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsRemoveItemCreateQueryKey(uuid,itemRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>> = ({ signal }) => v1PresentationsRemoveItemCreate(uuid,itemRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsRemoveItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>>
+export type V1PresentationsRemoveItemCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Portfolios entreprise : l'étudiant compose les siens ; son référent PAÉ, son enseignant de PPP
+ * et le directeur des études les lisent.
+ */
+export function useV1PresentationsRemoveItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    itemRef: ItemRef, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsRemoveItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsRemoveItemCreateQueryOptions(uuid,itemRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Titre et texte reformulés, fichiers de la preuve à montrer.
+ */
+export const v1PresentationsUpdateItemCreate = (
+    uuid: string,
+    updateItem: UpdateItem,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Presentation>(
+      {url: `/api/v1/presentations/${uuid}/update-item/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: updateItem, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PresentationsUpdateItemCreateQueryKey = (uuid: string,
+    updateItem?: UpdateItem,) => {
+    return [
+    'POST', `/api/v1/presentations/${uuid}/update-item/`, updateItem
+    ] as const;
+    }
+
+
+export const getV1PresentationsUpdateItemCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PresentationsUpdateItemCreateQueryKey(uuid,updateItem);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>> = ({ signal }) => v1PresentationsUpdateItemCreate(uuid,updateItem, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PresentationsUpdateItemCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>>
+export type V1PresentationsUpdateItemCreateQueryError = ErrorType<unknown>
+
+
+/** Titre et texte reformulés, fichiers de la preuve à montrer. */
+export function useV1PresentationsUpdateItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la preuve à montrer. */
+export function useV1PresentationsUpdateItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la preuve à montrer. */
+export function useV1PresentationsUpdateItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Titre et texte reformulés, fichiers de la preuve à montrer. */
+export function useV1PresentationsUpdateItemCreate<TData = Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    updateItem: UpdateItem, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PresentationsUpdateItemCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PresentationsUpdateItemCreateQueryOptions(uuid,updateItem,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

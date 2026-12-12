@@ -1,0 +1,54 @@
+"""Portfolio entreprise (portfolio de présentation) : des preuves validées, reformulées pour un recruteur.
+
+Distinct du PAÉ (spécification G2) : il s'abstrait des SAÉ et présente des acquis par compétence.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+from apps.pae.models import Proof
+from apps.traces.models import TraceFile
+
+
+class PresentationPortfolio(models.Model):
+    """Un portfolio entreprise de l'étudiant (ex. candidature en alternance) ; il peut en avoir plusieurs."""
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="presentations", verbose_name="étudiant"
+    )
+    title = models.CharField("titre", max_length=200)
+    intro = models.TextField("présentation", blank=True, max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "portfolio entreprise"
+        verbose_name_plural = "portfolios entreprise"
+        ordering = ["-updated_at"]
+
+    def __str__(self) -> str:
+        return f"{self.title} · {self.student}"
+
+
+class PresentationItem(models.Model):
+    """Une preuve validée, reformulée pour un recruteur, avec les fichiers que l'étudiant choisit de montrer."""
+
+    portfolio = models.ForeignKey(PresentationPortfolio, on_delete=models.CASCADE, related_name="items")
+    proof = models.ForeignKey(Proof, on_delete=models.CASCADE, related_name="presentation_items")
+    title = models.CharField("titre reformulé", max_length=200)
+    text = models.TextField("texte reformulé", blank=True, max_length=10000)
+    files = models.ManyToManyField(TraceFile, blank=True, related_name="presentation_items", verbose_name="fichiers")
+    order = models.PositiveSmallIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "élément du portfolio entreprise"
+        ordering = ["order", "pk"]
+        constraints = [models.UniqueConstraint(fields=["portfolio", "proof"], name="presentation_one_item_per_proof")]
+
+    def __str__(self) -> str:
+        return self.title

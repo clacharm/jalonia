@@ -83,6 +83,13 @@ export function AppShell() {
                   </NavLink>
                 </li>
               )}
+              {me?.is_student && (
+                <li>
+                  <NavLink to="/portfolio-entreprise" className={NAV_LINK}>
+                    Portfolio entreprise
+                  </NavLink>
+                </li>
+              )}
               {hasRole && (
                 <li>
                   <ProofsLink className={NAV_LINK} />
