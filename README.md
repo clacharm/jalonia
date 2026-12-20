@@ -30,6 +30,7 @@ de l'université.
 | [`docs/specs/01-specification.md`](docs/specs/01-specification.md) | Spécification produit : contexte, personas, modèle métier, user stories, critères d'acceptation |
 | [`docs/specs/02-plan-technique.md`](docs/specs/02-plan-technique.md) | Plan technique : architecture, données, permissions, API, tests, jalons |
 | [`docs/guide/methodes-analyse-reflexive.md`](docs/guide/methodes-analyse-reflexive.md) | Méthodes d'analyse réflexive proposées dans Praxeo |
+| [`docs/guide/synchronisation-pae-sae.md`](docs/guide/synchronisation-pae-sae.md) | Synchronisation PAÉ / SAÉ : calendrier de l'année, rôles, grilles (proposition à valider) |
 
 ## Stack prévue
 

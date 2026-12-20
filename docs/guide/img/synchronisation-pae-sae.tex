@@ -1,0 +1,150 @@
+% Frise annuelle de la synchronisation PAÉ / SAÉ (docs/guide/synchronisation-pae-sae.md).
+% Compilation : pdflatex synchronisation-pae-sae.tex
+% Image pour le Markdown : pdftoppm -png -r 200 -singlefile synchronisation-pae-sae.pdf synchronisation-pae-sae
+\documentclass[tikz,border=4mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{ink}{HTML}{1F1F1D}
+\definecolor{quiet}{HTML}{5C5B56}
+\definecolor{edge}{HTML}{A3A198}
+\definecolor{grid}{HTML}{DEDCD4}
+\definecolor{acc}{HTML}{2F6FD0}   % rendez-vous PAÉ avec retour
+\definecolor{tech}{HTML}{E0622F}  % évaluation technique de la SAÉ
+\definecolor{autoc}{HTML}{1F9E86} % auto-évaluation
+\definecolor{tint}{HTML}{EFEEE9}
+
+% Une unité = 0,025 cm ; l'axe y descend (comme une page).
+\tikzset{
+  every node/.style={inner sep=0pt, text=ink},
+  boite/.style={draw=edge, line width=0.6pt, rounded corners=3pt},
+  colonne/.style={boite, fill=tint},
+  rdv/.style={draw=acc, line width=1pt, fill=acc!12, rounded corners=3pt},
+  auto/.style={draw=autoc, line width=0.8pt, fill=autoc!18, rounded corners=2.5pt},
+  tech/.style={draw=tech, line width=1pt, fill=tech!12, rounded corners=3pt},
+  fleche/.style={draw=edge, line width=0.6pt, -{Stealth[length=4.5pt]}},
+  double/.style={draw=edge, line width=0.6pt, {Stealth[length=4pt]}-{Stealth[length=4pt]}},
+  titre/.style={font=\normalsize\bfseries},
+  nom/.style={font=\small\bfseries},
+  ligne/.style={font=\footnotesize},
+  discret/.style={font=\footnotesize, text=quiet},
+}
+
+% \txt[options]{x}{y}{texte} : texte posé sur sa ligne de base, centré par défaut.
+\newcommand{\txt}[4][]{\node[anchor=base,#1] at (#2,#3) {#4};}
+
+% Une SAÉ : cadre, nom, objectifs, évaluation technique en bas.
+% #1 x du cadre, #2 y du cadre, #3 hauteur, #4 y de l'évaluation, #5 nom
+\newcommand{\sae}[5]{%
+  \pgfmathsetmacro{\cx}{#1+84}%
+  \draw[boite] (#1,#2) rectangle ++(168,#3);
+  \txt[titre]{\cx}{#2+28}{#5}
+  \txt[ligne]{\cx}{#2+48}{objectifs opérationnels}
+  \txt[discret]{\cx}{#2+64}{traces déposées}
+  \txt[discret]{\cx}{#2+80}{au fil de l'eau}
+  \draw[tech] (#1+8,#4) rectangle ++(152,72);
+  \txt[nom]{\cx}{#4+24}{Évaluation SAÉ}
+  \txt[ligne]{\cx}{#4+40}{oral technique}
+  \txt[ligne]{\cx}{#4+56}{ou revue, individuel}
+}
+
+% Le livret de bord, en haut de la colonne PAÉ. #1 y du cadre
+\newcommand{\livret}[1]{%
+  \draw[boite] (272,#1) rectangle ++(216,72);
+  \txt[nom]{380}{#1+24}{Livret de bord}
+  \txt[ligne]{380}{#1+40}{individuel, papier ou Praxeo}
+  \txt[discret]{380}{#1+56}{tenu tout le semestre}
+}
+
+% Les traces qui arrivent des deux SAÉ. #1 y des flèches
+\newcommand{\traces}[1]{%
+  \draw[fleche] (192,#1) -- (262,#1);
+  \draw[fleche] (568,#1) -- (498,#1);
+  \txt[discret]{228}{#1-8}{traces}
+  \txt[discret]{532}{#1-8}{traces}
+}
+
+% Un rendez-vous PAÉ.
+% #1 y du cadre, #2 hauteur, #3 nom, #4 second cadre, #5 ligne de retour
+\newcommand{\rendezvous}[5]{%
+  \draw[rdv] (272,#1) rectangle ++(216,#2);
+  \draw[auto] (280,#1+32) rectangle ++(200,28);
+  \draw[boite] (280,#1+88) rectangle ++(200,28);
+  \draw[double] (300,#1+63) -- (300,#1+85);
+  \txt[nom]{380}{#1+22}{#3}
+  \txt[nom]{380}{#1+50}{Auto-évaluation · étudiant}
+  \txt[discret,anchor=base west]{312}{#1+78}{échanges critiques}
+  \txt[font=\small]{380}{#1+106}{#4}
+  \txt[ligne]{380}{#1+138}{#5}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=0.025cm, y=-0.025cm]
+
+% Titre et légende
+\txt[titre,anchor=base west]{24}{32}{Les SAÉ alimentent le PAÉ, avec un retour à chaque rendez-vous}
+\txt[discret,anchor=base west]{24}{52}{Une année : 4 SAÉ, 2 en parallèle par semestre ; rendez-vous PAÉ : 2 en S1, 3 en S2}
+\draw[rdv] (24,64) rectangle ++(14,14);
+\txt[discret,anchor=base west]{46}{75}{rendez-vous PAÉ avec retour : 1 ou 2 axes}
+\draw[tech] (336,64) rectangle ++(14,14);
+\txt[discret,anchor=base west]{358}{75}{évaluation technique de la SAÉ}
+\draw[auto] (568,64) rectangle ++(14,14);
+\txt[discret,anchor=base west]{590}{75}{auto-évaluation}
+
+% En-têtes de colonnes
+\txt[titre]{108}{108}{SAÉ}
+\txt[titre]{380}{108}{PAÉ}
+\txt[titre]{652}{108}{SAÉ}
+
+% ---------------- S1 ----------------
+\txt[nom,anchor=base west]{24}{140}{S1 · semestre impair}
+
+\draw[boite] (24,152) rectangle ++(712,64);
+\txt[nom]{380}{176}{Séminaire de début}
+\txt[discret]{108}{202}{objectifs de la SAÉ 1}
+\txt[discret]{380}{202}{présentation des grilles}
+\txt[discret]{652}{202}{objectifs de la SAÉ 2}
+\draw[fleche] (108,216) -- (108,234);
+\draw[fleche] (380,216) -- (380,234);
+\draw[fleche] (652,216) -- (652,234);
+
+\sae{24}{236}{484}{632}{SAÉ 1}
+\sae{568}{236}{484}{632}{SAÉ 2}
+
+\draw[colonne] (264,236) rectangle ++(232,484);
+\txt[nom]{380}{258}{Traces et premières preuves}
+\txt[discret]{380}{274}{transformation trace $\rightarrow$ preuve}
+\txt[discret]{380}{290}{validée au fil de l'eau}
+\livret{304}
+\traces{340}
+\rendezvous{392}{148}{Rendez-vous 1 · aux 3/4}{Grille de suivi · enseignant}{\textbf{retour : 1 ou 2 axes}}
+\rendezvous{556}{148}{Rendez-vous 2 · bilan}{Grille de suivi · enseignant}{\textbf{fin du S1 · retour : 1 ou 2 axes}}
+
+% Passage au S2
+\draw[fleche] (380,720) -- (380,794);
+\txt[discret,anchor=base west]{392}{744}{traces réutilisées}
+\draw[grid, line width=0.6pt] (24,760) -- (364,760);
+\draw[grid, line width=0.6pt] (396,760) -- (736,760);
+
+% ---------------- S2 ----------------
+\txt[nom,anchor=base west]{24}{784}{S2 · semestre pair}
+
+\sae{24}{796}{500}{1208}{SAÉ 3}
+\sae{568}{796}{500}{1208}{SAÉ 4}
+
+\draw[colonne] (264,796) rectangle ++(232,696);
+\txt[nom]{380}{818}{Traces $\rightarrow$ preuves, PAÉ final}
+\txt[discret]{380}{834}{transformation trace $\rightarrow$ preuve}
+\txt[discret]{380}{850}{validée au fil de l'eau}
+\livret{864}
+\traces{900}
+\rendezvous{952}{148}{Rendez-vous 1 · au 1/3}{Grille de suivi · enseignant}{\textbf{retour : 1 ou 2 axes}}
+\rendezvous{1116}{148}{Rendez-vous 2 · aux 2/3}{Grille de suivi · enseignant}{\textbf{retour : 1 ou 2 axes}}
+\rendezvous{1312}{164}{Évaluation du PAÉ}{Oral individuel}{grille ciblée, décision A / NA}
+\txt[ligne,font=\footnotesize\bfseries]{380}{1466}{retour : 1 ou 2 axes}
+
+\end{tikzpicture}
+\end{document}
