@@ -14,7 +14,7 @@ from tests.factories import StudentFactory, UserFactory
 pytestmark = [pytest.mark.django_db, pytest.mark.security]
 
 URL = "/auth/dev/"
-dev = override_settings(PRAXEO_DEV_LOGIN=True, DEBUG=True)
+dev = override_settings(JALONIA_DEV_LOGIN=True, DEBUG=True)
 
 
 def test_desactive_par_defaut_404(client):
@@ -76,11 +76,11 @@ def test_session_d_un_ancien_super_utilisateur_404(client):
 
 
 def test_verification_refuse_hors_debug():
-    with override_settings(PRAXEO_DEV_LOGIN=True, DEBUG=False):
+    with override_settings(JALONIA_DEV_LOGIN=True, DEBUG=False):
         errors = dev_login_only_in_debug(None)
-        assert [e.id for e in errors] == ["praxeo.E001"]
+        assert [e.id for e in errors] == ["jalonia.E001"]
         with pytest.raises(SystemCheckError):
             call_command("check")
-    with override_settings(PRAXEO_DEV_LOGIN=True, DEBUG=True):
+    with override_settings(JALONIA_DEV_LOGIN=True, DEBUG=True):
         assert dev_login_only_in_debug(None) == []
     assert dev_login_only_in_debug(None) == []

@@ -1,10 +1,10 @@
-# Praxeo
+# Jalonia
 
-[![CI](https://github.com/clacharm/praxeo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/clacharm/praxeo/actions/workflows/ci.yml)
+[![CI](https://github.com/clacharm/jalonia/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/clacharm/jalonia/actions/workflows/ci.yml)
 
 **La plateforme de la démarche PAÉ et de l'approche par compétences pour les IUT.**
 
-Praxeo accompagne la démarche **PAÉ (portfolio d'apprentissage et
+Jalonia accompagne la démarche **PAÉ (portfolio d'apprentissage et
 d'évaluation)** du BUT, telle que la décrit le programme national 2027 :
 
 - **collecter** des traces dans chaque situation : SAÉ, stage, alternance,
@@ -16,7 +16,7 @@ d'évaluation)** du BUT, telle que la décrit le programme national 2027 :
   avec axes d'amélioration, puis PAÉ final figé et évalué par un jury selon
   les cinq critères du PN.
 
-Praxeo est conçu pour être installé **une fois par IUT** (plusieurs
+Jalonia est conçu pour être installé **une fois par IUT** (plusieurs
 départements par instance). Il est relié à ScoDoc 9 (lecture seule) et au CAS
 de l'université.
 
@@ -29,7 +29,7 @@ de l'université.
 |---|---|
 | [`docs/specs/01-specification.md`](docs/specs/01-specification.md) | Spécification produit : contexte, personas, modèle métier, user stories, critères d'acceptation |
 | [`docs/specs/02-plan-technique.md`](docs/specs/02-plan-technique.md) | Plan technique : architecture, données, permissions, API, tests, jalons |
-| [`docs/guide/methodes-analyse-reflexive.md`](docs/guide/methodes-analyse-reflexive.md) | Méthodes d'analyse réflexive proposées dans Praxeo |
+| [`docs/guide/methodes-analyse-reflexive.md`](docs/guide/methodes-analyse-reflexive.md) | Méthodes d'analyse réflexive proposées dans Jalonia |
 | [`docs/guide/synchronisation-pae-sae.md`](docs/guide/synchronisation-pae-sae.md) | Synchronisation PAÉ / SAÉ : calendrier de l'année, rôles, grilles (proposition à valider) |
 
 ## Stack prévue
@@ -67,7 +67,7 @@ Django (`/admin/`, mot de passe accepté en développement seulement). Se connec
 http://localhost:5175/admin/ ouvre aussi la session du front (même origine via le proxy).
 Un super-utilisateur peut ensuite **se connecter en tant que** n'importe quel compte, étudiant
 compris, sur http://localhost:5175/auth/dev/ (lien « Changer de compte (dév.) » dans l'en-tête).
-Cet outil n'existe qu'en développement (`PRAXEO_DEV_LOGIN`) : Django refuse de démarrer s'il est
+Cet outil n'existe qu'en développement (`JALONIA_DEV_LOGIN`) : Django refuse de démarrer s'il est
 activé sans `DEBUG`.
 
 Étudiants (en attendant ScoDoc) : créer le département `GEII` dans l'admin, puis

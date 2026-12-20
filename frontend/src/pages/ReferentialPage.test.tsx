@@ -113,7 +113,7 @@ describe("page du référentiel", () => {
     expect(screen.getByRole("note")).toHaveTextContent("non validée");
     expect(screen.getByRole("heading", { level: 3, name: /Concevoir/ })).toBeInTheDocument();
     expect(screen.getByText("AC11.01")).toBeInTheDocument();
-    expect(document.title).toBe("Référentiel · Praxeo");
+    expect(document.title).toBe("Référentiel · Jalonia");
   });
 
   it("test_badges_de_provenance", async () => {

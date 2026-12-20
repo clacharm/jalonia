@@ -1,4 +1,4 @@
-# Méthodes d'analyse réflexive dans Praxeo
+# Méthodes d'analyse réflexive dans Jalonia
 
 > Guide destiné aux équipes pédagogiques et aux étudiants. Version de travail
 > du 2026-12-10.
@@ -6,11 +6,11 @@
 La démarche PAÉ demande à l'étudiant de *documenter et argumenter sa
 trajectoire* en analysant ses traces : les questions « qui, quand, quoi, où »
 pour contextualiser, puis « pourquoi, comment » pour prouver (PN 2027,
-§ 3). Les méthodes ci-dessous structurent ce travail. Dans Praxeo, chacune
+§ 3). Les méthodes ci-dessous structurent ce travail. Dans Jalonia, chacune
 prend la forme d'un **guide de réflexion** : une suite d'étapes et de
 questions dont les réponses sont enregistrées une à une.
 
-| Méthode | Pour quoi faire | Seul ou en groupe | Durée | Dans Praxeo |
+| Méthode | Pour quoi faire | Seul ou en groupe | Durée | Dans Jalonia |
 |---|---|---|---|---|
 | [Cycle de Gibbs](#1-cycle-de-gibbs-adapte) | Prendre du recul sur une situation vécue | Seul | 15-30 min | MUST, par défaut |
 | [5 Pourquoi](#2-5-pourquoi-analyse-de-la-cause-racine) | Remonter à la cause racine d'un échec ou d'un écart | Seul ou en équipe | 10-20 min | MUST |
@@ -103,7 +103,7 @@ adaptée aux compétences *Vérifier* et *Maintenir*.
 - Un problème peut avoir **plusieurs chaînes de causes**. Dans ce cas, il
   faut une chaîne par cause, ou un diagramme d'Ishikawa d'abord.
 
-**Dans Praxeo.** C'est une étape répétable : on ajoute un « Pourquoi ? »
+**Dans Jalonia.** C'est une étape répétable : on ajoute un « Pourquoi ? »
 tant que nécessaire, de 1 à 7. On marque ensuite la cause racine, puis on
 rédige l'action corrective, l'action préventive et le moyen de vérification.
 Une analyse menée en équipe est partagée avec chaque membre comme une trace
@@ -131,7 +131,7 @@ nombreuses : il faut d'abord les recenser, souvent en équipe.
 3. Retenir les causes les plus probables, puis appliquer les 5 Pourquoi à
    chacune.
 
-**Dans Praxeo.** Chaque cause saisie est classée dans une des 5 familles. On
+**Dans Jalonia.** Chaque cause saisie est classée dans une des 5 familles. On
 peut lancer une chaîne « 5 Pourquoi » à partir d'une cause retenue.
 
 ---
@@ -171,7 +171,7 @@ en équipe.
 6. **Ce que j'en retiens personnellement** (individuel, même après un RETEX
    d'équipe).
 
-**Dans Praxeo.** Les étapes 1 à 3 prennent la forme d'un tableau
+**Dans Jalonia.** Les étapes 1 à 3 prennent la forme d'un tableau
 « prévu / réalisé / écart ».
 
 ---
@@ -282,13 +282,13 @@ défaut réel du câblage (technique).
 - La participation au rôle de narrateur est toujours **volontaire**.
 - Le contenu des échanges ne fait **jamais** l'objet d'une évaluation.
 
-### Dans Praxeo
+### Dans Jalonia
 
 - La séance est une **situation de type « analyse de pratique (GEASE) »**,
   avec les participants, l'animateur et l'observateur.
 - **Mode animateur** : affichage des phases avec minuteur indicatif, rappel
   des règles et des consignes de chaque phase, projetable en salle.
-- **Confidentialité dans l'outil** : Praxeo **n'enregistre pas** les
+- **Confidentialité dans l'outil** : Jalonia **n'enregistre pas** les
   échanges du groupe. Ni l'exposé, ni les questions, ni les hypothèses ne
   sont stockés. Le tableau des hypothèses reste au tableau de la salle.
 - Seules **deux traces individuelles et privées** sont créées après la
@@ -371,7 +371,7 @@ On peut les combiner. Un GEASE en BUT2 aide à comprendre une situation
 d'alternance difficile. Un CODEV en BUT3 aide un étudiant à construire son
 plan d'action pour un projet de fin d'études.
 
-### Dans Praxeo
+### Dans Jalonia
 
 - La séance est une situation de type « analyse de pratique (CODEV) ». Elle
   utilise le **même moteur de séance collective** que le GEASE : phases,

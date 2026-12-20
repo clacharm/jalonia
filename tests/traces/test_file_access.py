@@ -107,7 +107,7 @@ def test_vignette_image_abimee_404(client, photo, protected_media):
 
 
 def test_production_delegue_a_nginx(client, photo, settings):
-    settings.PRAXEO_SERVE_PROTECTED_DIRECTLY = False
+    settings.JALONIA_SERVE_PROTECTED_DIRECTLY = False
     author, stored = photo
     client.force_login(author)
     response = client.get(f"/api/v1/files/{stored.pk}")

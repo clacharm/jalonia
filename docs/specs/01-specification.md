@@ -1,4 +1,4 @@
-# Spécification produit — Praxeo (MVP)
+# Spécification produit — Jalonia (MVP)
 
 > Brief produit Speckit, étape 2. Version de travail v2 du 2026-12-10, à valider.
 > Choix validés : MVP « PAÉ et situations (SAÉ, stage, alternance, jeux, situations personnelles) »,
@@ -9,7 +9,7 @@
 > des axes d'amélioration obligatoires ; licence MIT ; ScoDoc 9 en lecture
 > seule ; entrée par situation et traces réutilisables ; PAÉ final évalué
 > par un jury (5 critères, A/NA, note configurable, texte) ; téléphones
-> autorisés pendant les jeux ; questionnaires dans Praxeo.
+> autorisés pendant les jeux ; questionnaires dans Jalonia.
 > Sources : PN 2027 GEII (pré-version non validée CCN), Cadre général § 3,
 > p. 16-17, et fiches PAÉ 1.101 / 1.102. Supports « APC et PAÉ en BUT GEII »
 > (dépôt pédagogique du département GEII de l'IUT Lyon 1).
@@ -64,7 +64,7 @@ dispositif pédagogique complet :
   satisfaction.
 
 **L'outil de PAÉ du département n'est pas encore choisi** (Moodle, Karuta,
-Mahara ou dossier partagé). Praxeo vise à combler ce manque.
+Mahara ou dossier partagé). Jalonia vise à combler ce manque.
 
 ## Problème
 
@@ -153,7 +153,7 @@ Mahara ou dossier partagé). Praxeo vise à combler ce manque.
 
 ## Parcours en trois temps
 
-Praxeo suit le déroulé de la démarche PAÉ. Toutes les entrées se font **par
+Jalonia suit le déroulé de la démarche PAÉ. Toutes les entrées se font **par
 situation**, et les traces sont **réutilisables**.
 
 ```text
@@ -189,7 +189,7 @@ situation**, et les traces sont **réutilisables**.
 
 ## Modèle métier (vocabulaire)
 
-| Notion | Définition dans Praxeo |
+| Notion | Définition dans Jalonia |
 |---|---|
 | Référentiel | Version datée d'un PN pour une spécialité : compétences, niveaux, AC, composantes essentielles (CE), familles de situations professionnelles, parcours. Plusieurs versions coexistent (PN 2022 / 2027). |
 | Situation | **Porte d'entrée de toute trace.** Types : SAÉ, stage, alternance, jeu sérieux, séance (PAÉ, séminaire, atelier), projet, **situation personnelle**. Une situation *institutionnelle* est créée par l'équipe pédagogique ; elle a un semestre, des AC visés et éventuellement des livrables, des sessions et des équipes. Une situation *personnelle* est créée par l'étudiant : titre, période, contexte, AC qu'il pense mobiliser. Un stage ou une alternance porte en plus l'entreprise, le tuteur, la mission et les dates. Toute situation peut être reliée à une famille de situations du référentiel. |
@@ -329,7 +329,7 @@ département peut le modifier.
 | F1 | référent PAÉ | un tableau de bord de mes étudiants : traces à relire, régularité des dépôts, avancement par compétence | prioriser le suivi | MUST |
 | F2 | directeur des études | voir l'avancement par promotion (PAÉ finaux soumis, évaluations faites, décisions A / NA) | préparer les jurys | SHOULD |
 | F3 | concepteur du dispositif | indicateurs de régularité des dépôts dans le temps (par semaine, avant et après un jeu) | mesurer l'effet des jeux | SHOULD |
-| F4 | concepteur du dispositif | créer dans Praxeo des questionnaires rattachés à une situation (quiz avant / après / J+30, satisfaction), avec import d'une banque de questions au format GIFT et envoi programmé du J+30 | évaluer le dispositif sans changer d'outil | SHOULD |
+| F4 | concepteur du dispositif | créer dans Jalonia des questionnaires rattachés à une situation (quiz avant / après / J+30, satisfaction), avec import d'une banque de questions au format GIFT et envoi programmé du J+30 | évaluer le dispositif sans changer d'outil | SHOULD |
 | F5 | concepteur du dispositif | exporter des données anonymisées (régularité, quiz, résultats) | analyser ou publier (ex. dossier GESI) | COULD |
 | F6 | utilisateur | recevoir des notifications : commentaire, reprise demandée, échéance, PAÉ final à évaluer, questionnaire à remplir | ne rien manquer | SHOULD |
 
@@ -375,7 +375,7 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
 | # | En tant que… | Je veux… | Afin de… | Priorité |
 |---|---|---|---|---|
 | I1 | administrateur | configurer le connecteur ScoDoc 9 (URL, compte d'API en lecture seule) et planifier la synchronisation | B2 | MUST |
-| I2 | encadrant | ouvrir Praxeo depuis un cours Moodle (LTI 1.3) avec connexion directe | intégrer Praxeo à l'environnement de cours | SHOULD |
+| I2 | encadrant | ouvrir Jalonia depuis un cours Moodle (LTI 1.3) avec connexion directe | intégrer Jalonia à l'environnement de cours | SHOULD |
 | I3 | directeur des études | exporter les décisions (A / NA, note, texte) par compétence en CSV ou PDF | éclairer les jurys de semestre ScoDoc sans écrire dans ScoDoc | COULD |
 | I4 | administrateur | se connecter à Pégase par API | préparer la fin d'Apogée | COULD |
 
@@ -502,7 +502,7 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
       est saisie séparément. L'analyse n'est complète qu'avec une cause racine
       marquée, une action corrective et un moyen de vérification. En équipe,
       la chaîne est partagée et la conclusion reste individuelle.
-- [ ] **GEASE et CODEV** (même moteur de séance collective) : Praxeo n'enregistre ni l'exposé, ni les questions, ni les
+- [ ] **GEASE et CODEV** (même moteur de séance collective) : Jalonia n'enregistre ni l'exposé, ni les questions, ni les
       hypothèses (confidentialité). Après la séance, il crée seulement des
       traces individuelles **privées** : « ce que les hypothèses m'ont
       apporté » pour le narrateur, « ce que je retiens et ce que je vais
@@ -540,13 +540,13 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
       positionnements, la synthèse et, une fois publiée, l'évaluation.
 - [ ] L'archive ouverte contient un JSON documenté (situations, traces,
       preuves, PAÉ, évaluations) et tous les fichiers, et peut être relue sans
-      Praxeo.
+      Jalonia.
 
 ## Hors scope (MVP)
 
-- **Moteur de jeu numérique** : Praxeo n'exécute pas l'escape game. Codes,
+- **Moteur de jeu numérique** : Jalonia n'exécute pas l'escape game. Codes,
   cadenas et énigmes restent physiques ; l'« escape numérique » H5P reste
-  dans Moodle. Praxeo organise les sessions, collecte les traces et fait le
+  dans Moodle. Jalonia organise les sessions, collecte les traces et fait le
   lien avec le PAÉ.
 - **SaaS hébergé multi-établissements** : une instance par IUT.
 - **Fédération Renater (SAML)** : prévue, livrée après le MVP.
@@ -582,7 +582,7 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
 - Pilote : GEII de l'IUT Lyon 1, puis les autres départements de l'IUT, puis
   d'autres IUT (réseau GESI et autres départements GEII, comme Mulhouse).
 - Jalon naturel : la **rentrée 2027**, avec le PN 2027 en BUT1. La première
-  édition de « Verrouillé ! » avec Praxeo serait alors en fin de S1
+  édition de « Verrouillé ! » avec Jalonia serait alors en fin de S1
   2027-2028. L'édition de janvier 2027 se fera sans l'outil. À confirmer.
 - Positionnement : le premier outil conçu pour la démarche PAÉ du PN 2027,
   plus simple que Karuta et Mahara, relié à ScoDoc et Moodle.
@@ -624,7 +624,7 @@ tuteur entreprise (question 13, après le pilote).
 | 6 | Décision du jury en semestre pair ? | RESOLVED | A / NA, plus une note configurable, plus un texte. |
 | 7 | Évaluation des 5 critères ? | RESOLVED | Même échelle NACQ → dépassé, même règle d'axes. |
 | 8 | Téléphones pendant le jeu ? | RESOLVED | Oui : dépôt direct depuis le téléphone. |
-| 9 | Quiz et questionnaires ? | RESOLVED | Dans Praxeo (import de banques GIFT). |
+| 9 | Quiz et questionnaires ? | RESOLVED | Dans Jalonia (import de banques GIFT). |
 | 10 | Format exact de l'export Orébut et disponibilité du référentiel PN 2027 (CE et niveaux absents de la pré-version) ? Lecture possible depuis ScoDoc 9 ? | OPEN | à vérifier |
 | 11 | Moodle LTI et Apogée/Pégase sont-ils indispensables au pilote si ScoDoc fournit les inscriptions ? Proposition : ScoDoc et CSV au MVP, le reste juste après. | OPEN | — |
 | 12 | Combien de temps conserver le PAÉ après la sortie de l'étudiant (DPO) ? | OPEN | — |

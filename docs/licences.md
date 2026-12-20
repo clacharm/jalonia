@@ -1,6 +1,6 @@
 # Politique de licences
 
-Praxeo est distribué sous licence **MIT**. Les dépendances livrées avec
+Jalonia est distribué sous licence **MIT**. Les dépendances livrées avec
 l'application (hors outils de développement) doivent avoir une licence
 compatible. La CI le vérifie avec `scripts/check-licenses.sh`.
 
@@ -18,22 +18,22 @@ liaison dynamique**. Chaque exception est listée ici et dans le script.
 |---|---|---|---|
 | `psycopg`, `psycopg-binary` | LGPL-3.0 | Pilote PostgreSQL | Importé comme bibliothèque, non modifié |
 | `pillow-heif` (BSD-3) : ses wheels embarquent `libheif` et `libde265` | LGPL-3.0 | Décodage des photos HEIC des téléphones | Bibliothèques partagées, non modifiées |
-| `pillow-heif` : ses wheels embarquent aussi l'encodeur `x265` | GPL-2.0 ou ultérieure | **Aucun** : Praxeo ne fait que décoder | Voir ci-dessous |
+| `pillow-heif` : ses wheels embarquent aussi l'encodeur `x265` | GPL-2.0 ou ultérieure | **Aucun** : Jalonia ne fait que décoder | Voir ci-dessous |
 
 ### Le cas de x265 (GPL)
 
 Les wheels officiels de `pillow-heif` incluent l'encodeur HEVC `x265`, sous
-GPL. Praxeo ne l'appelle jamais (il convertit les HEIC en JPEG). Tant que
-Praxeo est **installé** sur un serveur à partir des sources, rien n'est
+GPL. Jalonia ne l'appelle jamais (il convertit les HEIC en JPEG). Tant que
+Jalonia est **installé** sur un serveur à partir des sources, rien n'est
 redistribué et la GPL n'impose rien de plus (ce n'est pas l'AGPL).
 
-**Si un jour une image Docker de Praxeo est publiée**, elle redistribuera
+**Si un jour une image Docker de Jalonia est publiée**, elle redistribuera
 `x265` : il faudra alors respecter la GPL pour cette image (mention et accès
 aux sources de `x265`), ou construire `libheif` sans encodeur.
 
 L'alternative `pi-heif`, sans encodeur, est abandonnée depuis sa version
 1.4.0, dont la `libheif` est vulnérable (CVE-2026-84383, dépassement de
-tampon au décodage d'un HEIC piégé). Comme Praxeo décode des fichiers envoyés
+tampon au décodage d'un HEIC piégé). Comme Jalonia décode des fichiers envoyés
 par des tiers, on garde `pillow-heif`, maintenu et corrigé.
 
 ## Ajouter une dépendance

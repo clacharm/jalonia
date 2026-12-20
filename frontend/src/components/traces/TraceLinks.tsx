@@ -57,7 +57,7 @@ export function TraceLinks({ trace }: { trace: Trace }) {
             </ul>
           )}
           <div className="flex gap-3">
-            <button type="submit" disabled={save.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+            <button type="submit" disabled={save.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
               Enregistrer
             </button>
             <button
@@ -97,7 +97,7 @@ export function TraceLinks({ trace }: { trace: Trace }) {
             </ul>
           )}
           {trace.can_edit && (
-            <button type="button" className="rounded border border-praxeo-700 px-3 py-1 text-praxeo-700" onClick={() => setEditing(true)}>
+            <button type="button" className="rounded border border-jalonia-700 px-3 py-1 text-jalonia-700" onClick={() => setEditing(true)}>
               Indiquer ce que la trace montre
             </button>
           )}

@@ -122,7 +122,7 @@ def test_situation_remplit_le_perimetre(promo):
 
 
 def test_identifiant_saisi_a_la_main(promo):
-    # Situation pas encore créée dans Praxeo : l'identifiant saisi est conservé.
+    # Situation pas encore créée dans Jalonia : l'identifiant saisi est conservé.
     raw = "00000000-0000-4000-8000-000000000001"
     f = form(promo, role=Role.SITUATION_LEAD, scope_type=ScopeType.SITUATION, scope_id=raw)
     assert f.is_valid(), f.errors

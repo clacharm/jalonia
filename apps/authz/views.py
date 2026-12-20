@@ -41,4 +41,4 @@ class LoginView(cas_views.LoginView):
 
 
 class LogoutView(cas_views.LogoutView):
-    """Ferme la session Praxeo, puis la session CAS."""
+    """Ferme la session Jalonia, puis la session CAS."""

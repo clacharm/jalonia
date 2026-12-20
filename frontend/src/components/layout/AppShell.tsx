@@ -34,7 +34,7 @@ export function AppShell() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 px-4">
           <Link to="/" className="flex items-center gap-2 py-3 font-display text-xl font-bold text-encre">
             <Mark />
-            Praxeo
+            Jalonia
           </Link>
           <nav aria-label="Navigation principale" className="overflow-x-auto">
             <ul className="flex gap-5 whitespace-nowrap">

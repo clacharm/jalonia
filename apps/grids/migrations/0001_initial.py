@@ -26,7 +26,7 @@ class Migration(migrations.Migration):
                 ('is_default', models.BooleanField(default=False, verbose_name='grille par défaut du département')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('author', models.ForeignKey(blank=True, help_text='Vide : grille livrée avec Praxeo.', null=True, on_delete=django.db.models.deletion.PROTECT, related_name='grids', to=settings.AUTH_USER_MODEL, verbose_name='auteur')),
+                ('author', models.ForeignKey(blank=True, help_text='Vide : grille livrée avec Jalonia.', null=True, on_delete=django.db.models.deletion.PROTECT, related_name='grids', to=settings.AUTH_USER_MODEL, verbose_name='auteur')),
                 ('department', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='grids', to='core.department')),
                 ('situation', models.ForeignKey(blank=True, help_text='Vide : grille du département.', null=True, on_delete=django.db.models.deletion.CASCADE, related_name='grids', to='situations.situation', verbose_name='SAÉ')),
             ],

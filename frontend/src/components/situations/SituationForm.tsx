@@ -155,7 +155,7 @@ export function SituationForm({ personal, semesters, initial, submitLabel, error
         </ul>
       )}
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
           {submitLabel}
         </button>
         <button type="button" onClick={onCancel} className="rounded border border-slate-300 px-3 py-1.5">

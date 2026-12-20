@@ -1,4 +1,4 @@
-"""Grille livrée avec Praxeo : la grille « multi-SAÉ » (5 critères transversaux, 4 dimensions de lecture des AC).
+"""Grille livrée avec Jalonia : la grille « multi-SAÉ » (5 critères transversaux, 4 dimensions de lecture des AC).
 
 Créée pour chaque département à la première consultation des grilles, en version 1 publiée. Le directeur la fait
 évoluer par de nouvelles versions ; les enseignants la copient ou en dérivent une grille pour leur SAÉ.
@@ -15,7 +15,7 @@ DESCRIPTION = (
     "pour lire chaque AC de la SAÉ. On évalue toujours sur quatre niveaux, mais « acquis » n'exige pas la même chose "
     "en BUT1 et en BUT3."
 )
-NOTE = "Version livrée avec Praxeo."
+NOTE = "Version livrée avec Jalonia."
 
 
 def _levels(nacq: str, in_progress: str, acquired: str, exceeded: str) -> dict[str, str]:

@@ -1,1 +1,1 @@
-"""Réglages de Praxeo, un module par environnement (dev, test, prod)."""
+"""Réglages de Jalonia, un module par environnement (dev, test, prod)."""

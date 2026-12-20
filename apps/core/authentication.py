@@ -16,4 +16,4 @@ class SessionAuthentication401(SessionAuthentication):
 
     def authenticate_header(self, request: Request) -> str:
         """Renvoie le schéma annoncé dans l'en-tête ``WWW-Authenticate``."""
-        return 'Session realm="praxeo"'
+        return 'Session realm="jalonia"'

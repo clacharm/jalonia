@@ -18,7 +18,7 @@ export default function HomePage() {
     <section aria-labelledby="titre-accueil" className="space-y-8">
       <div className="space-y-2">
         <h1 id="titre-accueil" className="text-4xl font-bold">
-          {me?.first_name ? `Bonjour ${me.first_name}` : "Praxeo"}
+          {me?.first_name ? `Bonjour ${me.first_name}` : "Jalonia"}
         </h1>
         <p className="max-w-2xl text-lg text-slate-700">
           {me?.is_student

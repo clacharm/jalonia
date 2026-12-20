@@ -26,7 +26,7 @@ def validate_secret_ref(value: str) -> None:
 
 def validate_track_map(value: object) -> None:
     if not isinstance(value, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
-        raise ValidationError('Correspondance attendue : {"code ScoDoc": "code Praxeo"}, par exemple {"AII": "ARI"}.')
+        raise ValidationError('Correspondance attendue : {"code ScoDoc": "code Jalonia"}, par exemple {"AII": "ARI"}.')
 
 
 class Connector(models.Model):
@@ -52,7 +52,7 @@ class Connector(models.Model):
         default=dict,
         blank=True,
         validators=[validate_track_map],
-        help_text='Code de parcours ScoDoc → code Praxeo, ex. {"AII": "ARI", "EME": "EGE"}. Sans entrée, le code '
+        help_text='Code de parcours ScoDoc → code Jalonia, ex. {"AII": "ARI", "EME": "EGE"}. Sans entrée, le code '
         "est repris tel quel.",
     )
     enabled = models.BooleanField("actif", default=True)

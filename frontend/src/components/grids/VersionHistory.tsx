@@ -6,7 +6,7 @@ import { diffVersions, type ChangeKind } from "../../lib/grids";
 import { formatDate } from "../../lib/traces";
 
 function name(person: TraceOwner | null): string {
-  return person ? `${person.first_name} ${person.last_name}` : "Praxeo";
+  return person ? `${person.first_name} ${person.last_name}` : "Jalonia";
 }
 
 /** L'historique des versions, de la plus récente à la plus ancienne ; chacune s'ouvre en lecture. */

@@ -30,7 +30,7 @@ PostgreSQL), utilisées ici pour les vignettes.
 | `apps/traces/tasks.py` | CRÉER | `make_thumbnails(sha256)` |
 | `apps/traces/api.py`, `urls.py` | CRÉER | `GET /api/v1/files/{sha}` et `GET /api/v1/files/{sha}/thumb/{size}` |
 | `apps/traces/access.py` | CRÉER | `can_read_file(user, stored_file) -> bool`, qui interroge les « référents de fichiers » enregistrés |
-| `config/settings/base.py` | MODIFIER | `STORAGES`, `PRAXEO_MAX_UPLOAD_MB`, `TASKS` (django-tasks, backend base de données), `PROTECTED_MEDIA_URL` |
+| `config/settings/base.py` | MODIFIER | `STORAGES`, `JALONIA_MAX_UPLOAD_MB`, `TASKS` (django-tasks, backend base de données), `PROTECTED_MEDIA_URL` |
 | `docker/compose.dev.yml` | MODIFIER | Service `worker` (`manage.py db_worker`) |
 | `tests/traces/test_storage.py`, `test_images.py`, `test_file_access.py` | CRÉER | |
 | `tests/fixtures/images/` | CRÉER | Petites images de test **générées** (JPEG avec EXIF GPS factice, HEIC, PNG) |
@@ -59,7 +59,7 @@ class Thumbnail(models.Model):
 
 ### Étape 2 : `store_upload`
 
-1. Lire le fichier par blocs ; refuser au-delà de `PRAXEO_MAX_UPLOAD_MB`.
+1. Lire le fichier par blocs ; refuser au-delà de `JALONIA_MAX_UPLOAD_MB`.
 2. Détecter le **type réel** (signature du fichier, pas l'extension). Types
    autorisés : JPEG, PNG, WebP, HEIC/HEIF, PDF, texte ; les autres sont
    refusés.

@@ -127,7 +127,7 @@ export default function SharedPresentationPage() {
       )}
       {shared.data && (
         <footer className="text-sm text-slate-600">
-          Portfolio partagé depuis Praxeo · lien valable jusqu'au {formatDeadline(shared.data.expires_at)}.
+          Portfolio partagé depuis Jalonia · lien valable jusqu'au {formatDeadline(shared.data.expires_at)}.
         </footer>
       )}
     </main>

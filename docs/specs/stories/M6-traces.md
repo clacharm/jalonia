@@ -36,7 +36,7 @@ tranche MVP. La capture mobile hors ligne (J2) réutilisera le dépôt et son
 
 `POST /api/v1/traces/` (multipart) : situation, title, body, url,
 client_uuid, files (10 au plus, chacun par `store_upload` : type réel
-vérifié, images nettoyées, `PRAXEO_MAX_UPLOAD_MB` par fichier, 25 Mo par défaut).
+vérifié, images nettoyées, `JALONIA_MAX_UPLOAD_MB` par fichier, 25 Mo par défaut).
 
 - Seul un **étudiant** dépose, pour lui-même.
 - La situation doit être une situation où il peut déposer : l'une de ses

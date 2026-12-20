@@ -51,7 +51,7 @@ fait dans le PAÉ et ne repasse pas par l'évaluation de la SAÉ.
 
 | Outil | Qui | Quand | Rôle |
 |---|---|---|---|
-| Livret de bord | Étudiant, individuel (papier ou Praxeo) | Tout le semestre | Garder les traces et les choix faits au fil des SAÉ |
+| Livret de bord | Étudiant, individuel (papier ou Jalonia) | Tout le semestre | Garder les traces et les choix faits au fil des SAÉ |
 | Auto-évaluation | Étudiant | Avant chaque rendez-vous PAÉ | Se positionner sur chaque AC : non abordé / en cours / acquis |
 | Grille (§ 4) | Enseignant ; jury à l'évaluation finale | À chaque rendez-vous PAÉ | Donner un niveau par AC et 1 ou 2 axes. Grille de suivi en S1, grille ciblée en S2 |
 | Échanges critiques | Étudiant et enseignant | À chaque rendez-vous PAÉ | Confronter l'auto-évaluation et la grille de suivi |
@@ -188,9 +188,9 @@ l'évaluation finale forment le plan d'action pour l'année suivante.
 - La pondération entre la note de SAÉ et l'évaluation du PAÉ en S2 reste à
   fixer. Le schéma de brainstorm prévoyait 50 / 50.
 
-## 6. Correspondance avec Praxeo
+## 6. Correspondance avec Jalonia
 
-| Élément du dispositif | Dans Praxeo | Écart ou réglage |
+| Élément du dispositif | Dans Jalonia | Écart ou réglage |
 |---|---|---|
 | SAÉ, séminaire, rendez-vous | Situation (SAÉ, séance) et ses sessions datées | Aucun |
 | Livret de bord | Traces déposées dans la situation SAÉ et contextualisées ; carnet de suivi demandé le 2026-12-11 | Le carnet de suivi reste à construire |
@@ -199,7 +199,7 @@ l'évaluation finale forment le plan d'action pour l'année suivante.
 | Axes d'amélioration | Règle d'axes configurable par département | Régler à 2 au plus (défaut : 2 à 3 en NACQ) |
 | Échanges critiques | Écart positionnement / évaluation, commentaires | Aucun |
 | Validation trace → preuve | Preuve soumise puis validée par le responsable de SAÉ (`situation_lead`) | Conforme : le responsable de SAÉ est aussi responsable du PAÉ. Règle à arrêter pour une preuve qui mêle des traces des deux SAÉ |
-| Évaluation technique de SAÉ | Grille multi-SAÉ (brouillon) ; note dans ScoDoc | Praxeo ne calcule pas de note de SAÉ |
+| Évaluation technique de SAÉ | Grille multi-SAÉ (brouillon) ; note dans ScoDoc | Jalonia ne calcule pas de note de SAÉ |
 | Évaluation du PAÉ (S2) | PAÉ final figé, jury : 5 critères, décision A / NA, note activable, texte | Aucun |
 
 Sources : [spécification](../specs/01-specification.md), brouillon de grille

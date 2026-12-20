@@ -39,7 +39,7 @@ def readable_file(request: Request, sha: str) -> StoredFile:
 
 def protected_response(storage_key: str, mime: str, filename: str) -> HttpResponseBase:
     response: HttpResponseBase
-    if settings.PRAXEO_SERVE_PROTECTED_DIRECTLY:
+    if settings.JALONIA_SERVE_PROTECTED_DIRECTLY:
         response = FileResponse(protected_storage().open(storage_key, "rb"), content_type=mime)
     else:
         response = HttpResponse(content_type=mime)

@@ -77,5 +77,5 @@ def test_deconnexion_ferme_la_session(client):
 
 
 def test_nettoyage_url_service():
-    url = "https://praxeo.example.org/auth/login?next=%2Fpae&ticket=ST-1"
-    assert clean_service_url(url) == "https://praxeo.example.org/auth/login?next=%2Fpae"
+    url = "https://jalonia.example.org/auth/login?next=%2Fpae&ticket=ST-1"
+    assert clean_service_url(url) == "https://jalonia.example.org/auth/login?next=%2Fpae"

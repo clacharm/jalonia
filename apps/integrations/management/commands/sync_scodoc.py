@@ -12,7 +12,7 @@ class Command(BaseCommand):
     help = "Synchronise les étudiants d'un département depuis ScoDoc 9 (idempotent ; à planifier chaque nuit)."
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("--departement", required=True, help="Code du département dans Praxeo (ex. GEII).")
+        parser.add_argument("--departement", required=True, help="Code du département dans Jalonia (ex. GEII).")
         parser.add_argument("--simulation", action="store_true", help="Lit ScoDoc et compte sans rien écrire.")
 
     def handle(self, *args: Any, **options: Any) -> None:

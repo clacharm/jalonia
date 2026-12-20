@@ -62,7 +62,7 @@ def huge_png_header(width: int = 20_000, height: int = 20_000) -> bytes:
 
 
 def large_png_header(width: int = 8_000, height: int = 8_000) -> bytes:
-    """64 Mpx : sous le seuil de Pillow, mais au-dessus de la limite de Praxeo (50 Mpx)."""
+    """64 Mpx : sous le seuil de Pillow, mais au-dessus de la limite de Jalonia (50 Mpx)."""
     return huge_png_header(width, height)
 
 

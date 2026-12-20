@@ -51,7 +51,7 @@ def open_image(data: bytes) -> Image.Image:
     except (UnidentifiedImageError, OSError, SyntaxError) as exc:  # tronquée, corrompue, en-tête invalide
         raise ImageRejected("Image illisible.") from exc
     width, height = image.size
-    if width * height > settings.PRAXEO_IMAGE_MAX_PIXELS:
+    if width * height > settings.JALONIA_IMAGE_MAX_PIXELS:
         raise ImageRejected("Image aux dimensions démesurées.")
     with warnings.catch_warnings():
         warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -78,7 +78,7 @@ def encode(image: Image.Image, fmt: str) -> bytes:
 def normalize_image(data: bytes, kind: str) -> NormalizedImage:
     image = open_image(data)
     image = ImageOps.exif_transpose(image)  # applique l'orientation avant de jeter les EXIF
-    side = settings.PRAXEO_IMAGE_MAX_SIDE
+    side = settings.JALONIA_IMAGE_MAX_SIDE
     image.thumbnail((side, side))
     fmt, mime, extension = _OUTPUT[kind]
     return NormalizedImage(encode(image, fmt), mime, extension, image.width, image.height)

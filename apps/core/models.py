@@ -9,7 +9,7 @@ from django.db import models
 
 
 class User(AbstractUser):
-    """Utilisateur de Praxeo.
+    """Utilisateur de Jalonia.
 
     ``username`` est l'identifiant CAS. Les comptes ne sont jamais créés à la
     connexion : ils viennent de ScoDoc, d'un import CSV ou d'un administrateur.
@@ -29,7 +29,7 @@ class User(AbstractUser):
 
 
 class Department(models.Model):
-    """Département d'IUT (ex. GEII). Une instance de Praxeo peut en héberger plusieurs."""
+    """Département d'IUT (ex. GEII). Une instance de Jalonia peut en héberger plusieurs."""
 
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=20, unique=True)

@@ -1,4 +1,4 @@
-# Contribuer à Praxeo
+# Contribuer à Jalonia
 
 ## Branches et pull requests
 

@@ -4,7 +4,7 @@ Tranche MVP, dernière story (plan technique, « Tranche MVP de démonstration �
 
 ## Récit
 
-En tant qu'**enseignant qui présente Praxeo à l'équipe** (janvier 2027), je veux
+En tant qu'**enseignant qui présente Jalonia à l'équipe** (janvier 2027), je veux
 une base de démonstration prête en une commande et un guide pas à pas, pour
 dérouler le parcours complet (étudiant, enseignant, directeur) sans préparation
 à la main.

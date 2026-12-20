@@ -51,12 +51,12 @@ def sniff(data: bytes) -> str | None:
 
 
 def _read_limited(chunks: Iterable[bytes]) -> bytes:
-    limit = settings.PRAXEO_MAX_UPLOAD_MB * 1024 * 1024
+    limit = settings.JALONIA_MAX_UPLOAD_MB * 1024 * 1024
     parts, total = [], 0
     for chunk in chunks:
         total += len(chunk)
         if total > limit:
-            raise UploadRejected(f"Fichier trop volumineux (maximum {settings.PRAXEO_MAX_UPLOAD_MB} Mo).")
+            raise UploadRejected(f"Fichier trop volumineux (maximum {settings.JALONIA_MAX_UPLOAD_MB} Mo).")
         parts.append(chunk)
     return b"".join(parts)
 

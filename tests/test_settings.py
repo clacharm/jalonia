@@ -26,7 +26,7 @@ def _load_prod_settings():
 @pytest.mark.security
 def test_prod_refuse_secret_absent(monkeypatch):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "")
-    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "praxeo.example.org")
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "jalonia.example.org")
     with pytest.raises(ImproperlyConfigured, match="DJANGO_SECRET_KEY"):
         _load_prod_settings()
 
@@ -42,7 +42,7 @@ def test_prod_refuse_hotes_absents(monkeypatch):
 @pytest.mark.security
 def test_prod_refuse_cas_absent(monkeypatch):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "valeur-de-test")
-    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "praxeo.example.org")
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "jalonia.example.org")
     monkeypatch.setenv("CAS_SERVER_URL", "")
     with pytest.raises(ImproperlyConfigured, match="CAS_SERVER_URL"):
         _load_prod_settings()
@@ -51,7 +51,7 @@ def test_prod_refuse_cas_absent(monkeypatch):
 @pytest.mark.security
 def test_prod_cookies_securises(monkeypatch):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "valeur-de-test")
-    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "praxeo.example.org")
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "jalonia.example.org")
     monkeypatch.setenv("CAS_SERVER_URL", "https://cas.example.org/cas/")
     prod = _load_prod_settings()
     assert prod.DEBUG is False
@@ -67,12 +67,12 @@ def test_prod_cookies_securises(monkeypatch):
 def test_env_helpers(monkeypatch):
     from config.settings.env import env, env_bool, env_list
 
-    monkeypatch.setenv("PRAXEO_TEST_LIST", "a, b,,c")
-    monkeypatch.setenv("PRAXEO_TEST_BOOL", "oui")
-    monkeypatch.delenv("PRAXEO_TEST_ABSENT", raising=False)
-    assert env_list("PRAXEO_TEST_LIST") == ["a", "b", "c"]
-    assert env_bool("PRAXEO_TEST_BOOL") is True
-    assert env_bool("PRAXEO_TEST_ABSENT", default=True) is True
-    assert env("PRAXEO_TEST_ABSENT", "défaut") == "défaut"
+    monkeypatch.setenv("JALONIA_TEST_LIST", "a, b,,c")
+    monkeypatch.setenv("JALONIA_TEST_BOOL", "oui")
+    monkeypatch.delenv("JALONIA_TEST_ABSENT", raising=False)
+    assert env_list("JALONIA_TEST_LIST") == ["a", "b", "c"]
+    assert env_bool("JALONIA_TEST_BOOL") is True
+    assert env_bool("JALONIA_TEST_ABSENT", default=True) is True
+    assert env("JALONIA_TEST_ABSENT", "défaut") == "défaut"
     with pytest.raises(ImproperlyConfigured):
-        env("PRAXEO_TEST_ABSENT", required=True)
+        env("JALONIA_TEST_ABSENT", required=True)

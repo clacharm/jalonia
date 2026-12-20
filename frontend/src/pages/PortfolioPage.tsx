@@ -48,10 +48,10 @@ export default function PortfolioPage() {
       </p>
       <p className="flex flex-wrap items-center gap-3 text-sm">
         <span className="font-semibold">Exporter ce PAÉ :</span>
-        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=html`} download className="text-praxeo-700 underline">
+        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=html`} download className="text-jalonia-700 underline">
           page web (HTML)
         </a>
-        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=markdown`} download className="text-praxeo-700 underline">
+        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=markdown`} download className="text-jalonia-700 underline">
           texte (Markdown)
         </a>
         <PdfExport url={`/api/v1/portfolios/${p.uuid}/export/`} />

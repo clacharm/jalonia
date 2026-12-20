@@ -17,7 +17,7 @@ export function SituationList({ situations, empty }: { situations: readonly Situ
     <ul className="space-y-2">
       {situations.map((s) => (
         <li key={s.uuid} className="rounded border border-slate-200 p-3">
-          <Link to={`/situations/${s.uuid}`} className="font-semibold text-praxeo-700 underline">
+          <Link to={`/situations/${s.uuid}`} className="font-semibold text-jalonia-700 underline">
             {s.title}
           </Link>
           <p className="text-sm text-slate-700">

@@ -1,6 +1,6 @@
 """« Se connecter en tant que » : essayer l'application avec n'importe quel compte, en développement seulement.
 
-Désactivé par défaut (``PRAXEO_DEV_LOGIN``) : la page répond alors 404. Réservé à un super-utilisateur,
+Désactivé par défaut (``JALONIA_DEV_LOGIN``) : la page répond alors 404. Réservé à un super-utilisateur,
 ou à la session qu'il a ouverte au nom d'un autre compte (pour revenir au sien).
 """
 
@@ -16,13 +16,13 @@ from django.views import View
 
 from apps.core.models import User
 
-SESSION_KEY = "praxeo_dev_login_by"
+SESSION_KEY = "jalonia_dev_login_by"
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 
 
 def _operator(request: HttpRequest) -> User:
     """Le super-utilisateur aux commandes, ou 404."""
-    if not settings.PRAXEO_DEV_LOGIN or not request.user.is_authenticated:
+    if not settings.JALONIA_DEV_LOGIN or not request.user.is_authenticated:
         raise Http404
     if request.user.is_superuser:
         return request.user

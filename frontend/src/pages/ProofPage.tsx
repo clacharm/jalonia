@@ -36,7 +36,7 @@ function TraceBlock({ trace: t, position, onSaved }: { trace: Trace; position?: 
       {t.body && <p className="whitespace-pre-line">{t.body}</p>}
       {t.url && (
         <p>
-          <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-praxeo-700 underline">
+          <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-jalonia-700 underline">
             {t.url}
           </a>
         </p>
@@ -49,7 +49,7 @@ function TraceBlock({ trace: t, position, onSaved }: { trace: Trace; position?: 
                 <img src={thumbUrl(f.sha256)} alt={f.caption || "Photo de la trace"} className="h-32 rounded" />
               </a>
             ) : (
-              <a href={fileUrl(f.sha256)} className="text-praxeo-700 underline">
+              <a href={fileUrl(f.sha256)} className="text-jalonia-700 underline">
                 {f.caption || "Télécharger le fichier"}
               </a>
             )}

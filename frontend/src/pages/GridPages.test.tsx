@@ -133,7 +133,7 @@ describe("grilles d'évaluation", () => {
     renderAt("/grilles");
     expect(await screen.findByRole("link", { name: "Grille multi-SAÉ" })).toBeInTheDocument();
     expect(screen.getByText("Par défaut")).toBeInTheDocument();
-    expect(screen.getByText("Livrée avec Praxeo")).toBeInTheDocument();
+    expect(screen.getByText("Livrée avec Jalonia")).toBeInTheDocument();
     expect(screen.getByText("Version 1, version 2 en brouillon")).toBeInTheDocument();
     expect(screen.getByText(/SAÉ 3.01\. Par Claire Dumas, d'après « Grille multi-SAÉ » v1/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Grilles" })).toHaveAttribute("aria-current", "page");
@@ -172,7 +172,7 @@ describe("grilles d'évaluation", () => {
     renderAt("/grilles");
     expect(await screen.findByText(/Aucune grille de SAÉ/)).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Grille multi-SAÉ" }));
-    expect(await screen.findByText("Grille par défaut du département. Livrée avec Praxeo.")).toBeInTheDocument();
+    expect(await screen.findByText("Grille par défaut du département. Livrée avec Jalonia.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Nouvelle version" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Dériver pour une SAÉ" }));
     const form = screen.getByRole("form", { name: "Partir de « Grille multi-SAÉ »" });

@@ -1,4 +1,4 @@
-"""Backend CAS de Praxeo : uniquement des comptes existants, jamais de création."""
+"""Backend CAS de Jalonia : uniquement des comptes existants, jamais de création."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def clean_service_url(service: str) -> str:
     return urlunparse((parsed.scheme, parsed.netloc, parsed.path, "", urlencode(query, doseq=True), ""))
 
 
-class PraxeoCASBackend(CASBackend):
+class JaloniaCASBackend(CASBackend):
     """Valide le ticket CAS puis rattache l'identité à un compte existant.
 
     Les attributs CAS ne sont ni copiés sur le compte ni gardés en session.

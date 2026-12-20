@@ -31,7 +31,7 @@ export function UseAsProof({ trace }: { trace: Trace }) {
         <ul className="list-inside list-disc">
           {trace.uses.map((u) => (
             <li key={u.proof}>
-              <Link to={`/preuves/${u.proof}`} className="text-praxeo-700 underline">
+              <Link to={`/preuves/${u.proof}`} className="text-jalonia-700 underline">
                 Preuve dans le PAÉ {u.competence}
               </Link>
             </li>
@@ -59,7 +59,7 @@ export function UseAsProof({ trace }: { trace: Trace }) {
               ))}
             </select>
           </div>
-          <button type="submit" disabled={!portfolio || create.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+          <button type="submit" disabled={!portfolio || create.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
             Utiliser comme preuve
           </button>
           {create.isError && (

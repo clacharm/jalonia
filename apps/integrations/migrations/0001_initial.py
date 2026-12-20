@@ -25,7 +25,7 @@ class Migration(migrations.Migration):
                 ('base_url', models.URLField(help_text='Par exemple https://scodoc.univ-exemple.fr/ScoDoc', verbose_name='URL de base')),
                 ('remote_department', models.CharField(help_text='Acronyme du département côté ScoDoc (ex. GEII).', max_length=50, verbose_name='département dans ScoDoc')),
                 ('secret_ref', models.CharField(help_text="Les identifiants sont lus dans les variables d'environnement <PRÉFIXE>_USERNAME et <PRÉFIXE>_PASSWORD, jamais en base.", max_length=64, validators=[apps.integrations.models.validate_secret_ref], verbose_name='préfixe des identifiants')),
-                ('track_map', models.JSONField(blank=True, default=dict, help_text='Code de parcours ScoDoc → code Praxeo, ex. {"AII": "ARI", "EME": "EGE"}. Sans entrée, le code est repris tel quel.', validators=[apps.integrations.models.validate_track_map], verbose_name='correspondance des parcours')),
+                ('track_map', models.JSONField(blank=True, default=dict, help_text='Code de parcours ScoDoc → code Jalonia, ex. {"AII": "ARI", "EME": "EGE"}. Sans entrée, le code est repris tel quel.', validators=[apps.integrations.models.validate_track_map], verbose_name='correspondance des parcours')),
                 ('enabled', models.BooleanField(default=True, verbose_name='actif')),
                 ('department', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='connectors', to='core.department')),
             ],

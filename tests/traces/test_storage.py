@@ -72,7 +72,7 @@ def test_types_acceptes(upload, data, mime):
 
 
 def test_image_reduite(settings, upload):
-    settings.PRAXEO_IMAGE_MAX_SIDE = 50
+    settings.JALONIA_IMAGE_MAX_SIDE = 50
     stored = store_upload(upload(img.jpeg_with_gps(200, 100)), user=StudentFactory.create())
     assert (stored.width, stored.height) == (50, 25)
 
@@ -93,7 +93,7 @@ def test_image_corrompue_refusee(upload):
 
 @pytest.mark.security
 def test_taille_maximale(settings, upload):
-    settings.PRAXEO_MAX_UPLOAD_MB = 1
+    settings.JALONIA_MAX_UPLOAD_MB = 1
     with pytest.raises(UploadRejected, match="trop volumineux"):
         store_upload(upload(b"a" * (1024 * 1024 + 1)), user=StudentFactory.create())
 

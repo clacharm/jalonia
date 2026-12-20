@@ -77,8 +77,8 @@ TEMPLATES = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB", "praxeo"),
-        "USER": env("POSTGRES_USER", "praxeo"),
+        "NAME": env("POSTGRES_DB", "jalonia"),
+        "USER": env("POSTGRES_USER", "jalonia"),
         "PASSWORD": env("POSTGRES_PASSWORD", ""),
         "HOST": env("POSTGRES_HOST", "localhost"),
         "PORT": env("POSTGRES_PORT", "5433"),
@@ -123,8 +123,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Praxeo API",
-    "DESCRIPTION": "API de Praxeo : démarche PAÉ et approche par compétences.",
+    "TITLE": "Jalonia API",
+    "DESCRIPTION": "API de Jalonia : démarche PAÉ et approche par compétences.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     # Le schéma décrit toute l'API : réservé aux utilisateurs connectés.
@@ -167,7 +167,7 @@ LOGGING = {
 # --- Authentification : CAS de l'université uniquement ---------------------------
 AUTH_USER_MODEL = "core.User"
 AUTHENTICATION_BACKENDS = [
-    "apps.authz.backends.cas.PraxeoCASBackend",
+    "apps.authz.backends.cas.JaloniaCASBackend",
     "rules.permissions.ObjectPermissionBackend",  # permissions objet (django-rules)
 ]
 LOGIN_URL = "/auth/login"
@@ -189,12 +189,12 @@ CAS_STUDENT_USERNAME_PATTERN: str = env("CAS_STUDENT_USERNAME_PATTERN") or r"^p(
 
 # --- Fichiers protégés (traces) -------------------------------------------------------
 # Jamais servis par une URL statique : la vue vérifie les droits, puis Nginx envoie le fichier.
-PROTECTED_MEDIA_ROOT = env("PRAXEO_PROTECTED_MEDIA_ROOT") or str(BASE_DIR / "var" / "protected")
+PROTECTED_MEDIA_ROOT = env("JALONIA_PROTECTED_MEDIA_ROOT") or str(BASE_DIR / "var" / "protected")
 PROTECTED_MEDIA_URL = "/protected/"  # emplacement « internal » de Nginx (X-Accel-Redirect)
-PRAXEO_SERVE_PROTECTED_DIRECTLY = False  # True en développement : Django envoie lui-même le fichier
+JALONIA_SERVE_PROTECTED_DIRECTLY = False  # True en développement : Django envoie lui-même le fichier
 # « Se connecter en tant que » (/auth/dev/), pour essayer l'application sans CAS.
 # Développement seulement : une vérification Django refuse de démarrer si DEBUG est faux.
-PRAXEO_DEV_LOGIN = False
+JALONIA_DEV_LOGIN = False
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
@@ -203,9 +203,9 @@ STORAGES = {
         "OPTIONS": {"location": PROTECTED_MEDIA_ROOT, "base_url": PROTECTED_MEDIA_URL},
     },
 }
-PRAXEO_MAX_UPLOAD_MB = int(env("PRAXEO_MAX_UPLOAD_MB") or 25)
-PRAXEO_IMAGE_MAX_SIDE = 2560
-PRAXEO_IMAGE_MAX_PIXELS = 50_000_000  # au-delà : refus (protection contre les bombes de décompression)
+JALONIA_MAX_UPLOAD_MB = int(env("JALONIA_MAX_UPLOAD_MB") or 25)
+JALONIA_IMAGE_MAX_SIDE = 2560
+JALONIA_IMAGE_MAX_PIXELS = 50_000_000  # au-delà : refus (protection contre les bombes de décompression)
 
 # --- Export PDF (Gotenberg, service interne ; vide = export PDF désactivé) ----
 GOTENBERG_URL: str = env("GOTENBERG_URL") or ""

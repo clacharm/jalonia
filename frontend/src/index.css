@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Praxeo : un carnet de traces pour l'atelier GEII.
+ * Jalonia : un carnet de traces pour l'atelier GEII.
  * Vert vernis de circuit imprimé pour la marque et les actions, encre bleu-noir, papier gris-vert.
  * Polices déjà installées sur les postes (aucun téléchargement, aucune licence à ajouter).
  */
@@ -16,8 +16,8 @@
   --color-vernis-soft: #e8f1ee;
 
   /* Ancien nom de la couleur de marque, utilisé dans les composants. */
-  --color-praxeo-700: #1b5e4f;
-  --color-praxeo-50: #e8f1ee;
+  --color-jalonia-700: #1b5e4f;
+  --color-jalonia-50: #e8f1ee;
 
   /* Niveaux d'acquisition, du non acquis au dépassé. */
   --color-niveau-nacq: #a8322a;
