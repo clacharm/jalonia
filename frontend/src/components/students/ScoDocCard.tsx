@@ -99,7 +99,7 @@ function ConnectorSection({ connector: c }: { connector: Connector }) {
         <button
           type="button"
           disabled={disabled}
-          className="rounded border border-praxeo-700 px-3 py-1.5 disabled:opacity-50"
+          className="rounded border border-jalonia-700 px-3 py-1.5 disabled:opacity-50"
           onClick={() => sync.mutate(true)}
         >
           Simuler
@@ -107,7 +107,7 @@ function ConnectorSection({ connector: c }: { connector: Connector }) {
         <button
           type="button"
           disabled={disabled}
-          className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+          className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50"
           onClick={() => sync.mutate(false)}
         >
           Synchroniser

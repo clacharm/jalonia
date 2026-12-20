@@ -1,6 +1,6 @@
 # Guide de démonstration
 
-> Pour présenter Praxeo à l'équipe pédagogique (tranche MVP, janvier 2027).
+> Pour présenter Jalonia à l'équipe pédagogique (tranche MVP, janvier 2027).
 > Durée : 30 à 40 minutes, questions comprises. Toutes les données sont
 > factices.
 

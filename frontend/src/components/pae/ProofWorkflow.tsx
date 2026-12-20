@@ -103,7 +103,7 @@ function ReviewForm({ proof }: { proof: Proof }) {
           {apiErrorMessages(review.error).join(" ")}
         </p>
       )}
-      <button type="submit" disabled={decision === "" || missingReason || review.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={decision === "" || missingReason || review.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la décision
       </button>
     </form>
@@ -234,7 +234,7 @@ export function ProofWorkflow({ proof: p }: { proof: Proof }) {
         <div className="space-y-1">
           <button
             type="button"
-            className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+            className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50"
             disabled={incomplete || submit.isPending}
             aria-describedby={incomplete ? `${id}-incomplete` : undefined}
             onClick={() => submit.mutate()}

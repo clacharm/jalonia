@@ -20,6 +20,6 @@ Le projet est en développement : seule la branche `main` reçoit des correctifs
 
 ## Données personnelles
 
-Praxeo traite des données d'étudiants. Une faille qui expose des traces, des
+Jalonia traite des données d'étudiants. Une faille qui expose des traces, des
 évaluations ou des identifiants (numéro étudiant, courriel) est traitée en
 priorité.

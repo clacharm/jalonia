@@ -10,7 +10,7 @@ ALLOWED_HOSTS = ["testserver", "localhost"]
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 AUTHENTICATION_BACKENDS = [
-    "apps.authz.backends.cas.PraxeoCASBackend",
+    "apps.authz.backends.cas.JaloniaCASBackend",
     "rules.permissions.ObjectPermissionBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
@@ -19,5 +19,5 @@ CAS_SERVER_URL = "https://cas.example.org/cas/"
 # Application factice des tests de permissions (aucune migration, jamais installée ailleurs).
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.authz.testapp"]  # noqa: F405
 
-PRAXEO_SERVE_PROTECTED_DIRECTLY = True
+JALONIA_SERVE_PROTECTED_DIRECTLY = True
 TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}

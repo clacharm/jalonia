@@ -72,7 +72,7 @@ describe("mes groupes", () => {
     await vi.waitFor(() => expect(sent).toEqual({ groups: ["g-tp3a", "g-td3"] }));
     expect(await screen.findByRole("status")).toHaveTextContent("Groupes enregistrés.");
     expect(within(semester).getByRole("checkbox", { name: "TD3" })).toBeChecked();
-    expect(document.title).toBe("Mes groupes · Praxeo");
+    expect(document.title).toBe("Mes groupes · Jalonia");
   });
 
   it("test_erreur_puis_etudiant", async () => {

@@ -40,7 +40,7 @@ export function PdfExport({
 
   return (
     <>
-      <button type="button" onClick={download} disabled={busy} className="text-praxeo-700 underline disabled:opacity-60">
+      <button type="button" onClick={download} disabled={busy} className="text-jalonia-700 underline disabled:opacity-60">
         {busy ? "PDF en préparation…" : label}
       </button>
       {error && (

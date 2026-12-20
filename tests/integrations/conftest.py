@@ -28,7 +28,7 @@ class FakeScoDoc:
 
 @pytest.fixture
 def scodoc(monkeypatch):
-    monkeypatch.setenv("SCODOC_TEST_USERNAME", "praxeo-lecture")
+    monkeypatch.setenv("SCODOC_TEST_USERNAME", "jalonia-lecture")
     monkeypatch.setenv("SCODOC_TEST_PASSWORD", "mot-de-passe-factice")
     formsemestres, students, long = data()
     with respx.mock(base_url=BASE, assert_all_called=False) as router:

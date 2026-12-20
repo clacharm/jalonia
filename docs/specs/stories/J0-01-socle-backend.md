@@ -5,7 +5,7 @@
 
 ## Contexte architectural
 
-Praxeo est une application Django 6 + DRF, avec PostgreSQL, gérée par `uv`.
+Jalonia est une application Django 6 + DRF, avec PostgreSQL, gérée par `uv`.
 L'organisation reprend celle de Pilotage IUT : `apps/` pour les applications
 métier, `config/settings/{base,dev,prod,test}.py`, `tests/` à la racine.
 Cette story pose un socle vide, outillé et testé. Le **modèle `User`

@@ -133,7 +133,7 @@ export function AddProof({ portfolio, student, outcomes, chosen, onChange }: Pro
         </div>
       </div>
 
-      <button type="submit" disabled={chosen.length === 0 || create.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={chosen.length === 0 || create.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
         {chosen.length > 1 ? `Créer la preuve avec ces ${chosen.length} traces` : "Créer la preuve"}
       </button>
       {create.isError && (

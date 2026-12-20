@@ -30,7 +30,7 @@ migration** du projet.
 | `apps/core/migrations/0001_initial.py` | CRÉER | Première migration du projet |
 | `apps/core/admin.py` | CRÉER | Administration Django (réservée aux super-utilisateurs) |
 | `apps/authz/__init__.py`, `apps.py` | CRÉER | |
-| `apps/authz/backends/cas.py` | CRÉER | `PraxeoCASBackend` |
+| `apps/authz/backends/cas.py` | CRÉER | `JaloniaCASBackend` |
 | `apps/authz/identity.py` | CRÉER | `resolve_cas_identity(username, attributes) -> User \| None` |
 | `apps/authz/views.py`, `urls.py` | CRÉER | `/auth/login`, `/auth/logout`, `/auth/callback` (vues django-cas-ng), contrôle de `next` |
 | `apps/core/api.py` | CRÉER | `GET /api/v1/me` |
@@ -74,14 +74,14 @@ class Department(models.Model):
 
 ### Étape 3 : backend et vues
 
-- `PraxeoCASBackend(CASBackend)` surcharge `authenticate` pour appeler
+- `JaloniaCASBackend(CASBackend)` surcharge `authenticate` pour appeler
   `resolve_cas_identity`. `CAS_CREATE_USER = False`,
   `CAS_APPLY_ATTRIBUTES_TO_USER = False`.
 - `/auth/login?next=/chemin` : `next` n'est accepté que s'il s'agit d'un
   chemin relatif du même site (`url_has_allowed_host_and_scheme`). Sinon on
   utilise `/`.
 - Refus : page HTML simple en français (« Votre compte n'est pas encore
-  ouvert dans Praxeo. Contactez le responsable de votre département. »).
+  ouvert dans Jalonia. Contactez le responsable de votre département. »).
 - `/auth/logout` : fin de la session Django, puis déconnexion CAS.
 
 ### Étape 4 : `GET /api/v1/me`

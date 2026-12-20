@@ -65,7 +65,7 @@ class MeSerializer(serializers.ModelSerializer[User]):
 
     def get_dev_login(self, user: User) -> bool:
         """Lien « changer de compte » (développement seulement : super-utilisateur ou session ouverte par lui)."""
-        if not settings.PRAXEO_DEV_LOGIN:
+        if not settings.JALONIA_DEV_LOGIN:
             return False
         request = self.context.get("request")
         session = getattr(request, "session", {})

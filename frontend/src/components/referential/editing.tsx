@@ -78,7 +78,7 @@ function ElementForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 space-y-2 rounded border border-praxeo-200 bg-praxeo-50 p-3 text-sm">
+    <form onSubmit={submit} className="mt-2 space-y-2 rounded border border-jalonia-200 bg-jalonia-50 p-3 text-sm">
       {fields.map((f, i) => {
         const fieldId = `${id}-${f.name}`;
         const common = {
@@ -112,7 +112,7 @@ function ElementForm({
       })}
       <Errors error={error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="rounded bg-praxeo-700 px-3 py-1 font-medium text-white disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded bg-jalonia-700 px-3 py-1 font-medium text-white disabled:opacity-50">
           {submitLabel}
         </button>
         <button type="button" onClick={onCancel} className="rounded border border-slate-300 px-3 py-1">
@@ -123,7 +123,7 @@ function ElementForm({
   );
 }
 
-const LINK = "text-sm text-praxeo-700 underline hover:text-praxeo-900";
+const LINK = "text-sm text-jalonia-700 underline hover:text-jalonia-900";
 
 /** « Ajouter … » : ouvre un formulaire de création. */
 export function AddElement({

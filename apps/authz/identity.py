@@ -1,4 +1,4 @@
-"""Rattachement d'une identité CAS à un compte Praxeo existant."""
+"""Rattachement d'une identité CAS à un compte Jalonia existant."""
 
 from __future__ import annotations
 

@@ -269,7 +269,7 @@ export function AssessmentForm({ situation, grid, student, me, draft, proofs, on
             </div>
           </div>
         ))}
-        <button type="button" className="rounded border border-praxeo-700 px-3 py-1" onClick={() => setAxes([...axes, { text: "", outcomes: [] }])}>
+        <button type="button" className="rounded border border-jalonia-700 px-3 py-1" onClick={() => setAxes([...axes, { text: "", outcomes: [] }])}>
           Ajouter un axe
         </button>
       </fieldset>
@@ -362,14 +362,14 @@ export function AssessmentForm({ situation, grid, student, me, draft, proofs, on
       )}
       {status && <p role="status">{status}</p>}
       {confirming && (
-        <div role="alertdialog" aria-labelledby={`${id}-confirmer`} className="space-y-2 rounded border border-praxeo-700 bg-praxeo-50 p-3">
+        <div role="alertdialog" aria-labelledby={`${id}-confirmer`} className="space-y-2 rounded border border-jalonia-700 bg-jalonia-50 p-3">
           <p id={`${id}-confirmer`}>Publier définitivement ? L'étudiant verra l'évaluation, qui ne se modifiera plus.</p>
           <div className="flex flex-wrap gap-3">
             <button
               ref={confirmButton}
               type="button"
               disabled={pending}
-              className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+              className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50"
               onClick={() => {
                 setConfirming(false);
                 publish.mutate(false);
@@ -384,13 +384,13 @@ export function AssessmentForm({ situation, grid, student, me, draft, proofs, on
         </div>
       )}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={pending} className="rounded border border-praxeo-700 px-3 py-1.5 disabled:opacity-50">
+        <button type="submit" disabled={pending} className="rounded border border-jalonia-700 px-3 py-1.5 disabled:opacity-50">
           Enregistrer le brouillon
         </button>
         <button
           type="button"
           disabled={pending || confirming}
-          className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+          className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50"
           onClick={() => {
             setStatus("");
             setRegression(null);

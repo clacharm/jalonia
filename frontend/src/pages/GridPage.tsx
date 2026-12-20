@@ -146,7 +146,7 @@ function GridView({ uuid }: { uuid: string }) {
         </h1>
         <p className="text-sm text-slate-600">
           {g.situation_detail ? `Pour « ${g.situation_detail.title} ». ` : g.is_default ? "Grille par défaut du département. " : "Grille du département. "}
-          {g.author ? `Par ${g.author.first_name} ${g.author.last_name}.` : "Livrée avec Praxeo."}
+          {g.author ? `Par ${g.author.first_name} ${g.author.last_name}.` : "Livrée avec Jalonia."}
           {g.derived_from && (
             <>
               {" "}

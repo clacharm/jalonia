@@ -1119,7 +1119,7 @@ wheels = [
 ]
 
 [[package]]
-name = "praxeo"
+name = "jalonia"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

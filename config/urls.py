@@ -1,4 +1,4 @@
-"""Routes racine de Praxeo."""
+"""Routes racine de Jalonia."""
 
 from __future__ import annotations
 

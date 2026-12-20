@@ -1,21 +1,21 @@
 # PostgreSQL et Gotenberg (export PDF) de développement.
 # Lancement : docker compose --env-file .env -f docker/compose.dev.yml up -d
 # Avec Gotenberg : ajouter --profile pdf avant up (image d’environ 1 Go).
-name: praxeo-dev
+name: jalonia-dev
 
 services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-praxeo}
-      POSTGRES_USER: ${POSTGRES_USER:-praxeo}
+      POSTGRES_DB: ${POSTGRES_DB:-jalonia}
+      POSTGRES_USER: ${POSTGRES_USER:-jalonia}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
-      - praxeo-pgdata:/var/lib/postgresql/data
+      - jalonia-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-praxeo}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-jalonia}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -34,4 +34,4 @@ services:
     profiles: [pdf]
 
 volumes:
-  praxeo-pgdata:
+  jalonia-pgdata:

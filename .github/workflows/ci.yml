@@ -49,20 +49,20 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: praxeo
-          POSTGRES_USER: praxeo
+          POSTGRES_DB: jalonia
+          POSTGRES_USER: jalonia
           POSTGRES_PASSWORD: ci-only-throwaway # gitleaks:allow (conteneur jetable de la CI, pas un secret)
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U praxeo"
+          --health-cmd "pg_isready -U jalonia"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
-      POSTGRES_DB: praxeo
-      POSTGRES_USER: praxeo
+      POSTGRES_DB: jalonia
+      POSTGRES_USER: jalonia
       POSTGRES_PASSWORD: ci-only-throwaway # gitleaks:allow (conteneur jetable de la CI, pas un secret)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

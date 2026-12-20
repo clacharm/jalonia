@@ -48,7 +48,7 @@ function DecisionForm({ regression }: { regression: Regression }) {
           {apiErrorMessages(decide.error).join(" ")}
         </p>
       )}
-      <button type="submit" disabled={verdict === "" || (verdict === "overruled" && note.trim() === "") || decide.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={verdict === "" || (verdict === "overruled" && note.trim() === "") || decide.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la décision
       </button>
       <p className="text-sm text-slate-600">La décision est définitive ; l'étudiant et les évaluateurs la voient.</p>
@@ -64,7 +64,7 @@ function RegressionCard({ regression: r }: { regression: Regression }) {
         <span className="text-slate-600">({r.competence})</span>
       </p>
       <p className="text-sm">
-        <Link to={`/etudiants/${r.student.uuid}`} className="text-praxeo-700 underline">
+        <Link to={`/etudiants/${r.student.uuid}`} className="text-jalonia-700 underline">
           {r.student.first_name} {r.student.last_name}
         </Link>{" "}
         : {LEVEL_LABELS[r.regression_from]} → <strong>{LEVEL_LABELS[r.level]}</strong>

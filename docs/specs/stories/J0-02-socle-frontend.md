@@ -58,13 +58,13 @@ licences.
 
 - `AppShell` : lien « Aller au contenu », `lang="fr"`, titre de page par
   route.
-- `HomePage` : « Praxeo » et état de `/api/v1/health` (hook généré).
+- `HomePage` : « Jalonia » et état de `/api/v1/health` (hook généré).
 
 ## Tests requis
 
 | Test | Description |
 |---|---|
-| `test_accueil_affiche_le_titre` | La page d'accueil affiche « Praxeo » |
+| `test_accueil_affiche_le_titre` | La page d'accueil affiche « Jalonia » |
 | `test_lien_evitement_present` | Le lien d'évitement cible `#contenu` |
 | `test_http_redirige_sur_401` | Une réponse 401 redirige vers `/auth/login?next=…` |
 | `test_page_introuvable` | Une route inconnue affiche la page 404 |

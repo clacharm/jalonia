@@ -233,7 +233,7 @@ export function ProofForm({ proof, portfolio }: { proof: Proof; portfolio: Portf
         </ul>
       )}
       {saved && <p role="status">Preuve enregistrée.</p>}
-      <button type="submit" disabled={save.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={save.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la preuve
       </button>
     </form>

@@ -59,7 +59,7 @@ class GridViewSet(ScopedModelViewSet):
         return qs
 
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        # La grille livrée avec Praxeo existe dès qu'un enseignant consulte les grilles de son département.
+        # La grille livrée avec Jalonia existe dès qu'un enseignant consulte les grilles de son département.
         for department in Department.objects.filter(pk__in=author_departments(cast(User, request.user))):
             ensure_default_grid(department)
         return super().list(request, *args, **kwargs)

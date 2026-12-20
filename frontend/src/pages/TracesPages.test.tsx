@@ -179,7 +179,7 @@ describe("bibliothèque", () => {
     await user.type(screen.getByLabelText("Rechercher"), "hacheur");
     const last = calls.filter((c) => c.url === "/api/v1/traces/").at(-1);
     expect(last?.params).toEqual({ student: "me", situation: "x1", context_status: "to_contextualize", q: "hacheur" });
-    expect(document.title).toBe("Bibliothèque · Praxeo");
+    expect(document.title).toBe("Bibliothèque · Jalonia");
   });
 
   it("test_vide_et_erreur", async () => {

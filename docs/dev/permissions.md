@@ -1,6 +1,6 @@
 # Permissions par périmètre
 
-Règle de base de Praxeo : **aucune donnée n'est lue sans filtre de
+Règle de base de Jalonia : **aucune donnée n'est lue sans filtre de
 périmètre.** Une vue de l'API qui sert un modèle hérite de `ScopedViewSet` ;
 un test de garde (`tests/authz/test_all_views_scoped.py`) échoue sinon.
 

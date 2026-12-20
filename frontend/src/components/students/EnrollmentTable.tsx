@@ -27,7 +27,7 @@ export function EnrollmentTable({ semester }: { semester: string }) {
         {rows.map((e) => (
           <tr key={e.uuid} className="border-b border-slate-100">
             <td className="py-1 pr-4">
-              <Link to={`/etudiants/${e.student.uuid}`} className="text-praxeo-700 underline">
+              <Link to={`/etudiants/${e.student.uuid}`} className="text-jalonia-700 underline">
                 {e.student.last_name}
               </Link>
             </td>

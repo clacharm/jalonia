@@ -111,7 +111,7 @@ export function StudentImportCard({ department }: { department: string }) {
         Une seule ligne en erreur et rien n'est importé. Un second import du même fichier ne change rien.
       </p>
       <p className="text-sm">
-        <a href={`/api/v1/departments/${department}/student-imports/template`} download className="text-praxeo-700 underline">
+        <a href={`/api/v1/departments/${department}/student-imports/template`} download className="text-jalonia-700 underline">
           Télécharger le modèle Excel
         </a>{" "}
         <span className="text-slate-600">(colonnes, exemples et liste des parcours)</span>
@@ -158,7 +158,7 @@ export function StudentImportCard({ department }: { department: string }) {
       <div className="flex gap-3">
         <button
           type="button"
-          className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+          className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50"
           disabled={!file || mutation.isPending}
           onClick={() => mutation.mutate(true)}
         >

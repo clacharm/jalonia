@@ -5,7 +5,7 @@
 
 ## Contexte architectural
 
-Le dépôt est public sur GitHub (`clacharm/praxeo`). Le secret scanning et le
+Le dépôt est public sur GitHub (`clacharm/jalonia`). Le secret scanning et le
 blocage des secrets à l'envoi sont déjà activés, et un pre-commit lance
 gitleaks et bandit. La CI doit vérifier à chaque pull request :
 - la qualité du code ;

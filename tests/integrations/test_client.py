@@ -16,7 +16,7 @@ PASSWORD = "mot-de-passe-factice"
 
 
 def client() -> ScoDocClient:
-    return ScoDocClient(BASE + "/", "praxeo-lecture", PASSWORD)
+    return ScoDocClient(BASE + "/", "jalonia-lecture", PASSWORD)
 
 
 @respx.mock(base_url=BASE)

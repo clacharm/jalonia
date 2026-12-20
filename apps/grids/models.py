@@ -35,7 +35,7 @@ class Grid(models.Model):
         blank=True,
         related_name="grids",
         verbose_name="auteur",
-        help_text="Vide : grille livrée avec Praxeo.",
+        help_text="Vide : grille livrée avec Jalonia.",
     )
     is_default = models.BooleanField("grille par défaut du département", default=False)
     derived_from = models.ForeignKey(

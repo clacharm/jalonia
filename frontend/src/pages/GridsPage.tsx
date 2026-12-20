@@ -26,7 +26,7 @@ function GridRow({ grid }: { grid: Grid }) {
         {grid.is_default && <span className="ml-2 rounded bg-vernis-soft px-1.5 py-0.5 text-xs text-vernis">Par défaut</span>}
         <span className="block text-sm text-slate-600">
           {grid.situation_detail && `${grid.situation_detail.title}. `}
-          {grid.author ? `Par ${grid.author.first_name} ${grid.author.last_name}` : "Livrée avec Praxeo"}
+          {grid.author ? `Par ${grid.author.first_name} ${grid.author.last_name}` : "Livrée avec Jalonia"}
           {grid.derived_from && `, d'après « ${grid.derived_from.title} » v${grid.derived_from.number}`}
         </span>
       </span>

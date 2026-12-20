@@ -5,7 +5,7 @@
 
 ## Contexte architectural
 
-Dans Praxeo, la sécurité repose sur une règle : **aucune donnée n'est lue
+Dans Jalonia, la sécurité repose sur une règle : **aucune donnée n'est lue
 sans filtre de périmètre**. Les enseignants ont des rôles limités à un
 périmètre : département, semestre, groupe, situation, compétence ou jury.
 Les étudiants n'ont pas de rôle : ils sont propriétaires de leurs objets.

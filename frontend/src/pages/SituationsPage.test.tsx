@@ -143,7 +143,7 @@ describe("page des situations", () => {
     const mine = screen.getByRole("heading", { name: "Mes situations personnelles" }).closest("section")!;
     expect(within(mine).getByRole("link", { name: "Bénévolat" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Situations personnelles de mes étudiants" })).not.toBeInTheDocument();
-    expect(document.title).toBe("Situations · Praxeo");
+    expect(document.title).toBe("Situations · Jalonia");
   });
 
   it("test_creation_situation_personnelle", async () => {
@@ -269,7 +269,7 @@ describe("page d'une situation", () => {
     expect(within(screen.getByRole("region", { name: "AC visés" })).getByText("AC11.01")).toBeInTheDocument();
     expect(screen.getByText("01/10/2026")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Configuration" })).not.toBeInTheDocument();
-    expect(document.title).toBe("SAÉ 1.01 · Praxeo");
+    expect(document.title).toBe("SAÉ 1.01 · Jalonia");
   });
 
   it("test_modification", async () => {

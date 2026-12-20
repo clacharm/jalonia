@@ -7,7 +7,7 @@
 ## Contexte
 
 Le CSV (M4) amorce la base. À Lyon 1, les inscriptions, groupes et parcours vivent dans
-ScoDoc 9 : Praxeo les lit, en lecture seule, et ne modifie jamais ScoDoc. Le client est
+ScoDoc 9 : Jalonia les lit, en lecture seule, et ne modifie jamais ScoDoc. Le client est
 repris de MonStage GEII (en production avec le ScoDoc de Lyon 1) et passé à httpx.
 
 ## Modèle (`apps/integrations`)
@@ -18,7 +18,7 @@ repris de MonStage GEII (en production avec le ScoDoc de Lyon 1) et passé à ht
 | `SyncRun` | uuid, connector, triggered_by, dry_run, status (`running`, `success`, `failed`), started_at, ended_at, report (JSON) | Une seule synchronisation `running` par connecteur (contrainte partielle) |
 
 **Identifiants** : jamais en base. `secret_ref` = `SCODOC_GEII` → variables d'environnement
-`SCODOC_GEII_USERNAME` et `SCODOC_GEII_PASSWORD` (compte d'API en lecture seule, propre à Praxeo).
+`SCODOC_GEII_USERNAME` et `SCODOC_GEII_PASSWORD` (compte d'API en lecture seule, propre à Jalonia).
 
 ## Lecture de ScoDoc
 
@@ -30,7 +30,7 @@ repris de MonStage GEII (en production avec le ScoDoc de Lyon 1) et passé à ht
 
 Tout est lu avant d'écrire : une erreur ScoDoc n'écrit rien.
 
-| Donnée Praxeo | Source ScoDoc |
+| Donnée Jalonia | Source ScoDoc |
 |---|---|
 | Année universitaire | `date_debut_iso` (rentrée en août ou après), sinon `date_debut`, sinon `annee_scolaire` |
 | Semestre | `semestre_id` ; plusieurs formsemestres de même numéro (un par parcours) → un seul `Semester` |
@@ -76,6 +76,6 @@ API, commande et tâche.
 
 ## À vérifier sur le ScoDoc de Lyon 1
 
-- Obtenir un compte d'API en lecture seule propre à Praxeo.
+- Obtenir un compte d'API en lecture seule propre à Jalonia.
 - Lancer une **simulation**, puis comparer : formes de réponse, noms des partitions (TD, TP),
   codes de parcours et `track_map`, casse des noms.

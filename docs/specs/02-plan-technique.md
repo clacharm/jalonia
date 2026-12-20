@@ -1,4 +1,4 @@
-# Plan technique — Praxeo (MVP)
+# Plan technique — Jalonia (MVP)
 
 > Étape 3 de Speckit. Version de travail du 2026-12-10, à valider.
 > Entrées : `docs/specs/01-specification.md` (brief v3),
@@ -6,7 +6,7 @@
 
 ## 1. Vue d'ensemble
 
-Praxeo est une application web Django + React, installée **une fois par IUT**
+Jalonia est une application web Django + React, installée **une fois par IUT**
 et capable de gérer plusieurs départements. Le serveur Django (DRF) porte
 tout le métier : référentiels, situations, traces, PAÉ, évaluation, guides de
 réflexion et permissions. Le front React est une PWA servie par Nginx sur le
@@ -59,7 +59,7 @@ Tâches planifiées : timers systemd (ou supercronic dans Docker)
 Elle reprend celle de Pilotage IUT.
 
 ```text
-praxeo/
+jalonia/
 ├── apps/
 │   ├── core/            # User, Department, réglages par département, audit, utilitaires
 │   ├── authz/           # backends CAS (puis SAML), RoleAssignment, règles, périmètres
@@ -89,7 +89,7 @@ praxeo/
 - Le **backend CAS** reprend celui de Pilotage IUT
   (`apps/authz/backends/cas.py`) : recherche du compte existant, pas de
   création de compte pour un inconnu, et le CAS de Lyon 1 transmet `name`
-  (ni `sn` ni `givenName`). Dans Praxeo, seul un utilisateur déjà connu de
+  (ni `sn` ni `givenName`). Dans Jalonia, seul un utilisateur déjà connu de
   l'instance (importé de ScoDoc, du CSV, ou créé par un administrateur) est
   rattaché à sa session.
 - Le **client ScoDoc 9** est repris de MonStage GEII
@@ -99,7 +99,7 @@ praxeo/
   identifiant CAS étudiant de Lyon 1 a la forme `p` suivi du numéro
   étudiant, qui est le code NIP de ScoDoc.
 - Ports de développement : back **8030**, front **5175**, PostgreSQL local
-  (base `praxeo`).
+  (base `jalonia`).
 
 ### 2.4 Révision d'un choix : le rendu PDF
 
@@ -419,7 +419,7 @@ def render_pdf(fp: FinalPortfolio) -> StoredFile:  # tâche de fond, via Gotenbe
 | Intégration | Approche | Points à valider |
 |---|---|---|
 | **CAS** (MUST) | django-cas-ng 5, backend repris de Pilotage IUT et de MonStage, sans `CASMiddleware`. Un identifiant étudiant de la forme `^p\d+$` donne le **code NIP** (le chiffre sans le `p`). Le personnel est rattaché par identifiant CAS, puis par e-mail | Règle validée à Lyon 1 (MonStage) ; à rendre configurable pour les autres universités |
-| **ScoDoc 9** (MUST) | Client repris de MonStage. Jeton obtenu par `POST {base}/api/tokens` en Basic Auth, puis `Authorization: Bearer`. Points d'entrée utilisés : `/api/departement/{acr}/formsemestres_courants`, `/api/departement/{acr}/formsemestres`, `/api/formsemestre/{id}/etudiants` (format court : **contient les groupes**) et `/etudiants/long` (format long : **contient les e-mails**, dans `adresses[]`), `/api/etudiant/nip/{nip}`. Particularités reprises : fusion des formats court et long, clés d'e-mail variables selon la version, parcours lu dans le formsemestre (s'il n'y en a qu'un) ou déduit du titre. Tests avec des réponses enregistrées (respx) | Compte d'API en lecture seule dédié à Praxeo (ne pas réutiliser celui de MonStage) ; lecture des partitions par `/api/formsemestre/{id}/partitions` ; lecture du référentiel de compétences depuis ScoDoc |
+| **ScoDoc 9** (MUST) | Client repris de MonStage. Jeton obtenu par `POST {base}/api/tokens` en Basic Auth, puis `Authorization: Bearer`. Points d'entrée utilisés : `/api/departement/{acr}/formsemestres_courants`, `/api/departement/{acr}/formsemestres`, `/api/formsemestre/{id}/etudiants` (format court : **contient les groupes**) et `/etudiants/long` (format long : **contient les e-mails**, dans `adresses[]`), `/api/etudiant/nip/{nip}`. Particularités reprises : fusion des formats court et long, clés d'e-mail variables selon la version, parcours lu dans le formsemestre (s'il n'y en a qu'un) ou déduit du titre. Tests avec des réponses enregistrées (respx) | Compte d'API en lecture seule dédié à Jalonia (ne pas réutiliser celui de MonStage) ; lecture des partitions par `/api/formsemestre/{id}/partitions` ; lecture du référentiel de compétences depuis ScoDoc |
 | **Orébut** (MUST) | Import XML (defusedxml), validé puis importé dans une seule transaction ; emprunts entre versions de PN | **Obtenir un export réel** (GEII PN 2022, puis 2027) comme jeu de test |
 | **CSV** (MUST) | Modèle de fichier documenté, aperçu avant import, rapport | — |
 | Moodle LTI 1.3 (SHOULD) | PyLTI1p3 : lancement depuis un cours vers une situation | Inscription de l'outil côté Moodle de Lyon 1 |
@@ -490,7 +490,7 @@ idempotence).
 - **Développement** : `uv run python manage.py runserver 8030`, Vite sur 5175
   (proxy `/api` et `/auth`), PostgreSQL local ; Gotenberg par
   `docker run` si l'on travaille sur les PDF.
-- **Forge** : **GitHub public** (`praxeo`), avec GitHub Actions pour la CI,
+- **Forge** : **GitHub public** (`jalonia`), avec GitHub Actions pour la CI,
   dès le premier commit.
 - **CI** : ruff, ruff format, mypy (django-stubs), bandit, pytest (avec
   PostgreSQL en service), ESLint, `tsc --noEmit`, Vitest, build, Playwright
@@ -664,6 +664,6 @@ et sessions (J2), moteur de guides et méthodes (J3), PAÉ final, jury et PDF
 | Forge | GitHub public dès maintenant, CI GitHub Actions |
 | Hébergement | Docker sur le poste de développement pour les tests, puis la VM de Lyon 1 qui héberge Elexia, Pilotage et MonStage |
 | Calendrier | Pilote GEII à la rentrée 2027 maintenu |
-| ScoDoc | Client et règle de rattachement CAS repris de MonStage ; demander un compte d'API en lecture seule propre à Praxeo |
+| ScoDoc | Client et règle de rattachement CAS repris de MonStage ; demander un compte d'API en lecture seule propre à Jalonia |
 
 Reste à obtenir : **un export Orébut réel** (GEII PN 2022, puis PN 2027).

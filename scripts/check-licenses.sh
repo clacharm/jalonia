@@ -12,7 +12,7 @@ echo "== Python (dépendances de production) =="
 venv="$(mktemp -d)/venv"
 UV_PROJECT_ENVIRONMENT="$venv" uv sync --frozen --no-dev --quiet
 uv pip install --quiet --python "$venv/bin/python" pip-licenses
-# pip-licenses et ses propres dépendances ne sont pas livrés avec Praxeo.
+# pip-licenses et ses propres dépendances ne sont pas livrés avec Jalonia.
 tool_pkgs="pip-licenses prettytable wcwidth"
 # shellcheck disable=SC2086
 "$venv/bin/pip-licenses" --from=mixed --format=plain --ignore-packages $tool_pkgs $PY_EXCEPTIONS \

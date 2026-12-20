@@ -178,7 +178,7 @@ describe("page des étudiants", () => {
     await user.selectOptions(screen.getByLabelText("Semestre"), "s3");
     expect(await screen.findByRole("cell", { name: "Leroy" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "ESE" })).toBeInTheDocument();
-    expect(document.title).toBe("Étudiants · Praxeo");
+    expect(document.title).toBe("Étudiants · Jalonia");
   });
 
   it("test_aucun_semestre", async () => {

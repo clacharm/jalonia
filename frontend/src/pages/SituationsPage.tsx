@@ -49,7 +49,7 @@ export default function SituationsPage() {
           Situations
         </h1>
         {canCreate && !creating && (
-          <button type="button" className="rounded bg-praxeo-700 px-3 py-1.5 text-white" onClick={() => setCreating(true)}>
+          <button type="button" className="rounded bg-jalonia-700 px-3 py-1.5 text-white" onClick={() => setCreating(true)}>
             {me.is_student ? "Nouvelle situation personnelle" : "Nouvelle situation"}
           </button>
         )}

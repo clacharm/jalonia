@@ -11,7 +11,7 @@ from .models import Department, User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     list_display = ("username", "last_name", "first_name", "email", "is_active", "is_staff")
-    fieldsets = (*(BaseUserAdmin.fieldsets or ()), ("Praxeo", {"fields": ("student_number",)}))
+    fieldsets = (*(BaseUserAdmin.fieldsets or ()), ("Jalonia", {"fields": ("student_number",)}))
 
 
 @admin.register(Department)

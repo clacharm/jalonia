@@ -76,7 +76,7 @@ export default function AssessmentPage() {
           }}
         />
       ) : (
-        <button type="button" className="rounded bg-praxeo-700 px-3 py-1.5 text-white" onClick={() => setStarting(true)}>
+        <button type="button" className="rounded bg-jalonia-700 px-3 py-1.5 text-white" onClick={() => setStarting(true)}>
           Nouvelle évaluation
         </button>
       )}

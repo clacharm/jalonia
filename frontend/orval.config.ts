@@ -3,7 +3,7 @@ import { defineConfig } from "orval";
 // Client API généré depuis le schéma drf-spectacular (../openapi.yaml).
 // Régénération : ../scripts/export-openapi.sh (la CI vérifie qu'il est à jour).
 export default defineConfig({
-  praxeo: {
+  jalonia: {
     input: { target: "../openapi.yaml" },
     output: {
       mode: "tags-split",

@@ -67,7 +67,7 @@ export function ContextForm({ trace, onSaved }: { trace: Trace; onSaved?: () => 
       ))}
       {save.isError && <p role="alert">{apiErrorMessages(save.error).join(" ")}</p>}
       {saved && <p role="status">Contextualisation enregistrée.</p>}
-      <button type="submit" disabled={save.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={save.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la contextualisation
       </button>
     </form>

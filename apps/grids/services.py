@@ -27,7 +27,7 @@ def outcome_codes(department: Department) -> set[str]:
 
 
 def ensure_default_grid(department: Department) -> Grid:
-    """La grille livrée avec Praxeo, créée à la première consultation, en version 1 publiée."""
+    """La grille livrée avec Jalonia, créée à la première consultation, en version 1 publiée."""
     existing = Grid.objects.filter(department=department, is_default=True).first()
     if existing is not None:
         return existing

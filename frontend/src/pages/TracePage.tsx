@@ -61,7 +61,7 @@ function EditForm({ trace, onDone }: { trace: Trace; onDone: () => void }) {
         </ul>
       )}
       <div className="flex gap-3">
-        <button type="submit" disabled={update.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+        <button type="submit" disabled={update.isPending} className="rounded bg-jalonia-700 px-3 py-1.5 text-white disabled:opacity-50">
           Enregistrer
         </button>
         <button type="button" onClick={onDone} className="rounded border border-slate-300 px-3 py-1.5">
@@ -120,7 +120,7 @@ export default function TracePage() {
           {t.body && <p className="whitespace-pre-line">{t.body}</p>}
           {t.url && (
             <p>
-              <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-praxeo-700 underline">
+              <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-jalonia-700 underline">
                 {t.url}
               </a>
             </p>
@@ -141,7 +141,7 @@ export default function TracePage() {
                     <img src={thumbUrl(f.sha256, 1024)} alt={f.caption || "Photo de la trace"} className="max-h-64 rounded" />
                   </a>
                 ) : (
-                  <a href={fileUrl(f.sha256)} className="text-praxeo-700 underline">
+                  <a href={fileUrl(f.sha256)} className="text-jalonia-700 underline">
                     {f.caption || "Télécharger le fichier"}
                   </a>
                 )}
@@ -175,7 +175,7 @@ export default function TracePage() {
 
       {t.can_edit && !editing && (
         <div className="flex flex-wrap gap-3">
-          <button type="button" className="rounded border border-praxeo-700 px-3 py-1.5" onClick={() => setEditing(true)}>
+          <button type="button" className="rounded border border-jalonia-700 px-3 py-1.5" onClick={() => setEditing(true)}>
             Modifier la trace
           </button>
           {confirmDelete ? (

@@ -3,7 +3,7 @@
 useDefault = true
 
 [[rules]]
-id = "praxeo-env-file"
+id = "jalonia-env-file"
 description = "Fichier .env réel commité (seul .env.example est autorisé)"
 path = '''(^|/)\.env(\.[a-z]+)?$'''
 regex = '''(?i)(password|secret|token|key)\s*=\s*\S+'''
